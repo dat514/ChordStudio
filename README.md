@@ -2,21 +2,38 @@
 
 # ChordStudio
 
-**Audio chord recognition, practice and music theory tools for producers.**
+**Chord recognition & music theory tools for producers.**
 
-[English](README.md) · [Tiếng Việt](README.vi.md) · [Download for Windows](https://github.com/dat514/ChordStudio/releases/latest)
+Dò hợp âm và công cụ nhạc lý dành cho producer.
 
-![Version](https://img.shields.io/badge/version-2.2.0-327b60) ![Platform](https://img.shields.io/badge/platform-Windows%20x64-52616b) ![Processing](https://img.shields.io/badge/audio-local-52616b)
+[![Download EXE](https://img.shields.io/badge/Download%20EXE-27865c?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/dat514/ChordStudio/releases/latest/download/ChordStudio.exe) [![Latest release](https://img.shields.io/badge/Latest%20release-465568?style=for-the-badge&logo=github&logoColor=white)](https://github.com/dat514/ChordStudio/releases/latest)
+
+[Direct EXE / Tải trực tiếp](https://github.com/dat514/ChordStudio/releases/latest/download/ChordStudio.exe) · [Latest release / Bản mới nhất](https://github.com/dat514/ChordStudio/releases/latest)
+
+[![Latest version](https://img.shields.io/github/v/release/dat514/ChordStudio?label=version&style=flat-square&sort=semver)](https://github.com/dat514/ChordStudio/releases/latest) ![Windows x64](https://img.shields.io/badge/Windows-x64-52616b?style=flat-square) ![Local audio](https://img.shields.io/badge/audio-local-52616b?style=flat-square)
+
+[![English](https://img.shields.io/badge/English-465568?style=for-the-badge)](README.en.md) [![Tiếng Việt](https://img.shields.io/badge/Ti%E1%BA%BFng%20Vi%E1%BB%87t-465568?style=for-the-badge)](README.vi.md)
 
 </div>
 
-ChordStudio analyzes music locally and displays chords on a synchronized beat grid. It is intended for producers who want to explore harmony, practice along with a track, and export editable MIDI to FL Studio or another DAW. Recognition is approximate; always check the result by ear.
+<p align="center">Windows 10/11 x64 · No manual Python installation / Không cần tự cài Python</p>
 
-![ChordStudio analysis workspace](docs/images/analysis-english.png)
+![ChordStudio workspace](docs/images/analysis-english.png)
+
+## Documentation / Tài liệu
+
+Choose a language below to expand the documentation on this page. You can also use the language buttons above to open a dedicated language version.
+
+Chọn ngôn ngữ bên dưới để mở tài liệu ngay trên trang này, hoặc bấm nút ngôn ngữ ở đầu trang để đọc riêng một bản.
+
+<details>
+<summary><strong>English — Documentation</strong></summary>
+
+ChordStudio analyzes music locally and displays chords on a synchronized beat grid. It is intended for producers who want to explore harmony, practice along with a track, and export editable MIDI to FL Studio or another DAW. Recognition is approximate; always check the result by ear.
 
 ## Quick start
 
-1. Download **ChordStudio.exe** from [Releases](https://github.com/dat514/ChordStudio/releases/latest).
+1. Download [**ChordStudio.exe**](https://github.com/dat514/ChordStudio/releases/latest/download/ChordStudio.exe). If the direct link is unavailable, open [the latest release](https://github.com/dat514/ChordStudio/releases/latest) and select the Windows EXE from Assets.
 2. Run the EXE and choose Desktop window or Browser. Desktop mode uses Edge or Chrome in a separate resizable app window.
 3. For the small, network-bootstrap edition, approve the first-run download. ChordStudio downloads and verifies its own private Python runtime and installs the Local engine's dependencies. You do not need to install Python, edit PATH, or run commands. The optional bundled-runtime build skips this download for the Local engine.
 4. Add an audio file, select an analysis engine and rhythm engine, and analyze. Optional engines can be installed from **Settings**.
@@ -74,9 +91,9 @@ These are starting points, not accuracy rankings. BTC is optional; Chordino and 
 
 ## Data and privacy
 
-The EXE keeps its extracted app, runtime, engines, settings, logs and imported music under `%LOCALAPPDATA%\ChordStudio`. Analysis runs locally. If online cover art is enabled, only song metadata (title, artist, duration) is sent to MusicBrainz/Cover Art Archive. Release checks contact GitHub. Optional engine setup downloads the selected components; models are not shipped in the source repository.
+On first launch, select a drive/folder for ChordStudio storage or keep `%LOCALAPPDATA%\ChordStudio`. The selected folder stores extracted app files, runtime, engines, settings, logs and imported music. Settings > Data storage folder shows the path and lets you choose another location for the next launch. Only the small `storage.json` preference is saved under `%LOCALAPPDATA%\ChordStudioLauncher`. Existing files are not moved or deleted. Reinstall engines in a new location rather than moving their path-dependent virtual environments. Analysis runs locally. If online cover art is enabled, only song metadata (title, artist, duration) is sent to MusicBrainz/Cover Art Archive. Release checks contact GitHub. Optional engine setup downloads the selected components; models are not shipped in the source repository.
 
-**Updating from a pre-2.2 folder-based version:** close the old app first. The new EXE uses a separate per-user folder. Back up your original `data` and copy it into `%LOCALAPPDATA%\ChordStudio\data` if you want to keep your library. Reinstall optional engines through Settings; do not copy an old `.venv` (virtual environments are path-dependent).
+**Updating from a pre-2.2 folder-based version:** close the old app first. The new EXE uses a separate per-user folder. Back up your original `data` and copy it into the selected storage folder’s `data` directory if you want to keep your library. Reinstall optional engines through Settings; do not copy an old `.venv` (virtual environments are path-dependent).
 
 ## Build and publish (maintainers)
 
@@ -100,17 +117,27 @@ The runtime bootstrap uses the pinned Windows x64 archive of [Python Build Stand
 
 1. Change `version.json` and update the matching UI version/cache identifiers if needed.
 2. Build and test the EXE on Windows, preferably on a clean machine without Python.
-3. Push **source only** (including `.github`, `.gitignore`, READMEs and `docs/images`). Review `git status` before committing.
-4. Create a stable [GitHub Release](https://github.com/dat514/ChordStudio/releases/new), using the matching tag (for this version, `v2.2.0`). Attach **ChordStudio.exe** as the Release asset. No additional program files are required for the one-file bootstrap build.
+3. Push **source only** (including `.github`, `.gitignore`, the three READMEs and `docs/images`). Review `git status` before committing.
+4. Create a stable [GitHub Release](https://github.com/dat514/ChordStudio/releases/new), using the matching tag (for this version, `v2.2.1`). Attach the executable with the exact asset name **`ChordStudio.exe`** on every release (rename the versioned build if necessary). This keeps the README direct-download URL working without editing the README for each release. No additional program files are required for the one-file bootstrap build.
 5. App checks `https://api.github.com/repos/dat514/ChordStudio/releases/latest` and compares its `tag_name` with the embedded `version.json`. Users get a link to the Release when newer. There is no auto-download or auto-install of new versions.
 
 ## Tests and limitations
 
 The automated checks cover synthetic chord recognition, BPM estimation, API/media/MIDI export, engine adapters, mocked Release responses, beat cursor, themes, languages, responsive layout and the new theory tab. Run backend tests with `python -m unittest discover -s tests -p "test_*.py"` (developer dependencies and Chromium/Playwright are required for UI tests).
 
-The 2.2.0 small EXE was cross-compiled for Windows x64. Its first-run runtime download, actual Windows GUI launch, optional engine DLLs and BTC model inference have not been verified on Windows in the build environment. The offline-bundled workflow is provided but has not been run here. Chord estimates can be wrong; they are not a guarantee of transcription accuracy.
+The 2.2.1 small EXE was cross-compiled for Windows x64. Its first-run runtime download, actual Windows GUI launch, optional engine DLLs and BTC model inference have not been verified on Windows in the build environment. The offline-bundled workflow is provided but has not been run here. Chord estimates can be wrong; they are not a guarantee of transcription accuracy.
 
 ## Acknowledgements
+
+ChordStudio was inspired by the following projects and tools:
+
+- [ChordFlask](https://github.com/bkl2000/chordflask) by **bkl2000** — inspiration for local audio analysis and chord recognition workflows.
+- [Chordify](https://chordify.net/) — inspiration for the synchronized chord playback and interactive chord visualization experience.
+- [ChatGPT by OpenAI](https://chatgpt.com/) — AI-assisted development, implementation, debugging, UI design and documentation.
+
+ChordStudio is an independent project and is not affiliated with or endorsed by these services or their developers.
+
+Special thanks to the developers and maintainers of the underlying tools and libraries:
 
 - [Chordino / NNLS Chroma](https://isophonics.net/nnls-chroma), [Sonic Annotator](https://github.com/sonic-visualiser/sonic-annotator), [QM Vamp Plugins](https://vamp-plugins.org/).
 - [BTC-ISMIR19](https://github.com/jayg996/BTC-ISMIR19) — optional pretrained chord-recognition model; use subject to the authors' terms.
@@ -118,3 +145,131 @@ The 2.2.0 small EXE was cross-compiled for Windows x64. Its first-run runtime do
 - [MusicBrainz](https://musicbrainz.org/) and [Cover Art Archive](https://coverartarchive.org/).
 
 Third-party components remain subject to their own licenses. This source package does not assign a license on behalf of the project owner. See [third-party notes](docs/THIRD_PARTY.md).
+
+</details>
+
+<details>
+<summary><strong>Tiếng Việt — Hướng dẫn sử dụng</strong></summary>
+
+ChordStudio phân tích nhạc cục bộ và hiển thị hợp âm trên lưới đồng bộ từng phách. Công cụ hỗ trợ producer tra hòa thanh, luyện tập theo bài hát và xuất MIDI chỉnh sửa được trong FL Studio hoặc DAW khác. Kết quả nhận dạng là ước lượng; nên kiểm tra lại bằng tai.
+
+## Bắt đầu sử dụng
+
+1. Tải [**ChordStudio.exe**](https://github.com/dat514/ChordStudio/releases/latest/download/ChordStudio.exe). Nếu link trực tiếp chưa hoạt động, mở [bản phát hành mới nhất](https://github.com/dat514/ChordStudio/releases/latest) và chọn EXE Windows trong Assets.
+2. Chạy EXE, chọn cửa sổ Desktop hoặc Browser. Desktop sử dụng cửa sổ Edge/Chrome riêng có thể kéo giãn.
+3. Với bản EXE nhỏ, xác nhận tải thành phần ở lần mở đầu tiên. App tự tải, kiểm tra và chuẩn bị runtime Python riêng cùng thư viện cho Local engine. Người dùng không cần cài Python thủ công, chỉnh PATH hay dùng CMD. Bản đóng gói runtime (tùy chọn) không cần bước tải này để chạy Local.
+4. Thêm bài nhạc, chọn engine hợp âm và engine dò nhịp rồi phân tích. Các engine bổ sung cài trong **Cài đặt**.
+
+Hỗ trợ mục tiêu Windows 10/11 x64. Bản EXE nhỏ cần Internet lần đầu; cài engine bổ sung, tìm ảnh bìa online và check update cũng cần Internet. Sau setup, Local engine và công cụ nhạc lý dùng offline. EXE chưa ký số; chỉ chạy bản tải từ nhà phát hành mà bạn tin tưởng.
+
+## Tính năng
+
+- Import audio/video, waveform, thư viện bài hát local và tìm ảnh bìa tùy chọn.
+- Lưới hợp âm đồng bộ từng phách, ước lượng BPM/key, sửa từng ô, Undo, loop, tốc độ phát, metronome và nghe hợp âm tham chiếu.
+- Hiển thị dấu thăng kiểu FL Studio, hợp âm cơ bản hoặc mở rộng, transpose, capo, thế bấm nhạc cụ và nốt Piano Roll.
+- Xuất MIDI chord/bass, CSV, JSON và in bảng hợp âm ra PDF qua chức năng in trình duyệt.
+- Chuyển Tiếng Việt/English, Dark/Soft Light, lưu lựa chọn.
+- Chordino, QM Vamp, BTC AI tùy chọn; quản lý cài đặt, kiểm tra, sửa, xóa local và log trong Settings.
+- Thông báo bản phát hành mới từ GitHub, không tự ghi đè chương trình.
+
+## Công cụ nhạc lý
+
+Mở tab **Công cụ** để dùng Pitch Calculator và Circle of Fifths. Chọn hai nốt và octave để tính mức tăng/giảm semitone, cents và hướng dẫn chỉnh Pitch trong FL Studio. Ví dụ C4 → A#4 là +10 semitone (+1000 cents). Vòng tròn bậc 5 hiển thị giọng trưởng/thứ tương đối, dấu hóa, scale và tên nốt tương đương theo FL Studio. Chuyển tab không làm mất bài nhạc đang chọn.
+
+![Pitch Calculator và Circle of Fifths](docs/images/tools-light.png)
+
+## Nên chọn engine nào?
+
+Engine hợp âm và engine nhịp độc lập. Trạng thái READY chỉ cho biết đã cài, không có nghĩa tất cả engine đang chạy cùng lúc. Chọn engine cho lần phân tích tiếp theo và xem dòng ghi engine đã thực sự phân tích bài hiện tại.
+
+| Engine | Chức năng | Gợi ý sử dụng |
+| --- | --- | --- |
+| Local | Dò hợp âm, key, tempo tích hợp | Kiểm tra nhanh, EDM/remix tempo cố định |
+| Chordino | Nhận dạng hợp âm qua NNLS Chroma/Vamp | Đối chiếu hòa thanh nhạc pop, ballad, nhạc nhiều nhạc cụ |
+| Local BPM | Dò tempo và lưới phách tích hợp | Bài có tempo cố định |
+| QM Vamp | Beat tracking | Bài khó căn nhịp hoặc tempo |
+| BTC AI | Nhận dạng hợp âm Transformer, tùy chọn CPU | Đối chiếu khi hòa thanh khó hoặc Chordino chưa ổn |
+
+Đây là cấu hình gợi ý, không phải bảng xếp hạng độ chính xác. BTC không bắt buộc nếu Local/Chordino đã đáp ứng. Không cần tách vocal hoặc stems.
+
+<details>
+<summary>Xem thêm ảnh demo</summary>
+
+### Soft Light
+
+![Light Mode](docs/images/analysis-light.png)
+
+### Công cụ trong Dark Mode
+
+![Công cụ nhạc lý](docs/images/tools-dark.png)
+
+### Cài đặt engine và ứng dụng
+
+![Settings](docs/images/settings.png)
+
+</details>
+
+*Ảnh chụp từ giao diện HTML chạy thật trên Chromium bằng dữ liệu test UI cố định; trạng thái bài nhạc và engine trong ảnh chỉ để minh họa, không phải kết quả benchmark nhạc thật hoặc ảnh chụp EXE Windows.*
+
+## Dữ liệu và quyền riêng tư
+
+Lần đầu mở EXE, chọn ổ đĩa/thư mục dữ liệu hoặc giữ mặc định `%LOCALAPPDATA%\ChordStudio`. Thư mục đã chọn chứa mã app, runtime, engine, model, log và thư viện nhạc. Vào Cài đặt > Thư mục lưu dữ liệu để mở hoặc chọn thư mục cho lần khởi động tiếp theo. Chỉ file thiết lập nhỏ `storage.json` nằm ở `%LOCALAPPDATA%\ChordStudioLauncher`. Không tự di chuyển hoặc xóa dữ liệu cũ; nên cài lại engine tại vị trí mới thay vì di chuyển `.venv`. Âm thanh được phân tích local. Khi bật tìm ảnh bìa online, chỉ metadata (tên, nghệ sĩ, thời lượng) được gửi tới MusicBrainz/Cover Art Archive. Check update liên hệ GitHub; cài engine chỉ tải các thành phần đã chọn. Model không đi kèm repo mã nguồn.
+
+**Nâng cấp từ bản cũ trước 2.2:** tắt app cũ. EXE mới sử dụng thư mục dữ liệu riêng theo tài khoản Windows. Sao lưu `data` cũ rồi chép vào `data` của thư mục đã chọn nếu muốn giữ thư viện. Cài lại engine bổ sung trong Settings, không chép `.venv` cũ vì đường dẫn môi trường Python có thể không còn hợp lệ.
+
+## Build và phát hành (dành cho người phát triển)
+
+Gói source và EXE cho người dùng được tách riêng. Source gồm mã web/Python/Go, test, tài liệu, ảnh demo và workflow GitHub Actions. `.gitignore` loại trừ nhạc cá nhân, model weights, engine tải về, runtime, môi trường Python, binary, log và file build. File đã được Git theo dõi trước đó không tự biến mất khi thêm `.gitignore`.
+
+### Build Windows
+
+Vào **Actions → Build Windows EXE → Run workflow**. Chọn `offline: false` để tạo EXE nhỏ tự tải runtime lần đầu, hoặc `offline: true` để thử build EXE có sẵn runtime cho Local engine. Tải artifact của workflow và giải nén lấy `ChordStudio.exe`. Workflow offline có bước kiểm tra import runtime trên Windows, không tự đăng Release.
+
+Nếu build trực tiếp trên Windows, lập trình viên cần Python 3.12 và Go, chạy:
+
+```bat
+Build-EXE.bat
+```
+
+Hoặc `Build-EXE.bat --offline` để đóng gói runtime và thư viện Local. Đây là yêu cầu khi build, không phải yêu cầu của người tải EXE. File kết quả: `dist/ChordStudio.exe`.
+
+Bộ bootstrap dùng [Python Build Standalone](https://github.com/astral-sh/python-build-standalone) x64 được cố định phiên bản, kiểm tra SHA-256 trước khi giải nén. Trước khi phát hành bản offline nhúng dependency, cần kiểm tra điều khoản phân phối và các thông báo bản quyền của bên thứ ba.
+
+### Các bước đăng Release
+
+1. Sửa `version.json` và các nhãn version/cache giao diện nếu cần.
+2. Build và test trên Windows, tốt nhất bằng máy sạch chưa cài Python.
+3. Push **mã nguồn** (bao gồm `.github`, `.gitignore`, ba README và `docs/images`). Kiểm tra `git status` trước commit.
+4. Tạo [GitHub Release](https://github.com/dat514/ChordStudio/releases/new) ổn định với tag trùng version, ví dụ `v2.2.1`. Đính kèm EXE với tên asset cố định **`ChordStudio.exe`** trong mọi Release (đổi tên file build có số phiên bản nếu cần). Nhờ vậy nút tải trực tiếp trong README luôn trỏ đến bản mới nhất mà không phải sửa README. Bản bootstrap một file không cần thêm file chương trình khác.
+5. App đối chiếu `tag_name` từ `https://api.github.com/repos/dat514/ChordStudio/releases/latest` với `version.json` nhúng trong EXE. Khi có phiên bản mới, app đưa link Release; không tự tải/cài bản cập nhật.
+
+## Kiểm thử và giới hạn
+
+Các test tự động kiểm tra hợp âm/BPM tổng hợp, API, media, MIDI, adapter engine, phản hồi Release mô phỏng, con trỏ phách, theme, ngôn ngữ, responsive và tab công cụ mới. Lệnh test cho lập trình viên: `python -m unittest discover -s tests -p "test_*.py"` (cần dependency dev và Chromium/Playwright cho UI).
+
+EXE nhỏ v2.2.1 đã cross-compile cho Windows x64. Chưa xác nhận được quá trình tải runtime lần đầu, mở EXE, DLL engine và inference BTC thật trên Windows trong môi trường build hiện tại. Workflow đóng gói offline cũng chưa chạy ở đây. Không cam kết hợp âm chính xác tuyệt đối.
+
+## Ghi công (Acknowledgements)
+
+ChordStudio được lấy cảm hứng từ các dự án và công cụ sau:
+
+- [ChordFlask](https://github.com/bkl2000/chordflask) của **bkl2000** — nguồn cảm hứng cho quy trình phân tích âm thanh cục bộ và nhận dạng hợp âm.
+- [Chordify](https://chordify.net/) — nguồn cảm hứng cho trải nghiệm hiển thị hợp âm tương tác và đồng bộ hợp âm theo nhạc.
+- [ChatGPT của OpenAI](https://chatgpt.com/) — hỗ trợ phát triển, viết mã, sửa lỗi, thiết kế giao diện và tài liệu dự án.
+
+ChordStudio là dự án độc lập, không liên kết chính thức hoặc được bảo trợ bởi các dịch vụ hay nhà phát triển trên.
+
+Xin cảm ơn các tác giả và đội ngũ duy trì những công cụ, thư viện nền tảng:
+
+- [Chordino / NNLS Chroma](https://isophonics.net/nnls-chroma), [Sonic Annotator](https://github.com/sonic-visualiser/sonic-annotator), [QM Vamp Plugins](https://vamp-plugins.org/).
+- [BTC-ISMIR19](https://github.com/jayg996/BTC-ISMIR19) — model tùy chọn, sử dụng theo điều khoản của tác giả.
+- [Python Build Standalone](https://github.com/astral-sh/python-build-standalone), NumPy, SciPy, imageio-ffmpeg, FFmpeg.
+- [MusicBrainz](https://musicbrainz.org/), [Cover Art Archive](https://coverartarchive.org/).
+
+Các thành phần bên thứ ba giữ nguyên giấy phép của chúng. Gói mã nguồn này không tự gán license thay chủ dự án. Xem [ghi chú thành phần bên thứ ba](docs/THIRD_PARTY.md).
+
+</details>
+
+---
+
+[English full page](README.en.md) · [Bản tiếng Việt đầy đủ](README.vi.md) · [Latest release](https://github.com/dat514/ChordStudio/releases/latest)

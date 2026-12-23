@@ -17,8 +17,11 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
+	"syscall"
 	"time"
+	"unsafe"
 )
 
 //go:embed app_payload.zip
@@ -142,15 +145,246 @@ func unpackTar(archive, dir string) error {
 	return nil
 }
 func digest(b []byte) string { h := sha256.Sum256(b); return hex.EncodeToString(h[:]) }
-func prepareApp() (string, string, error) {
-	home := os.Getenv("LOCALAPPDATA")
-	if home == "" {
-		return "", "", errors.New("LOCALAPPDATA is unavailable")
+
+// The small preference file remains outside the selected data folder so the next
+// EXE can find that folder. Never move a Python environment automatically.
+type storagePreference struct {
+	Home string `json:"home"`
+}
+
+func storageConfig() (string, error) {
+	base := os.Getenv("LOCALAPPDATA")
+	if base == "" {
+		return "", errors.New("LOCALAPPDATA is unavailable")
 	}
-	home = filepath.Join(home, "ChordStudio")
+	return filepath.Join(base, "ChordStudioLauncher", "storage.json"), nil
+}
+func defaultHome() string { return filepath.Join(os.Getenv("LOCALAPPDATA"), "ChordStudio") }
+func readStorage() (string, error) {
+	p, e := storageConfig()
+	if e != nil {
+		return "", e
+	}
+	raw, e := os.ReadFile(p)
+	if os.IsNotExist(e) {
+		return "", nil
+	}
+	if e != nil {
+		return "", e
+	}
+	var cfg storagePreference
+	if e = json.Unmarshal(raw, &cfg); e != nil {
+		return "", e
+	}
+	if !filepath.IsAbs(cfg.Home) {
+		return "", errors.New("Invalid saved data folder")
+	}
+	return filepath.Clean(cfg.Home), nil
+}
+func saveStorage(home string) error {
+	p, e := storageConfig()
+	if e != nil {
+		return e
+	}
+	if e = os.MkdirAll(filepath.Dir(p), 0755); e != nil {
+		return e
+	}
+	b, e := json.MarshalIndent(storagePreference{home}, "", "  ")
+	if e != nil {
+		return e
+	}
+	f, e := os.CreateTemp(filepath.Dir(p), "storage-*.tmp")
+	if e != nil {
+		return e
+	}
+	defer os.Remove(f.Name())
+	_, e = f.Write(b)
+	ce := f.Close()
+	if e != nil {
+		return e
+	}
+	if ce != nil {
+		return ce
+	}
+	return os.Rename(f.Name(), p)
+}
+
+// Accept a new/empty dedicated directory, a marked ChordStudio home, or a
+// recognizable legacy v2.2 home. Do not adopt unrelated populated folders.
+func ensureHome(home string) error {
+	if !filepath.IsAbs(home) || filepath.Dir(home) == home {
+		return errors.New("Select a dedicated folder, not a drive root")
+	}
+	st, e := os.Lstat(home)
+	if e == nil && !st.IsDir() {
+		return errors.New("Data folder is not a directory")
+	}
+	if e != nil && !os.IsNotExist(e) {
+		return e
+	}
+	if e = os.MkdirAll(home, 0755); e != nil {
+		return e
+	}
+	marker := filepath.Join(home, ".chordstudio-home")
+	if b, e := os.ReadFile(marker); e == nil && strings.TrimSpace(string(b)) == "ChordStudio storage v1" {
+		return writableHome(home)
+	}
+	entries, e := os.ReadDir(home)
+	if e != nil {
+		return e
+	}
+	legacy := true
+	for _, n := range []string{"apps", "data", "engines"} {
+		st, e := os.Stat(filepath.Join(home, n))
+		if e != nil || !st.IsDir() {
+			legacy = false
+			break
+		}
+	}
+	if len(entries) > 0 && !legacy {
+		return errors.New("Folder is not empty and is not a ChordStudio data folder. Choose an empty folder or another parent folder.")
+	}
+	if e = writableHome(home); e != nil {
+		return e
+	}
+	return os.WriteFile(marker, []byte("ChordStudio storage v1\n"), 0644)
+}
+func writableHome(home string) error {
+	f, e := os.CreateTemp(home, ".write-test-")
+	if e != nil {
+		return fmt.Errorf("Cannot write to %s: %w", home, e)
+	}
+	name := f.Name()
+	e = f.Close()
+	os.Remove(name)
+	return e
+}
+
+// Native Windows shell folder chooser. No dependency on Python or PowerShell.
+type browseInfo struct {
+	Owner, Root        uintptr
+	DisplayName, Title *uint16
+	Flags              uint32
+	Callback, Param    uintptr
+	Image              int32
+}
+
+var browseCallback = syscall.NewCallback(func(hwnd, msg, lparam, data uintptr) uintptr {
+	if msg == 1 && data != 0 {
+		syscall.NewLazyDLL("user32.dll").NewProc("SendMessageW").Call(hwnd, 0x467, 1, data)
+	}
+	return 0
+})
+
+func pickParent(initial string) (string, error) {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	ole := syscall.NewLazyDLL("ole32.dll")
+	h, _, _ := ole.NewProc("CoInitializeEx").Call(0, 2)
+	if int32(h) < 0 {
+		return "", fmt.Errorf("Cannot initialize folder picker (0x%x)", uint32(h))
+	}
+	defer ole.NewProc("CoUninitialize").Call()
+	shell := syscall.NewLazyDLL("shell32.dll")
+	title, _ := syscall.UTF16PtrFromString("Choose a folder for ChordStudio data / Chon thu muc luu model va du lieu")
+	start, _ := syscall.UTF16PtrFromString(initial)
+	display := make([]uint16, 260)
+	bi := browseInfo{DisplayName: &display[0], Title: title, Flags: 0x41, Callback: browseCallback, Param: uintptr(unsafe.Pointer(start))}
+	pidl, _, _ := shell.NewProc("SHBrowseForFolderW").Call(uintptr(unsafe.Pointer(&bi)))
+	runtime.KeepAlive(start)
+	runtime.KeepAlive(title)
+	runtime.KeepAlive(display)
+	if pidl == 0 {
+		return "", nil
+	}
+	defer ole.NewProc("CoTaskMemFree").Call(pidl)
+	path := make([]uint16, 260)
+	ok, _, _ := shell.NewProc("SHGetPathFromIDListW").Call(pidl, uintptr(unsafe.Pointer(&path[0])))
+	if ok == 0 {
+		return "", errors.New("Choose a local filesystem folder")
+	}
+	return syscall.UTF16ToString(path), nil
+}
+func chooseStorage(initial string) (string, error) {
+	for {
+		picked, e := pickParent(initial)
+		if e != nil || picked == "" {
+			return "", e
+		}
+		picked = filepath.Clean(picked)
+		home := picked
+		// Reuse a known storage root; otherwise create a dedicated ChordStudio child.
+		if _, e = os.Stat(filepath.Join(picked, ".chordstudio-home")); e != nil && !strings.EqualFold(filepath.Base(picked), "ChordStudio") {
+			home = filepath.Join(picked, "ChordStudio")
+		}
+		if box("ChordStudio - Storage", "Use this data folder? / Dung thu muc nay?\n\n"+home+"\n\nExisting files stay in their original folder. / Khong tu dong di chuyen du lieu cu.", mbYesNo|mbIconInfo) != 6 {
+			initial = picked
+			continue
+		}
+		if e = ensureHome(home); e != nil {
+			box("ChordStudio - Storage", e.Error(), mbIconError)
+			initial = picked
+			continue
+		}
+		if e = saveStorage(home); e != nil {
+			return "", e
+		}
+		return home, nil
+	}
+}
+func resolveHome() (string, error) {
 	if override := os.Getenv("CHORDSTUDIO_TEST_HOME"); override != "" && len(os.Args) > 1 && os.Args[1] == "--self-test" {
-		home = override
+		return override, nil
 	}
+	home, e := readStorage()
+	if e != nil {
+		return "", e
+	}
+	if home == "" {
+		def := defaultHome()
+		choice := box("ChordStudio - Data location", "Choose a custom data folder? / Chon thu muc luu du lieu rieng?\n\nYES - Choose drive/folder / Chon thu muc\nNO - Use existing/default / Dung mac dinh:\n"+def+"\nCANCEL - Exit / Thoat", mbYesNoCancel|mbIconInfo)
+		if choice == 6 {
+			home, e = chooseStorage(filepath.Dir(def))
+			if e != nil {
+				return "", e
+			}
+			if home == "" {
+				return "", errors.New("Setup cancelled")
+			}
+		}
+		if choice == 7 {
+			home = def
+			if e = ensureHome(home); e != nil {
+				return "", e
+			}
+			if e = saveStorage(home); e != nil {
+				return "", e
+			}
+		}
+		if home == "" {
+			return "", errors.New("Setup cancelled")
+		}
+	}
+	if e = ensureHome(home); e != nil {
+		if box("ChordStudio - Storage", e.Error()+"\n\nChoose another data folder? / Chon thu muc khac?", mbYesNo|mbIconError) != 6 {
+			return "", errors.New("Setup cancelled")
+		}
+		home, e = chooseStorage(filepath.Dir(defaultHome()))
+		if e != nil {
+			return "", e
+		}
+		if home == "" {
+			return "", errors.New("Setup cancelled")
+		}
+	}
+	return home, nil
+}
+func prepareApp() (string, string, error) {
+	home, e := resolveHome()
+	if e != nil {
+		return "", "", e
+	}
+
 	apps := filepath.Join(home, "apps")
 	if e := os.MkdirAll(apps, 0755); e != nil {
 		return "", "", e
@@ -192,7 +426,7 @@ func downloadRuntime(path string) error {
 	if e != nil {
 		return e
 	}
-	req.Header.Set("User-Agent", "ChordStudio/2.2.0")
+	req.Header.Set("User-Agent", "ChordStudio/2.2.1")
 	res, e := client.Do(req)
 	if e != nil {
 		return e

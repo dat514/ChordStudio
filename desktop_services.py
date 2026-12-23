@@ -31,8 +31,30 @@ def configure(obj):
         if 'analysisDefaults' in obj:v['analysisDefaults']=_defaults(obj['analysisDefaults'])
         tmp=PREF.with_suffix('.tmp');tmp.write_text(json.dumps(v),encoding='utf-8');tmp.replace(PREF);return v
 
+def storage_status():
+    home=Path(os.environ.get('CHORDSTUDIO_HOME',ROOT)).resolve()
+    cfg=os.environ.get('CHORDSTUDIO_STORAGE_CONFIG'); exe=os.environ.get('CHORDSTUDIO_LAUNCHER')
+    next_home=home
+    if cfg:
+        try:
+            candidate=Path(json.loads(Path(cfg).read_text('utf-8'))['home'])
+            if candidate.is_absolute():next_home=candidate
+        except (OSError,ValueError,KeyError,TypeError):pass
+    return {'home':str(home),'nextHome':str(next_home),'engines':str(ENGINES.resolve()),'runtime':str(home/'runtime'),'changeAvailable':bool(os.name=='nt' and exe and Path(exe).is_file() and cfg),'openAvailable':os.name=='nt','restartRequired':os.path.normcase(str(home))!=os.path.normcase(str(next_home))}
+
+def storage_action(action):
+    state=storage_status()
+    if action=='open':
+        if not state['openAvailable']:raise ValueError('Open folder is available on Windows only.')
+        os.startfile(state['home']);return state
+    if action!='choose' or not state['changeAvailable']:raise ValueError('Run ChordStudio.exe to choose a storage folder.')
+    # Only invoke the original launcher; no arbitrary path or command from HTTP.
+    result=subprocess.run([os.environ['CHORDSTUDIO_LAUNCHER'],'--choose-storage'],capture_output=True,text=True,encoding='utf-8',errors='replace',timeout=600)
+    if result.returncode:raise RuntimeError(result.stderr.strip() or 'Folder selection failed.')
+    return storage_status()
+
 def status():
-    with LOCK:return {'version':updater.current()['version'],'instance':__import__('hashlib').sha256(str(ROOT).lower().encode()).hexdigest()[:20],'repo':'https://github.com/'+updater.REPO,'prefs':preferences(),'busy':TASK is not None and TASK['state']=='running'}
+    with LOCK:return {'version':updater.current()['version'],'instance':__import__('hashlib').sha256(str(ROOT).lower().encode()).hexdigest()[:20],'repo':'https://github.com/'+updater.REPO,'prefs':preferences(),'storage':storage_status(),'busy':TASK is not None and TASK['state']=='running'}
 
 def active():return status()['busy']
 

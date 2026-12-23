@@ -76,7 +76,7 @@ func setupCommand(dir, path string, args []string) error {
 }
 func probe(dir, path string, args []string) bool { return command(dir, path, args, false).Run() == nil }
 func fail(err error) {
-	box("ChordStudio — Startup error", err.Error()+"\n\nSee %LOCALAPPDATA%\\ChordStudio\\data\\logs\\launcher.log if available.", mbIconError)
+	box("ChordStudio — Startup error", err.Error()+"\n\nSee data\\logs\\launcher.log in the selected ChordStudio folder if available.", mbIconError)
 }
 func run() error {
 	// Prevent two launchers from writing the same private runtime at once.
@@ -91,6 +91,23 @@ func run() error {
 		return fmt.Errorf("Another ChordStudio setup is running")
 	}
 	defer kernel32.NewProc("ReleaseMutex").Call(mutex)
+	if len(os.Args) > 1 && os.Args[1] == "--choose-storage" {
+		old, e := readStorage()
+		if e != nil {
+			return e
+		}
+		if old == "" {
+			old = defaultHome()
+		}
+		selected, e := chooseStorage(old)
+		if e != nil {
+			return e
+		}
+		if selected == "" {
+			selected = old
+		}
+		return json.NewEncoder(os.Stdout).Encode(storagePreference{selected})
+	}
 	root, home, e := prepareApp()
 	if e != nil {
 		return e
@@ -104,6 +121,20 @@ func run() error {
 			return err
 		}
 		return setupCommand(home, py, []string{"-c", "import numpy, scipy, imageio_ffmpeg; import sys; sys.path.insert(0," + quotePython(root) + "); import server; print('ChordStudio self-test OK')"})
+	}
+	exe, e := os.Executable()
+	if e != nil {
+		return e
+	}
+	if e = os.Setenv("CHORDSTUDIO_LAUNCHER", exe); e != nil {
+		return e
+	}
+	cfg, e := storageConfig()
+	if e != nil {
+		return e
+	}
+	if e = os.Setenv("CHORDSTUDIO_STORAGE_CONFIG", cfg); e != nil {
+		return e
 	}
 	version := struct {
 		Version string `json:"version"`
@@ -146,7 +177,7 @@ func run() error {
 }
 func main() {
 	if e := run(); e != nil && !strings.Contains(e.Error(), "cancelled") {
-		if len(os.Args) > 1 && os.Args[1] == "--self-test" {
+		if len(os.Args) > 1 && (os.Args[1] == "--self-test" || os.Args[1] == "--choose-storage") {
 			fmt.Fprintln(os.Stderr, e)
 			os.Exit(1)
 		}

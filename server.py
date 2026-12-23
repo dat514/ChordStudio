@@ -210,6 +210,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json({'songId':sid,'jobId':j},202)
             obj=self.read_json()
             if p=='/api/desktop/preferences':return self.send_json(ds.configure(obj))
+            if p=='/api/desktop/storage':
+                if obj.get('action')=='choose' and (ds.active() or any(v['state'] in ('queued','running') for v in list(JOBS.values()))):raise ValueError('Wait for current tasks to finish')
+                return self.send_json(ds.storage_action(obj.get('action')))
             if p=='/api/desktop/action':
                 action=obj.get('action');engine=obj.get('engine')
                 if action=='delete' and obj.get('confirmed') is not True:raise ValueError('Confirmation required')

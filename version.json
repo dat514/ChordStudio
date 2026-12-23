@@ -1,5 +1,5 @@
 {
-  "version": "2.2.0",
+  "version": "2.2.1",
   "name": "ChordStudio Desktop",
-  "notes": "Integrated offline Pitch Calculator and interactive Circle of Fifths tools; bilingual interface."
+  "notes": "Custom storage folder for downloaded models, runtime, and music library; native folder picker."
 }

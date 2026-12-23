@@ -80,3 +80,8 @@ test-output/
 Thumbs.db
 .vscode/
 .idea/
+
+# Storage preferences and marker
+storage.json
+.chordstudio-home
+ChordStudioLauncher/
