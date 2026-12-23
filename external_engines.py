@@ -3,9 +3,17 @@ from pathlib import Path
 import os, sys, subprocess, shutil, re, csv, io, json, tempfile, time, math
 from functools import lru_cache
 ROOT=Path(__file__).resolve().parent
-ENGINES=Path(os.environ.get('CHORDSTUDIO_HOME',ROOT))/'engines'
-for _folder in ('btc','chordino','qm-vamp','sonic-annotator','vamp-pack'):
-    (ENGINES/_folder).mkdir(parents=True,exist_ok=True)
+import engine_storage
+ENGINES=engine_storage.selected_root()
+engine_storage.ensure_subfolders(ENGINES)
+
+def set_engine_root(path):
+    global ENGINES
+    ENGINES=Path(path).resolve()
+    os.environ['CHORDSTUDIO_ENGINE_DIR']=str(ENGINES)
+    _sonic_list.cache_clear()
+    _btc_python_probe.cache_clear()
+
 CHORD='vamp:nnls-chroma:chordino:simplechord'
 QM='vamp:qm-vamp-plugins:qm-barbeattracker:beats'
 NAMES='C C# D Eb E F F# G Ab A Bb B'.split()
@@ -127,6 +135,15 @@ def qm_grid(path,meter):
 def btc_python():
     v=ENGINES/'btc'/'.venv';return v/('Scripts/python.exe' if os.name=='nt' else 'bin/python')
 
+@lru_cache(maxsize=8)
+def _btc_python_probe(path,stamp):
+    try:return run([path,'-I','-c','import sys; assert sys.version_info[:2] in ((3,11),(3,12)); assert sys.maxsize>2**32'],15).returncode==0
+    except (OSError,subprocess.SubprocessError):return False
+
+def btc_python_usable():
+    p=btc_python()
+    return p.is_file() and _btc_python_probe(str(p),int(time.monotonic()//30))
+
 def btc_source():
     for d,dirs,files in os.walk(ENGINES/'btc'):
         dirs[:]=sorted(x for x in dirs if not x.startswith('.') and x!='__pycache__')
@@ -140,7 +157,7 @@ def btc_ready():
         if not btc_python().is_file() or s is None:return False
         stamp=json.loads((ENGINES/'btc'/'verified.json').read_text(encoding='utf-8'))
         weight=s/'test'/'btc_model_large_voca.pt'
-        return bool(stamp.get('tested') and stamp.get('source')==str(s.relative_to(ENGINES/'btc')) and stamp.get('size')==weight.stat().st_size and stamp.get('mtime')==weight.stat().st_mtime_ns)
+        return bool(stamp.get('tested') and stamp.get('source')==str(s.relative_to(ENGINES/'btc')) and stamp.get('size')==weight.stat().st_size and stamp.get('mtime')==weight.stat().st_mtime_ns and btc_python_usable())
     except (OSError,ValueError,TypeError):return False
 
 def btc_segments(path,duration,triads=False):

@@ -1,5 +1,5 @@
 {
-  "version": "2.2.1",
+  "version": "2.2.3",
   "name": "ChordStudio Desktop",
-  "notes": "Custom storage folder for downloaded models, runtime, and music library; native folder picker."
+  "notes": "Optional engine setup after opening the workspace; paste or browse for a download folder, discover and reuse local models without moving app data."
 }

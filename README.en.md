@@ -78,9 +78,9 @@ These are starting points, not accuracy rankings. BTC is optional; Chordino and 
 
 ## Data and privacy
 
-On first launch, select a drive/folder for ChordStudio storage or keep `%LOCALAPPDATA%\ChordStudio`. The selected folder stores extracted app files, runtime, engines, settings, logs and imported music. Settings > Data storage folder shows the path and lets you choose another location for the next launch. Only the small `storage.json` preference is saved under `%LOCALAPPDATA%\ChordStudioLauncher`. Existing files are not moved or deleted. Reinstall engines in a new location rather than moving their path-dependent virtual environments. Analysis runs locally. If online cover art is enabled, only song metadata (title, artist, duration) is sent to MusicBrainz/Cover Art Archive. Release checks contact GitHub. Optional engine setup downloads the selected components; models are not shipped in the source repository.
+On first launch, the app opens with Local analysis after its private Python runtime is ready. Optional engines are not installed automatically. In Settings > Model and engine folder, paste an absolute path (or browse), select **Use for downloads** for an empty dedicated folder, or **Find in folder / Find existing models** to discover and reuse a previous ChordStudio engine directory. Discovery is bounded to nearby known locations and the selected folder; it does not execute any discovered files. Only reuse files you trust. The existing engine root remains in place, and existing song data and the app runtime are unchanged. Reused external folders are protected against recursive deletion. The application stores its data in the previously selected app home or `%LOCALAPPDATA%\ChordStudio` for new users. Audio analysis runs locally. Online artwork sends song metadata only; update checks contact GitHub.
 
-**Updating from a pre-2.2 folder-based version:** close the old app first. The new EXE uses a separate per-user folder. Back up your original `data` and copy it into the selected storage folder’s `data` directory if you want to keep your library. Reinstall optional engines through Settings; do not copy an old `.venv` (virtual environments are path-dependent).
+**Updating from a pre-2.2 folder-based version:** close the old app first. Back up the original `data` if migrating the music library. Paste the old application or `engines` folder in Settings and select **Find in folder**, then **Reuse**. Existing BTC environments can be reused in place if valid; if the environment is broken, repair or install the missing dependencies without moving the original model.
 
 ## Build and publish (maintainers)
 
@@ -105,14 +105,14 @@ The runtime bootstrap uses the pinned Windows x64 archive of [Python Build Stand
 1. Change `version.json` and update the matching UI version/cache identifiers if needed.
 2. Build and test the EXE on Windows, preferably on a clean machine without Python.
 3. Push **source only** (including `.github`, `.gitignore`, the three READMEs and `docs/images`). Review `git status` before committing.
-4. Create a stable [GitHub Release](https://github.com/dat514/ChordStudio/releases/new), using the matching tag (for this version, `v2.2.1`). Attach the executable with the exact asset name **`ChordStudio.exe`** on every release (rename the versioned build if necessary). This keeps the README direct-download URL working without editing the README for each release. No additional program files are required for the one-file bootstrap build.
+4. Create a stable [GitHub Release](https://github.com/dat514/ChordStudio/releases/new), using the matching tag (for this version, `v2.2.3`). Attach the executable with the exact asset name **`ChordStudio.exe`** on every release (rename the versioned build if necessary). This keeps the README direct-download URL working without editing the README for each release. No additional program files are required for the one-file bootstrap build.
 5. App checks `https://api.github.com/repos/dat514/ChordStudio/releases/latest` and compares its `tag_name` with the embedded `version.json`. Users get a link to the Release when newer. There is no auto-download or auto-install of new versions.
 
 ## Tests and limitations
 
 The automated checks cover synthetic chord recognition, BPM estimation, API/media/MIDI export, engine adapters, mocked Release responses, beat cursor, themes, languages, responsive layout and the new theory tab. Run backend tests with `python -m unittest discover -s tests -p "test_*.py"` (developer dependencies and Chromium/Playwright are required for UI tests).
 
-The 2.2.1 small EXE was cross-compiled for Windows x64. Its first-run runtime download, actual Windows GUI launch, optional engine DLLs and BTC model inference have not been verified on Windows in the build environment. The offline-bundled workflow is provided but has not been run here. Chord estimates can be wrong; they are not a guarantee of transcription accuracy.
+The 2.2.3 small EXE was cross-compiled for Windows x64. Its first-run runtime download, actual Windows GUI launch, optional engine DLLs and BTC model inference have not been verified on Windows in the build environment. The offline-bundled workflow is provided but has not been run here. Chord estimates can be wrong; they are not a guarantee of transcription accuracy.
 
 ## Acknowledgements
 

@@ -289,7 +289,7 @@ func pickParent(initial string) (string, error) {
 	title, _ := syscall.UTF16PtrFromString("Choose a folder for ChordStudio data / Chon thu muc luu model va du lieu")
 	start, _ := syscall.UTF16PtrFromString(initial)
 	display := make([]uint16, 260)
-	bi := browseInfo{DisplayName: &display[0], Title: title, Flags: 0x41, Callback: browseCallback, Param: uintptr(unsafe.Pointer(start))}
+	bi := browseInfo{DisplayName: &display[0], Title: title, Flags: 0x51, Callback: browseCallback, Param: uintptr(unsafe.Pointer(start))}
 	pidl, _, _ := shell.NewProc("SHBrowseForFolderW").Call(uintptr(unsafe.Pointer(&bi)))
 	runtime.KeepAlive(start)
 	runtime.KeepAlive(title)
@@ -341,28 +341,12 @@ func resolveHome() (string, error) {
 		return "", e
 	}
 	if home == "" {
-		def := defaultHome()
-		choice := box("ChordStudio - Data location", "Choose a custom data folder? / Chon thu muc luu du lieu rieng?\n\nYES - Choose drive/folder / Chon thu muc\nNO - Use existing/default / Dung mac dinh:\n"+def+"\nCANCEL - Exit / Thoat", mbYesNoCancel|mbIconInfo)
-		if choice == 6 {
-			home, e = chooseStorage(filepath.Dir(def))
-			if e != nil {
-				return "", e
-			}
-			if home == "" {
-				return "", errors.New("Setup cancelled")
-			}
+		home = defaultHome()
+		if e = ensureHome(home); e != nil {
+			return "", e
 		}
-		if choice == 7 {
-			home = def
-			if e = ensureHome(home); e != nil {
-				return "", e
-			}
-			if e = saveStorage(home); e != nil {
-				return "", e
-			}
-		}
-		if home == "" {
-			return "", errors.New("Setup cancelled")
+		if e = saveStorage(home); e != nil {
+			return "", e
 		}
 	}
 	if e = ensureHome(home); e != nil {
@@ -426,7 +410,7 @@ func downloadRuntime(path string) error {
 	if e != nil {
 		return e
 	}
-	req.Header.Set("User-Agent", "ChordStudio/2.2.1")
+	req.Header.Set("User-Agent", "ChordStudio/2.2.3")
 	res, e := client.Do(req)
 	if e != nil {
 		return e

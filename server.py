@@ -213,6 +213,12 @@ class Handler(BaseHTTPRequestHandler):
             if p=='/api/desktop/storage':
                 if obj.get('action')=='choose' and (ds.active() or any(v['state'] in ('queued','running') for v in list(JOBS.values()))):raise ValueError('Wait for current tasks to finish')
                 return self.send_json(ds.storage_action(obj.get('action')))
+            if p=='/api/desktop/engine-location':
+                if obj.get('action') in ('new','reuse'):
+                    with LOCK:
+                        if ds.active() or any(v['state'] in ('queued','running') for v in JOBS.values()):raise ValueError('Wait for current tasks to finish')
+                        return self.send_json(ds.engine_location(obj))
+                return self.send_json(ds.engine_location(obj))
             if p=='/api/desktop/action':
                 action=obj.get('action');engine=obj.get('engine')
                 if action=='delete' and obj.get('confirmed') is not True:raise ValueError('Confirmation required')

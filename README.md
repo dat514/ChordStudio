@@ -91,9 +91,9 @@ These are starting points, not accuracy rankings. BTC is optional; Chordino and 
 
 ## Data and privacy
 
-On first launch, select a drive/folder for ChordStudio storage or keep `%LOCALAPPDATA%\ChordStudio`. The selected folder stores extracted app files, runtime, engines, settings, logs and imported music. Settings > Data storage folder shows the path and lets you choose another location for the next launch. Only the small `storage.json` preference is saved under `%LOCALAPPDATA%\ChordStudioLauncher`. Existing files are not moved or deleted. Reinstall engines in a new location rather than moving their path-dependent virtual environments. Analysis runs locally. If online cover art is enabled, only song metadata (title, artist, duration) is sent to MusicBrainz/Cover Art Archive. Release checks contact GitHub. Optional engine setup downloads the selected components; models are not shipped in the source repository.
+On first launch, the app opens with Local analysis after its private Python runtime is ready. Optional engines are not installed automatically. In Settings > Model and engine folder, paste an absolute path (or browse), select **Use for downloads** for an empty dedicated folder, or **Find in folder / Find existing models** to discover and reuse a previous ChordStudio engine directory. Discovery is bounded to nearby known locations and the selected folder; it does not execute any discovered files. Only reuse files you trust. The existing engine root remains in place, and existing song data and the app runtime are unchanged. Reused external folders are protected against recursive deletion. The application stores its data in the previously selected app home or `%LOCALAPPDATA%\ChordStudio` for new users. Audio analysis runs locally. Online artwork sends song metadata only; update checks contact GitHub.
 
-**Updating from a pre-2.2 folder-based version:** close the old app first. The new EXE uses a separate per-user folder. Back up your original `data` and copy it into the selected storage folder’s `data` directory if you want to keep your library. Reinstall optional engines through Settings; do not copy an old `.venv` (virtual environments are path-dependent).
+**Updating from a pre-2.2 folder-based version:** close the old app first. Back up the original `data` if migrating the music library. Paste the old application or `engines` folder in Settings and select **Find in folder**, then **Reuse**. Existing BTC environments can be reused in place if valid; if the environment is broken, repair or install the missing dependencies without moving the original model.
 
 ## Build and publish (maintainers)
 
@@ -118,14 +118,14 @@ The runtime bootstrap uses the pinned Windows x64 archive of [Python Build Stand
 1. Change `version.json` and update the matching UI version/cache identifiers if needed.
 2. Build and test the EXE on Windows, preferably on a clean machine without Python.
 3. Push **source only** (including `.github`, `.gitignore`, the three READMEs and `docs/images`). Review `git status` before committing.
-4. Create a stable [GitHub Release](https://github.com/dat514/ChordStudio/releases/new), using the matching tag (for this version, `v2.2.1`). Attach the executable with the exact asset name **`ChordStudio.exe`** on every release (rename the versioned build if necessary). This keeps the README direct-download URL working without editing the README for each release. No additional program files are required for the one-file bootstrap build.
+4. Create a stable [GitHub Release](https://github.com/dat514/ChordStudio/releases/new), using the matching tag (for this version, `v2.2.3`). Attach the executable with the exact asset name **`ChordStudio.exe`** on every release (rename the versioned build if necessary). This keeps the README direct-download URL working without editing the README for each release. No additional program files are required for the one-file bootstrap build.
 5. App checks `https://api.github.com/repos/dat514/ChordStudio/releases/latest` and compares its `tag_name` with the embedded `version.json`. Users get a link to the Release when newer. There is no auto-download or auto-install of new versions.
 
 ## Tests and limitations
 
 The automated checks cover synthetic chord recognition, BPM estimation, API/media/MIDI export, engine adapters, mocked Release responses, beat cursor, themes, languages, responsive layout and the new theory tab. Run backend tests with `python -m unittest discover -s tests -p "test_*.py"` (developer dependencies and Chromium/Playwright are required for UI tests).
 
-The 2.2.1 small EXE was cross-compiled for Windows x64. Its first-run runtime download, actual Windows GUI launch, optional engine DLLs and BTC model inference have not been verified on Windows in the build environment. The offline-bundled workflow is provided but has not been run here. Chord estimates can be wrong; they are not a guarantee of transcription accuracy.
+The 2.2.3 small EXE was cross-compiled for Windows x64. Its first-run runtime download, actual Windows GUI launch, optional engine DLLs and BTC model inference have not been verified on Windows in the build environment. The offline-bundled workflow is provided but has not been run here. Chord estimates can be wrong; they are not a guarantee of transcription accuracy.
 
 ## Acknowledgements
 
@@ -213,9 +213,9 @@ Engine hợp âm và engine nhịp độc lập. Trạng thái READY chỉ cho b
 
 ## Dữ liệu và quyền riêng tư
 
-Lần đầu mở EXE, chọn ổ đĩa/thư mục dữ liệu hoặc giữ mặc định `%LOCALAPPDATA%\ChordStudio`. Thư mục đã chọn chứa mã app, runtime, engine, model, log và thư viện nhạc. Vào Cài đặt > Thư mục lưu dữ liệu để mở hoặc chọn thư mục cho lần khởi động tiếp theo. Chỉ file thiết lập nhỏ `storage.json` nằm ở `%LOCALAPPDATA%\ChordStudioLauncher`. Không tự di chuyển hoặc xóa dữ liệu cũ; nên cài lại engine tại vị trí mới thay vì di chuyển `.venv`. Âm thanh được phân tích local. Khi bật tìm ảnh bìa online, chỉ metadata (tên, nghệ sĩ, thời lượng) được gửi tới MusicBrainz/Cover Art Archive. Check update liên hệ GitHub; cài engine chỉ tải các thành phần đã chọn. Model không đi kèm repo mã nguồn.
+Lần đầu mở EXE, app vào giao diện sau khi runtime Python riêng sẵn sàng. Không tự cài engine bổ sung. Trong **Cài đặt > Thư mục model và engine**, dán đường dẫn tuyệt đối hoặc duyệt, chọn **Dùng để tải mới** cho thư mục riêng còn trống, hoặc **Tìm trong thư mục / Tự tìm model cũ** để phát hiện và kết nối lại thư mục engine ChordStudio cũ. Tìm kiếm giới hạn ở vị trí quen thuộc và thư mục được chỉ định, không chạy file tìm thấy. Chỉ dùng lại nguồn tin cậy. Không di chuyển model, không đổi thư viện nhạc hay runtime; thư mục ngoài dùng lại được bảo vệ khỏi thao tác xóa đệ quy. Dữ liệu app giữ vị trí đã chọn trước đó hoặc `%LOCALAPPDATA%\ChordStudio` đối với người dùng mới. Audio phân tích local; ảnh bìa online chỉ gửi metadata, check update liên hệ GitHub.
 
-**Nâng cấp từ bản cũ trước 2.2:** tắt app cũ. EXE mới sử dụng thư mục dữ liệu riêng theo tài khoản Windows. Sao lưu `data` cũ rồi chép vào `data` của thư mục đã chọn nếu muốn giữ thư viện. Cài lại engine bổ sung trong Settings, không chép `.venv` cũ vì đường dẫn môi trường Python có thể không còn hợp lệ.
+**Nâng cấp từ bản cũ trước 2.2:** tắt app cũ. Sao lưu `data` nếu muốn chuyển thư viện nhạc. Dán đường dẫn thư mục app hoặc `engines` cũ vào Settings, chọn **Tìm trong thư mục**, rồi **Dùng lại**. Có thể dùng lại môi trường BTC còn hợp lệ ngay tại chỗ; nếu hỏng thì sửa/cài dependency còn thiếu, không di chuyển model gốc.
 
 ## Build và phát hành (dành cho người phát triển)
 
@@ -240,14 +240,14 @@ Bộ bootstrap dùng [Python Build Standalone](https://github.com/astral-sh/pyth
 1. Sửa `version.json` và các nhãn version/cache giao diện nếu cần.
 2. Build và test trên Windows, tốt nhất bằng máy sạch chưa cài Python.
 3. Push **mã nguồn** (bao gồm `.github`, `.gitignore`, ba README và `docs/images`). Kiểm tra `git status` trước commit.
-4. Tạo [GitHub Release](https://github.com/dat514/ChordStudio/releases/new) ổn định với tag trùng version, ví dụ `v2.2.1`. Đính kèm EXE với tên asset cố định **`ChordStudio.exe`** trong mọi Release (đổi tên file build có số phiên bản nếu cần). Nhờ vậy nút tải trực tiếp trong README luôn trỏ đến bản mới nhất mà không phải sửa README. Bản bootstrap một file không cần thêm file chương trình khác.
+4. Tạo [GitHub Release](https://github.com/dat514/ChordStudio/releases/new) ổn định với tag trùng version, ví dụ `v2.2.3`. Đính kèm EXE với tên asset cố định **`ChordStudio.exe`** trong mọi Release (đổi tên file build có số phiên bản nếu cần). Nhờ vậy nút tải trực tiếp trong README luôn trỏ đến bản mới nhất mà không phải sửa README. Bản bootstrap một file không cần thêm file chương trình khác.
 5. App đối chiếu `tag_name` từ `https://api.github.com/repos/dat514/ChordStudio/releases/latest` với `version.json` nhúng trong EXE. Khi có phiên bản mới, app đưa link Release; không tự tải/cài bản cập nhật.
 
 ## Kiểm thử và giới hạn
 
 Các test tự động kiểm tra hợp âm/BPM tổng hợp, API, media, MIDI, adapter engine, phản hồi Release mô phỏng, con trỏ phách, theme, ngôn ngữ, responsive và tab công cụ mới. Lệnh test cho lập trình viên: `python -m unittest discover -s tests -p "test_*.py"` (cần dependency dev và Chromium/Playwright cho UI).
 
-EXE nhỏ v2.2.1 đã cross-compile cho Windows x64. Chưa xác nhận được quá trình tải runtime lần đầu, mở EXE, DLL engine và inference BTC thật trên Windows trong môi trường build hiện tại. Workflow đóng gói offline cũng chưa chạy ở đây. Không cam kết hợp âm chính xác tuyệt đối.
+EXE nhỏ v2.2.3 đã cross-compile cho Windows x64. Chưa xác nhận được quá trình tải runtime lần đầu, mở EXE, DLL engine và inference BTC thật trên Windows trong môi trường build hiện tại. Workflow đóng gói offline cũng chưa chạy ở đây. Không cam kết hợp âm chính xác tuyệt đối.
 
 ## Ghi công (Acknowledgements)
 

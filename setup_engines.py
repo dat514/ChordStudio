@@ -1,7 +1,7 @@
 """Explicit setup; the app never downloads or executes installers by itself."""
-import argparse,os,sys,subprocess,zipfile,stat,urllib.request,shutil,json,webbrowser,hashlib
+import argparse,os,sys,subprocess,zipfile,stat,urllib.request,shutil,json,webbrowser,hashlib,time
 from pathlib import Path
-from external_engines import ROOT,ENGINES,capabilities,btc_source,btc_python,sonic_candidates,_sonic_list
+from external_engines import ROOT,ENGINES,capabilities,btc_source,btc_python,btc_python_usable,_btc_python_probe,sonic_candidates,_sonic_list
 SONIC_URL='https://github.com/sonic-visualiser/sonic-annotator/releases/download/sonic-annotator-1.7/sonic-annotator-1.7-win64.zip'
 VAMP_URL='https://github.com/vamp-plugins/vamp-plugin-pack/releases/download/v2.0/Vamp.Plugin.Pack.Installer.2.0.exe'
 BTC_URL='https://github.com/jayg996/BTC-ISMIR19/archive/refs/heads/master.zip'
@@ -100,7 +100,8 @@ def btc_runtime():
     raise ValueError('Could not install BTC runtime. Run py install 3.12 manually, then retry BTC setup.')
 
 def setup_btc():
-    folder=ENGINES/'btc';folder.mkdir(parents=True,exist_ok=True);(folder/'verified.json').unlink(missing_ok=True);unpack_folder(folder)
+    folder=ENGINES/'btc';folder.mkdir(parents=True,exist_ok=True)
+    if not btc_source():unpack_folder(folder)
     if not btc_source():
         print('BTC uses the original authors\' pretrained model. Review https://github.com/jayg996/BTC-ISMIR19 and its terms.')
         if input('Download BTC source + model from the original GitHub repository? [y/N] ').strip().lower()!='y':return
@@ -115,8 +116,12 @@ def setup_btc():
     if weight.stat().st_size<100_000:raise ValueError('Invalid model file (possibly a Git LFS pointer). Download the real .pt from the original repository.')
     print('BTC code runs locally. Only continue if you trust the source you placed in engines/btc.')
     if input('Install CPU PyTorch and run BTC model test? [y/N] ').strip().lower()!='y':return
-    if not btc_python().is_file():
-        subprocess.run(btc_runtime()+['-m','venv',str(folder/'.venv')],check=True)
+    if not btc_python_usable():
+        venv=folder/'.venv'
+        if venv.exists():
+            backup=folder/('.venv-old-'+str(time.time_ns()));venv.rename(backup);print('Previous Python environment preserved at',backup,flush=True)
+        subprocess.run(btc_runtime()+['-m','venv',str(venv)],check=True)
+        _btc_python_probe.cache_clear()
     py=str(btc_python())
     subprocess.run([py,'-m','pip','install','--upgrade','pip'],check=True)
     subprocess.run([py,'-m','pip','install','torch>=2.6,<3','--index-url','https://download.pytorch.org/whl/cpu'],check=True)

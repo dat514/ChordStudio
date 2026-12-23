@@ -91,6 +91,17 @@ func run() error {
 		return fmt.Errorf("Another ChordStudio setup is running")
 	}
 	defer kernel32.NewProc("ReleaseMutex").Call(mutex)
+	if len(os.Args) > 1 && os.Args[1] == "--browse-engine-folder" {
+		initial := defaultHome()
+		if len(os.Args) > 2 {
+			initial = os.Args[2]
+		}
+		selected, e := pickParent(initial)
+		if e != nil {
+			return e
+		}
+		return json.NewEncoder(os.Stdout).Encode(map[string]string{"path": selected})
+	}
 	if len(os.Args) > 1 && os.Args[1] == "--choose-storage" {
 		old, e := readStorage()
 		if e != nil {
@@ -177,7 +188,7 @@ func run() error {
 }
 func main() {
 	if e := run(); e != nil && !strings.Contains(e.Error(), "cancelled") {
-		if len(os.Args) > 1 && (os.Args[1] == "--self-test" || os.Args[1] == "--choose-storage") {
+		if len(os.Args) > 1 && (os.Args[1] == "--self-test" || os.Args[1] == "--choose-storage" || os.Args[1] == "--browse-engine-folder") {
 			fmt.Fprintln(os.Stderr, e)
 			os.Exit(1)
 		}

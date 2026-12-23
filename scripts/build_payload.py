@@ -4,7 +4,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 URL='https://github.com/astral-sh/python-build-standalone/releases/download/20261211/cpython-3.12.16%2B20261211-x86_64-pc-windows-msvc-install_only_stripped.tar.gz'
 SHA256='7e10570ab4d0c7b21560f86ddf8b2214f4192a9ec4428c57b8250adab68755cd'
-FILES=['analysis_engine.py','artwork.py','btc_checkpoint.py','btc_runner.py','desktop.py','desktop_services.py','external_engines.py','server.py','setup_engines.py','updater.py','version.json','requirements.txt','requirements-btc.txt','docs/GO-LICENSE.txt','docs/THIRD_PARTY.md']
+FILES=['engine_storage.py','analysis_engine.py','artwork.py','btc_checkpoint.py','btc_runner.py','desktop.py','desktop_services.py','external_engines.py','server.py','setup_engines.py','updater.py','version.json','requirements.txt','requirements-btc.txt','docs/GO-LICENSE.txt','docs/THIRD_PARTY.md']
 
 def write_zip(path,files,base):
     with zipfile.ZipFile(path,'w',zipfile.ZIP_DEFLATED,compresslevel=6) as z:

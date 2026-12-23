@@ -85,3 +85,7 @@ Thumbs.db
 storage.json
 .chordstudio-home
 ChordStudioLauncher/
+
+# Per-user model location preference
+engine-location.json
+.chordstudio-engines

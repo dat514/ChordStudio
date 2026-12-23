@@ -78,9 +78,9 @@ Engine hợp âm và engine nhịp độc lập. Trạng thái READY chỉ cho b
 
 ## Dữ liệu và quyền riêng tư
 
-Lần đầu mở EXE, chọn ổ đĩa/thư mục dữ liệu hoặc giữ mặc định `%LOCALAPPDATA%\ChordStudio`. Thư mục đã chọn chứa mã app, runtime, engine, model, log và thư viện nhạc. Vào Cài đặt > Thư mục lưu dữ liệu để mở hoặc chọn thư mục cho lần khởi động tiếp theo. Chỉ file thiết lập nhỏ `storage.json` nằm ở `%LOCALAPPDATA%\ChordStudioLauncher`. Không tự di chuyển hoặc xóa dữ liệu cũ; nên cài lại engine tại vị trí mới thay vì di chuyển `.venv`. Âm thanh được phân tích local. Khi bật tìm ảnh bìa online, chỉ metadata (tên, nghệ sĩ, thời lượng) được gửi tới MusicBrainz/Cover Art Archive. Check update liên hệ GitHub; cài engine chỉ tải các thành phần đã chọn. Model không đi kèm repo mã nguồn.
+Lần đầu mở EXE, app vào giao diện sau khi runtime Python riêng sẵn sàng. Không tự cài engine bổ sung. Trong **Cài đặt > Thư mục model và engine**, dán đường dẫn tuyệt đối hoặc duyệt, chọn **Dùng để tải mới** cho thư mục riêng còn trống, hoặc **Tìm trong thư mục / Tự tìm model cũ** để phát hiện và kết nối lại thư mục engine ChordStudio cũ. Tìm kiếm giới hạn ở vị trí quen thuộc và thư mục được chỉ định, không chạy file tìm thấy. Chỉ dùng lại nguồn tin cậy. Không di chuyển model, không đổi thư viện nhạc hay runtime; thư mục ngoài dùng lại được bảo vệ khỏi thao tác xóa đệ quy. Dữ liệu app giữ vị trí đã chọn trước đó hoặc `%LOCALAPPDATA%\ChordStudio` đối với người dùng mới. Audio phân tích local; ảnh bìa online chỉ gửi metadata, check update liên hệ GitHub.
 
-**Nâng cấp từ bản cũ trước 2.2:** tắt app cũ. EXE mới sử dụng thư mục dữ liệu riêng theo tài khoản Windows. Sao lưu `data` cũ rồi chép vào `data` của thư mục đã chọn nếu muốn giữ thư viện. Cài lại engine bổ sung trong Settings, không chép `.venv` cũ vì đường dẫn môi trường Python có thể không còn hợp lệ.
+**Nâng cấp từ bản cũ trước 2.2:** tắt app cũ. Sao lưu `data` nếu muốn chuyển thư viện nhạc. Dán đường dẫn thư mục app hoặc `engines` cũ vào Settings, chọn **Tìm trong thư mục**, rồi **Dùng lại**. Có thể dùng lại môi trường BTC còn hợp lệ ngay tại chỗ; nếu hỏng thì sửa/cài dependency còn thiếu, không di chuyển model gốc.
 
 ## Build và phát hành (dành cho người phát triển)
 
@@ -105,14 +105,14 @@ Bộ bootstrap dùng [Python Build Standalone](https://github.com/astral-sh/pyth
 1. Sửa `version.json` và các nhãn version/cache giao diện nếu cần.
 2. Build và test trên Windows, tốt nhất bằng máy sạch chưa cài Python.
 3. Push **mã nguồn** (bao gồm `.github`, `.gitignore`, ba README và `docs/images`). Kiểm tra `git status` trước commit.
-4. Tạo [GitHub Release](https://github.com/dat514/ChordStudio/releases/new) ổn định với tag trùng version, ví dụ `v2.2.1`. Đính kèm EXE với tên asset cố định **`ChordStudio.exe`** trong mọi Release (đổi tên file build có số phiên bản nếu cần). Nhờ vậy nút tải trực tiếp trong README luôn trỏ đến bản mới nhất mà không phải sửa README. Bản bootstrap một file không cần thêm file chương trình khác.
+4. Tạo [GitHub Release](https://github.com/dat514/ChordStudio/releases/new) ổn định với tag trùng version, ví dụ `v2.2.3`. Đính kèm EXE với tên asset cố định **`ChordStudio.exe`** trong mọi Release (đổi tên file build có số phiên bản nếu cần). Nhờ vậy nút tải trực tiếp trong README luôn trỏ đến bản mới nhất mà không phải sửa README. Bản bootstrap một file không cần thêm file chương trình khác.
 5. App đối chiếu `tag_name` từ `https://api.github.com/repos/dat514/ChordStudio/releases/latest` với `version.json` nhúng trong EXE. Khi có phiên bản mới, app đưa link Release; không tự tải/cài bản cập nhật.
 
 ## Kiểm thử và giới hạn
 
 Các test tự động kiểm tra hợp âm/BPM tổng hợp, API, media, MIDI, adapter engine, phản hồi Release mô phỏng, con trỏ phách, theme, ngôn ngữ, responsive và tab công cụ mới. Lệnh test cho lập trình viên: `python -m unittest discover -s tests -p "test_*.py"` (cần dependency dev và Chromium/Playwright cho UI).
 
-EXE nhỏ v2.2.1 đã cross-compile cho Windows x64. Chưa xác nhận được quá trình tải runtime lần đầu, mở EXE, DLL engine và inference BTC thật trên Windows trong môi trường build hiện tại. Workflow đóng gói offline cũng chưa chạy ở đây. Không cam kết hợp âm chính xác tuyệt đối.
+EXE nhỏ v2.2.3 đã cross-compile cho Windows x64. Chưa xác nhận được quá trình tải runtime lần đầu, mở EXE, DLL engine và inference BTC thật trên Windows trong môi trường build hiện tại. Workflow đóng gói offline cũng chưa chạy ở đây. Không cam kết hợp âm chính xác tuyệt đối.
 
 ## Ghi công (Acknowledgements)
 

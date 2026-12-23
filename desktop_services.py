@@ -2,7 +2,8 @@
 from pathlib import Path
 import json, os, sys, subprocess, threading, queue, uuid, time, shutil
 import updater, artwork
-from external_engines import capabilities, _sonic_list, ENGINES
+from external_engines import capabilities, _sonic_list
+import external_engines, engine_storage
 ROOT=Path(__file__).resolve().parent
 STATE=Path(os.environ.get('CHORDSTUDIO_HOME',ROOT))/'data'; LOGS=STATE/'logs'; LOGS.mkdir(parents=True,exist_ok=True)
 LOCK=threading.RLock(); TASK=None
@@ -40,7 +41,7 @@ def storage_status():
             candidate=Path(json.loads(Path(cfg).read_text('utf-8'))['home'])
             if candidate.is_absolute():next_home=candidate
         except (OSError,ValueError,KeyError,TypeError):pass
-    return {'home':str(home),'nextHome':str(next_home),'engines':str(ENGINES.resolve()),'runtime':str(home/'runtime'),'changeAvailable':bool(os.name=='nt' and exe and Path(exe).is_file() and cfg),'openAvailable':os.name=='nt','restartRequired':os.path.normcase(str(home))!=os.path.normcase(str(next_home))}
+    return {'home':str(home),'nextHome':str(next_home),'engines':str(external_engines.ENGINES.resolve()),'runtime':str(home/'runtime'),'changeAvailable':bool(os.name=='nt' and exe and Path(exe).is_file() and cfg),'openAvailable':os.name=='nt','restartRequired':os.path.normcase(str(home))!=os.path.normcase(str(next_home))}
 
 def storage_action(action):
     state=storage_status()
@@ -53,8 +54,29 @@ def storage_action(action):
     if result.returncode:raise RuntimeError(result.stderr.strip() or 'Folder selection failed.')
     return storage_status()
 
+def engine_location(obj):
+    action=obj.get('action')
+    if action=='scan':return {'matches':engine_storage.discover(obj.get('path') or None)}
+    if action=='browse':
+        exe=os.environ.get('CHORDSTUDIO_LAUNCHER')
+        if os.name!='nt' or not exe or not Path(exe).is_file():raise ValueError('Paste the full path to a folder.')
+        initial=engine_storage.clean_path(obj.get('path') or str(external_engines.ENGINES))
+        while not initial.is_dir() and initial!=initial.parent:initial=initial.parent
+        result=subprocess.run([exe,'--browse-engine-folder',str(initial)],capture_output=True,text=True,encoding='utf-8',errors='replace',timeout=600)
+        if result.returncode:raise RuntimeError(result.stderr.strip() or 'Folder selection failed.')
+        return json.loads(result.stdout)
+    if action=='open':
+        if os.name!='nt':raise ValueError('Open folder is available on Windows only.')
+        os.startfile(str(external_engines.ENGINES));return {'ok':True}
+    if action not in ('new','reuse') or obj.get('confirmed') is not True:raise ValueError('Confirm engine location first.')
+    with LOCK:
+        if active():raise ValueError('Wait for engine maintenance to finish.')
+        root=engine_storage.choose(obj.get('path'),action)
+        external_engines.set_engine_root(root)
+        return {'storage':engine_storage.status(root),'capabilities':capabilities()}
+
 def status():
-    with LOCK:return {'version':updater.current()['version'],'instance':__import__('hashlib').sha256(str(ROOT).lower().encode()).hexdigest()[:20],'repo':'https://github.com/'+updater.REPO,'prefs':preferences(),'storage':storage_status(),'busy':TASK is not None and TASK['state']=='running'}
+    with LOCK:return {'version':updater.current()['version'],'instance':__import__('hashlib').sha256(str(ROOT).lower().encode()).hexdigest()[:20],'repo':'https://github.com/'+updater.REPO,'prefs':preferences(),'storage':storage_status(),'engineStorage':engine_storage.status(external_engines.ENGINES),'busy':TASK is not None and TASK['state']=='running'}
 
 def active():return status()['busy']
 
@@ -72,6 +94,7 @@ def launch(action,engine=None):
     global TASK
     valid={'install':('vamp','btc','all'),'check':(None,), 'fix':('btc','vamp'), 'delete':('btc','vamp')}
     if action not in valid or engine not in valid[action]:raise ValueError('Unsupported maintenance action')
+    if action=='install' and not engine_storage.status(external_engines.ENGINES)['configured'] and not engine_storage.evidence(external_engines.ENGINES):raise ValueError('Choose an engine download folder in Settings first.')
     with LOCK:
         if active():raise ValueError('A maintenance task is already running')
         TASK={'id':uuid.uuid4().hex,'state':'running','action':action,'log':'','result':None,'process':None,'prompt':None,'input':queue.Queue()};t=TASK
@@ -118,9 +141,10 @@ def run_setup(t,args):
 
 def delete(engine):
     # Preserve official installer/system-wide plugins; delete only local app files.
+    if not engine_storage.deletion_allowed(external_engines.ENGINES):raise ValueError('Reused engine folder is protected from deletion. Remove files manually if needed.')
     names=['btc'] if engine=='btc' else ['sonic-annotator','chordino','qm-vamp','vamp-pack']
     for n in names:
-        p=ENGINES/n
+        p=external_engines.ENGINES/n
         if p.exists():
             if p.is_symlink() or (hasattr(p,'is_junction') and p.is_junction()):raise ValueError('Linked engine folder; refusing deletion')
             # Windows rmtree does not traverse directory junctions. Reject root redirects above.
