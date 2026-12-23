@@ -1,0 +1,119 @@
+"""Local-only settings API for fixed maintenance actions; no arbitrary commands."""
+from pathlib import Path
+import json, os, sys, subprocess, threading, queue, uuid, time, shutil
+import updater, artwork
+from external_engines import capabilities, _sonic_list, ENGINES
+ROOT=Path(__file__).resolve().parent
+STATE=Path(os.environ.get('CHORDSTUDIO_HOME',ROOT))/'data'; LOGS=STATE/'logs'; LOGS.mkdir(parents=True,exist_ok=True)
+LOCK=threading.RLock(); TASK=None
+PREF=STATE/'desktop-settings.json'
+
+def _defaults(o):
+    if not isinstance(o,dict):o={}
+    return {'engine':o.get('engine') if o.get('engine') in ('local','chordino','btc') else 'local','rhythm_engine':o.get('rhythm_engine') if o.get('rhythm_engine') in ('local','qm') else 'local','meter':o.get('meter') if o.get('meter') in (3,4,6) else 4,'subdivision':o.get('subdivision') if o.get('subdivision') in (1,2) else 1,'detail':'triads' if o.get('detail')=='triads' else 'extended'}
+
+def preferences():
+    with LOCK:
+        try:
+            raw=json.loads(PREF.read_text('utf-8'))
+            if not isinstance(raw,dict):raw={}
+        except (OSError,ValueError):raw={}
+        result={'onlineArtwork':bool(raw.get('onlineArtwork',True))}
+        if raw.get('language') in ('vi','en'):result['language']=raw['language']
+        if 'analysisDefaults' in raw:result['analysisDefaults']=_defaults(raw['analysisDefaults'])
+        return result
+
+def configure(obj):
+    with LOCK:
+        v=preferences()
+        if 'onlineArtwork' in obj:v['onlineArtwork']=bool(obj['onlineArtwork'])
+        if obj.get('language') in ('vi','en'):v['language']=obj['language']
+        if 'analysisDefaults' in obj:v['analysisDefaults']=_defaults(obj['analysisDefaults'])
+        tmp=PREF.with_suffix('.tmp');tmp.write_text(json.dumps(v),encoding='utf-8');tmp.replace(PREF);return v
+
+def status():
+    with LOCK:return {'version':updater.current()['version'],'instance':__import__('hashlib').sha256(str(ROOT).lower().encode()).hexdigest()[:20],'repo':'https://github.com/'+updater.REPO,'prefs':preferences(),'busy':TASK is not None and TASK['state']=='running'}
+
+def active():return status()['busy']
+
+def task_status():
+    with LOCK:
+        if TASK is None:return {'state':'idle','log':'','id':''}
+        return {k:v for k,v in TASK.items() if k not in ('process','input')}
+
+def append(t,s):
+    with LOCK:
+        t['log']=(t['log']+s)[-60000:]
+        with (LOGS/'maintenance.log').open('a',encoding='utf-8') as f:f.write(s)
+
+def launch(action,engine=None):
+    global TASK
+    valid={'install':('vamp','btc','all'),'check':(None,), 'fix':('btc','vamp'), 'delete':('btc','vamp')}
+    if action not in valid or engine not in valid[action]:raise ValueError('Unsupported maintenance action')
+    with LOCK:
+        if active():raise ValueError('A maintenance task is already running')
+        TASK={'id':uuid.uuid4().hex,'state':'running','action':action,'log':'','result':None,'process':None,'prompt':None,'input':queue.Queue()};t=TASK
+    threading.Thread(target=work,args=(t,action,engine),daemon=True).start();return task_status()
+
+def send_input(task_id,value):
+    with LOCK:
+        if not TASK or TASK['id']!=task_id or TASK['state']!='running' or not TASK['process']:raise ValueError('No interactive setup running')
+        prompt=TASK.get('prompt')
+        if not prompt:raise ValueError('Wait for a question in the log')
+        if value not in (('y','n') if prompt=='yesno' else ('',)):raise ValueError('Use the response requested by the current prompt')
+        TASK['prompt']=None;TASK['input'].put(value);return {'ok':True}
+
+def run_setup(t,args):
+    env=os.environ.copy();env['PYTHONIOENCODING']='utf-8';env['PYTHONUNBUFFERED']='1'
+    exe=Path(sys.executable)
+    if exe.name.lower()=='pythonw.exe':exe=exe.with_name('python.exe')
+    p=subprocess.Popen([str(exe),'-u',str(ROOT/'setup_engines.py'),*args],cwd=ROOT,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,encoding='utf-8',errors='replace',bufsize=0,env=env,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+    with LOCK:t['process']=p
+    def feed():
+        while p.poll() is None:
+            try:s=t['input'].get(timeout=.2)
+            except queue.Empty:continue
+            try:p.stdin.write(s+'\n');p.stdin.flush()
+            except (OSError,ValueError):break
+    threading.Thread(target=feed,daemon=True).start()
+    # read one character to expose input() prompts (no newline); buffer log writes
+    # in chunks, not per character, using binary pipe read1 on a buffered reader.
+    buf='';tail='';last=time.monotonic()
+    while True:
+        ch=p.stdout.read(1)
+        if not ch:break
+        buf+=ch;tail=(tail+ch)[-160:]
+        prompt='yesno' if tail.endswith('[y/N] ') else 'enter' if tail.endswith('press Enter.') else None
+        if prompt:
+            append(t,buf);buf='';last=time.monotonic()
+            with LOCK:t['prompt']=prompt
+        if ch in '\n?' or len(buf)>=240 or ch==' ' and ('[y/N]' in buf or 'press Enter' in buf or 'Choose [' in buf) or time.monotonic()-last>.15:
+            append(t,buf);buf='';last=time.monotonic()
+    if buf:append(t,buf)
+    code=p.wait();t['process']=None;t['prompt']=None
+    if code:raise RuntimeError('Setup exited with code '+str(code))
+    _sonic_list.cache_clear();return capabilities()
+
+def delete(engine):
+    # Preserve official installer/system-wide plugins; delete only local app files.
+    names=['btc'] if engine=='btc' else ['sonic-annotator','chordino','qm-vamp','vamp-pack']
+    for n in names:
+        p=ENGINES/n
+        if p.exists():
+            if p.is_symlink() or (hasattr(p,'is_junction') and p.is_junction()):raise ValueError('Linked engine folder; refusing deletion')
+            # Windows rmtree does not traverse directory junctions. Reject root redirects above.
+            shutil.rmtree(p)
+        p.mkdir(parents=True,exist_ok=True)
+    _sonic_list.cache_clear();return capabilities()
+
+def work(t,action,engine):
+    try:
+        append(t,'['+action+'] '+str(engine or '')+'\n')
+        if action=='install':r=run_setup(t,['--mode',{'vamp':'1','btc':'2','all':'3'}[engine]])
+        elif action=='fix':r=run_setup(t,['--repair-btc'] if engine=='btc' else ['--mode','1'])
+        elif action=='check':r=run_setup(t,['--check'])
+        elif action=='delete':r=delete(engine);append(t,'Removed local engine files only. System Vamp installations were not removed.\n')
+        with LOCK:t.update(state='done',result=r)
+    except Exception as e:
+        append(t,'ERROR: '+str(e)+'\n')
+        with LOCK:t.update(state='error',result=None)

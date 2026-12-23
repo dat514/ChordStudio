@@ -1,0 +1,120 @@
+<div align="center">
+
+# ChordStudio
+
+**Audio chord recognition, practice and music theory tools for producers.**
+
+[English](README.md) · [Tiếng Việt](README.vi.md) · [Download for Windows](https://github.com/dat514/ChordStudio/releases/latest)
+
+![Version](https://img.shields.io/badge/version-2.2.0-327b60) ![Platform](https://img.shields.io/badge/platform-Windows%20x64-52616b) ![Processing](https://img.shields.io/badge/audio-local-52616b)
+
+</div>
+
+ChordStudio analyzes music locally and displays chords on a synchronized beat grid. It is intended for producers who want to explore harmony, practice along with a track, and export editable MIDI to FL Studio or another DAW. Recognition is approximate; always check the result by ear.
+
+![ChordStudio analysis workspace](docs/images/analysis-english.png)
+
+## Quick start
+
+1. Download **ChordStudio.exe** from [Releases](https://github.com/dat514/ChordStudio/releases/latest).
+2. Run the EXE and choose Desktop window or Browser. Desktop mode uses Edge or Chrome in a separate resizable app window.
+3. For the small, network-bootstrap edition, approve the first-run download. ChordStudio downloads and verifies its own private Python runtime and installs the Local engine's dependencies. You do not need to install Python, edit PATH, or run commands. The optional bundled-runtime build skips this download for the Local engine.
+4. Add an audio file, select an analysis engine and rhythm engine, and analyze. Optional engines can be installed from **Settings**.
+
+Windows 10/11 x64 is the target. Internet is required for first-run setup in the small EXE, optional engine installation, online cover art and update checks. Local analysis and music theory tools work offline after setup. The Windows executable is unsigned; only run a copy obtained from a trusted publisher.
+
+## Features
+
+- Audio/video import, waveform and local song library; optional embedded or online cover art.
+- Beat-synchronized chord grid, estimated key and tempo, editable chords, undo, loop, speed control, metronome and chord reference playback.
+- FL Studio-style sharp note names, basic or extended chord display, transpose and capo, instrument diagrams and Piano Roll notes.
+- Export MIDI chords and bass, CSV, JSON, and printable chord sheets (PDF via the browser's print dialog).
+- English/Vietnamese interface with persistent language selection and Dark/Soft Light themes.
+- Optional Chordino, QM Vamp and BTC AI, with setup, check, repair, local deletion and logs in Settings.
+- Release notifications only; no automatic program replacement.
+
+## Music tools
+
+Open **Tools** to use the integrated Pitch Calculator and Circle of Fifths. The calculator accepts two notes and octaves, displays the signed semitone and cents difference, and gives FL Studio pitch instructions. For example, C4 → A#4 is +10 semitones (+1000 cents). The fifths wheel shows major and relative minor keys, key signatures and scales, including enharmonic FL Studio note names. You can switch tabs without resetting the selected song.
+
+![Pitch Calculator and Circle of Fifths](docs/images/tools-dark.png)
+
+## Which engine should I choose?
+
+Chord and rhythm engines are separate. A READY status means an engine is installed; it does not mean every engine is active. Choose the engine for the next analysis, and inspect the label showing which engine produced the current results.
+
+| Engine | Purpose | Suggested use |
+| --- | --- | --- |
+| Local | Built-in chord, key and tempo estimation | Quick first pass; constant-tempo EDM/remix |
+| Chordino | Chord recognition (NNLS Chroma/Vamp) | Compare harmony on pop, ballad or instrument-rich recordings |
+| Local BPM | Built-in tempo and beat grid | Constant-tempo tracks |
+| QM Vamp | Beat tracking | Recordings whose tempo or beat alignment is harder to estimate |
+| BTC AI | Transformer chord recognition (optional, CPU) | Compare with Chordino on ambiguous or complex harmony |
+
+These are starting points, not accuracy rankings. BTC is optional; Chordino and Local can work without it. No vocal or stem separation is required.
+
+<details>
+<summary>More screenshots</summary>
+
+### Soft Light
+
+![Light theme](docs/images/analysis-light.png)
+
+### Tools (Light theme)
+
+![Music tools in Vietnamese](docs/images/tools-light.png)
+
+### Engine and application settings
+
+![Settings](docs/images/settings.png)
+
+</details>
+
+*Screenshots were captured from the running HTML interface in Chromium using a deterministic UI test fixture. They show sample analysis/engine states, not a real-song accuracy benchmark or a Windows EXE screenshot.*
+
+## Data and privacy
+
+The EXE keeps its extracted app, runtime, engines, settings, logs and imported music under `%LOCALAPPDATA%\ChordStudio`. Analysis runs locally. If online cover art is enabled, only song metadata (title, artist, duration) is sent to MusicBrainz/Cover Art Archive. Release checks contact GitHub. Optional engine setup downloads the selected components; models are not shipped in the source repository.
+
+**Updating from a pre-2.2 folder-based version:** close the old app first. The new EXE uses a separate per-user folder. Back up your original `data` and copy it into `%LOCALAPPDATA%\ChordStudio\data` if you want to keep your library. Reinstall optional engines through Settings; do not copy an old `.venv` (virtual environments are path-dependent).
+
+## Build and publish (maintainers)
+
+The source archive is separate from the end-user EXE. It contains the web/Python/Go sources, tests, this documentation, demo screenshots and a GitHub Actions workflow. `.gitignore` excludes local music, model weights, downloaded engines, runtimes, virtual environments, binaries, logs and build archives. It does not remove files already tracked by Git.
+
+### Windows build
+
+Use the repository's **Actions → Build Windows EXE → Run workflow**. Select `offline: false` for a small first-run downloader, or `offline: true` to attempt a self-contained Local-engine build. Download the resulting Actions artifact and extract `ChordStudio.exe`. The offline workflow includes a runtime import smoke test. It does not automatically publish a Release.
+
+For a developer's local Windows build, install Python 3.12 and Go, then run:
+
+```bat
+Build-EXE.bat
+```
+
+Or use `Build-EXE.bat --offline` to bundle the pinned runtime and Local engine dependencies. This is a developer requirement only, not an end-user requirement. Output: `dist/ChordStudio.exe`.
+
+The runtime bootstrap uses the pinned Windows x64 archive of [Python Build Standalone](https://github.com/astral-sh/python-build-standalone) and verifies its SHA-256 before extraction. The offline build additionally needs dependency binaries and their redistribution notices; review the applicable upstream terms before publishing a bundled build.
+
+### Release checklist
+
+1. Change `version.json` and update the matching UI version/cache identifiers if needed.
+2. Build and test the EXE on Windows, preferably on a clean machine without Python.
+3. Push **source only** (including `.github`, `.gitignore`, READMEs and `docs/images`). Review `git status` before committing.
+4. Create a stable [GitHub Release](https://github.com/dat514/ChordStudio/releases/new), using the matching tag (for this version, `v2.2.0`). Attach **ChordStudio.exe** as the Release asset. No additional program files are required for the one-file bootstrap build.
+5. App checks `https://api.github.com/repos/dat514/ChordStudio/releases/latest` and compares its `tag_name` with the embedded `version.json`. Users get a link to the Release when newer. There is no auto-download or auto-install of new versions.
+
+## Tests and limitations
+
+The automated checks cover synthetic chord recognition, BPM estimation, API/media/MIDI export, engine adapters, mocked Release responses, beat cursor, themes, languages, responsive layout and the new theory tab. Run backend tests with `python -m unittest discover -s tests -p "test_*.py"` (developer dependencies and Chromium/Playwright are required for UI tests).
+
+The 2.2.0 small EXE was cross-compiled for Windows x64. Its first-run runtime download, actual Windows GUI launch, optional engine DLLs and BTC model inference have not been verified on Windows in the build environment. The offline-bundled workflow is provided but has not been run here. Chord estimates can be wrong; they are not a guarantee of transcription accuracy.
+
+## Acknowledgements
+
+- [Chordino / NNLS Chroma](https://isophonics.net/nnls-chroma), [Sonic Annotator](https://github.com/sonic-visualiser/sonic-annotator), [QM Vamp Plugins](https://vamp-plugins.org/).
+- [BTC-ISMIR19](https://github.com/jayg996/BTC-ISMIR19) — optional pretrained chord-recognition model; use subject to the authors' terms.
+- [Python Build Standalone](https://github.com/astral-sh/python-build-standalone), NumPy, SciPy, imageio-ffmpeg and FFmpeg.
+- [MusicBrainz](https://musicbrainz.org/) and [Cover Art Archive](https://coverartarchive.org/).
+
+Third-party components remain subject to their own licenses. This source package does not assign a license on behalf of the project owner. See [third-party notes](docs/THIRD_PARTY.md).
