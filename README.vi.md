@@ -34,7 +34,7 @@ Hỗ trợ mục tiêu Windows 10/11 x64. Bản EXE nhỏ cần Internet lần �
 - Hiển thị dấu thăng kiểu FL Studio, hợp âm cơ bản hoặc mở rộng, transpose, capo, thế bấm nhạc cụ và nốt Piano Roll.
 - Xuất MIDI chord/bass, CSV, JSON và in bảng hợp âm ra PDF qua chức năng in trình duyệt.
 - Chuyển Tiếng Việt/English, Dark/Soft Light, lưu lựa chọn.
-- Chordino, QM Vamp, BTC AI tùy chọn; quản lý cài đặt, kiểm tra, sửa, xóa local và log trong Settings.
+- Ba chế độ hợp âm Low/Mid/Ultra, QM Vamp dò nhịp riêng; cài đặt tùy chọn, xác nhận và log trực quan trong Settings.
 - Thông báo bản phát hành mới từ GitHub, không tự ghi đè chương trình.
 
 ## Công cụ nhạc lý
@@ -47,15 +47,26 @@ Mở tab **Công cụ** để dùng Pitch Calculator và Circle of Fifths. Chọ
 
 Engine hợp âm và engine nhịp độc lập. Trạng thái READY chỉ cho biết đã cài, không có nghĩa tất cả engine đang chạy cùng lúc. Chọn engine cho lần phân tích tiếp theo và xem dòng ghi engine đã thực sự phân tích bài hiện tại.
 
-| Engine | Chức năng | Gợi ý sử dụng |
+| Chế độ | Engine | Ghi chú |
 | --- | --- | --- |
-| Local | Dò hợp âm, key, tempo tích hợp | Kiểm tra nhanh, EDM/remix tempo cố định |
-| Chordino | Nhận dạng hợp âm qua NNLS Chroma/Vamp | Đối chiếu hòa thanh nhạc pop, ballad, nhạc nhiều nhạc cụ |
-| Local BPM | Dò tempo và lưới phách tích hợp | Bài có tempo cố định |
-| QM Vamp | Beat tracking | Bài khó căn nhịp hoặc tempo |
-| BTC AI | Nhận dạng hợp âm Transformer, tùy chọn CPU | Đối chiếu khi hòa thanh khó hoặc Chordino chưa ổn |
+| Low | Chordino hoặc Local | CPU, nhẹ; hiển thị rõ engine thực tế |
+| Mid | LV-Chordia | Model PyTorch tùy chọn, cài và kiểm tra inference |
+| Ultra | ChordFormer | Adapter thử nghiệm, cần source và 5 checkpoint tin cậy |
+| Nhịp | Local BPM / QM Vamp | Dò nhịp độc lập, không phải model hợp âm thứ tư |
 
-Đây là cấu hình gợi ý, không phải bảng xếp hạng độ chính xác. BTC không bắt buộc nếu Local/Chordino đã đáp ứng. Không cần tách vocal hoặc stems.
+GPU chỉ được sử dụng khi môi trường model đã vượt qua kiểm tra inference. NVIDIA cần CUDA; AMD cần PyTorch ROCm tương thích. Chưa tích hợp DirectML. CPU là lựa chọn nền tảng. Xem [hướng dẫn model](MODEL_SETUP.md). BTC cũ được giữ để tương thích dữ liệu/API, không còn là lựa chọn chất lượng hiển thị.
+
+## Sound Analyzer
+
+Waveform mới đối xứng, phân màu đoạn đã phát/chưa phát và có con trỏ trực tiếp. Sound Analyzer có Play/Pause, bấm nốt hoặc thước thời gian để tua, con trỏ đồng bộ và tô sáng nốt đang phát.
+
+Kéo thả sample, xem key ứng viên, nốt, Hz, cents, waveform và piano roll màu cam chỉ đọc. Rê chuột để xem từng nốt, bấm để tua, đổi octave FL Studio/Scientific và zoom. Sample một nốt không bị gán bừa key trưởng/thứ. Chế độ đơn âm phù hợp bass, lead, vocal; đa âm là ước lượng, không tách nhạc cụ. Tối đa 64 MB / 120 giây, chạy CPU không tải thêm model.
+
+![Classic Sound Analyzer — demo](docs/images/sound-dark.png)
+
+## Video và dung lượng
+
+Tìm kiếm YouTube theo tên hoặc dán link từ sidebar, cài yt-dlp nếu cần, chỉ tải nội dung có quyền lưu. Video phát cùng timeline hợp âm. Có thể xuất MP3 sang thư mục riêng; mục dung lượng/xóa dữ liệu chỉ xử lý file nội bộ do app quản lý. Chế độ nhịp tự nhiên gộp phách nhanh cùng hợp âm mà không đổi nhạc hoặc MIDI.
 
 <details>
 <summary>Xem thêm ảnh demo</summary>
@@ -80,7 +91,7 @@ Engine hợp âm và engine nhịp độc lập. Trạng thái READY chỉ cho b
 
 Lần đầu mở EXE, app vào giao diện sau khi runtime Python riêng sẵn sàng. Không tự cài engine bổ sung. Trong **Cài đặt > Thư mục model và engine**, dán đường dẫn tuyệt đối hoặc duyệt, chọn **Dùng để tải mới** cho thư mục riêng còn trống, hoặc **Tìm trong thư mục / Tự tìm model cũ** để phát hiện và kết nối lại thư mục engine ChordStudio cũ. Tìm kiếm giới hạn ở vị trí quen thuộc và thư mục được chỉ định, không chạy file tìm thấy. Chỉ dùng lại nguồn tin cậy. Không di chuyển model, không đổi thư viện nhạc hay runtime; thư mục ngoài dùng lại được bảo vệ khỏi thao tác xóa đệ quy. Dữ liệu app giữ vị trí đã chọn trước đó hoặc `%LOCALAPPDATA%\ChordStudio` đối với người dùng mới. Audio phân tích local; ảnh bìa online chỉ gửi metadata, check update liên hệ GitHub.
 
-**Nâng cấp từ bản cũ trước 2.2:** tắt app cũ. Sao lưu `data` nếu muốn chuyển thư viện nhạc. Dán đường dẫn thư mục app hoặc `engines` cũ vào Settings, chọn **Tìm trong thư mục**, rồi **Dùng lại**. Có thể dùng lại môi trường BTC còn hợp lệ ngay tại chỗ; nếu hỏng thì sửa/cài dependency còn thiếu, không di chuyển model gốc.
+**Nâng cấp từ bản cũ trước 2.2:** tắt app cũ. Sao lưu `data` nếu muốn chuyển thư viện nhạc. Dán đường dẫn thư mục app hoặc `engines` cũ vào Settings, chọn **Tìm trong thư mục**, rồi **Dùng lại**. Thư mục model cũ được giữ nguyên. BTC không còn là lựa chọn phân tích hiển thị và không bị xóa tự động.
 
 ## Build và phát hành (dành cho người phát triển)
 
@@ -105,14 +116,14 @@ Bộ bootstrap dùng [Python Build Standalone](https://github.com/astral-sh/pyth
 1. Sửa `version.json` và các nhãn version/cache giao diện nếu cần.
 2. Build và test trên Windows, tốt nhất bằng máy sạch chưa cài Python.
 3. Push **mã nguồn** (bao gồm `.github`, `.gitignore`, ba README và `docs/images`). Kiểm tra `git status` trước commit.
-4. Tạo [GitHub Release](https://github.com/dat514/ChordStudio/releases/new) ổn định với tag trùng version, ví dụ `v2.2.3`. Đính kèm EXE với tên asset cố định **`ChordStudio.exe`** trong mọi Release (đổi tên file build có số phiên bản nếu cần). Nhờ vậy nút tải trực tiếp trong README luôn trỏ đến bản mới nhất mà không phải sửa README. Bản bootstrap một file không cần thêm file chương trình khác.
+4. Tạo [GitHub Release](https://github.com/dat514/ChordStudio/releases/new) ổn định với tag trùng version, ví dụ `v2.3.2`. Đính kèm EXE với tên asset cố định **`ChordStudio.exe`** trong mọi Release (đổi tên file build có số phiên bản nếu cần). Nhờ vậy nút tải trực tiếp trong README luôn trỏ đến bản mới nhất mà không phải sửa README. Bản bootstrap một file không cần thêm file chương trình khác.
 5. App đối chiếu `tag_name` từ `https://api.github.com/repos/dat514/ChordStudio/releases/latest` với `version.json` nhúng trong EXE. Khi có phiên bản mới, app đưa link Release; không tự tải/cài bản cập nhật.
 
 ## Kiểm thử và giới hạn
 
 Các test tự động kiểm tra hợp âm/BPM tổng hợp, API, media, MIDI, adapter engine, phản hồi Release mô phỏng, con trỏ phách, theme, ngôn ngữ, responsive và tab công cụ mới. Lệnh test cho lập trình viên: `python -m unittest discover -s tests -p "test_*.py"` (cần dependency dev và Chromium/Playwright cho UI).
 
-EXE nhỏ v2.2.3 đã cross-compile cho Windows x64. Chưa xác nhận được quá trình tải runtime lần đầu, mở EXE, DLL engine và inference BTC thật trên Windows trong môi trường build hiện tại. Workflow đóng gói offline cũng chưa chạy ở đây. Không cam kết hợp âm chính xác tuyệt đối.
+EXE nhỏ v2.3.2 đã cross-compile Windows x64. Chưa chạy trực tiếp trên Windows, chưa kiểm thử tải runtime, Vamp DLL, kết nối YouTube thật hay inference Mid/Ultra thật. Adapter Ultra thử nghiệm, cần tự chuẩn bị source/checkpoint. Chưa chuyển sang Rust/GPUI. Không cam kết độ chính xác tuyệt đối.
 
 ## Ghi công (Acknowledgements)
 
@@ -127,6 +138,7 @@ ChordStudio là dự án độc lập, không liên kết chính thức hoặc �
 Xin cảm ơn các tác giả và đội ngũ duy trì những công cụ, thư viện nền tảng:
 
 - [Chordino / NNLS Chroma](https://isophonics.net/nnls-chroma), [Sonic Annotator](https://github.com/sonic-visualiser/sonic-annotator), [QM Vamp Plugins](https://vamp-plugins.org/).
+- [LV-Chordia](https://github.com/openmirlab/lv-chordia), [ChordFormer](https://github.com/mwaseemrandhawa/ChordFormer) — các model nghiên cứu upstream.
 - [BTC-ISMIR19](https://github.com/jayg996/BTC-ISMIR19) — model tùy chọn, sử dụng theo điều khoản của tác giả.
 - [Python Build Standalone](https://github.com/astral-sh/python-build-standalone), NumPy, SciPy, imageio-ffmpeg, FFmpeg.
 - [MusicBrainz](https://musicbrainz.org/), [Cover Art Archive](https://coverartarchive.org/).
@@ -136,3 +148,14 @@ Các thành phần bên thứ ba giữ nguyên giấy phép của chúng. Gói m
 ---
 
 [English](README.en.md) · [Tiếng Việt](README.vi.md) · [Trang chính](README.md)
+
+
+[Publish GitHub Pages / Hướng dẫn đăng Google và Bing](PUBLISH.md). Website source is included in `docs/`.
+
+## Bản thử nghiệm Rust/GPUI — Windows x64 (chưa xác minh build)
+
+[![Build Native GPUI](https://img.shields.io/badge/Build%20Native%20GPUI-Windows%20x64-465568?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/dat514/ChordStudio/actions/workflows/native-preview.yml)
+
+Bản giao diện desktop Rust/GPUI mới chỉ nhắm đến Windows x64. Push toàn bộ source lên nhánh mặc định, vào **Actions → Build Native GPUI Preview (Windows x64) → Run workflow**. Workflow đã cấu hình sẵn Windows, không cần sửa matrix hay cài Rust/Python/Visual Studio trên máy. Tải artifact khi job thành công, giải nén toàn bộ gói. Nếu đóng gói thành công, runtime Python riêng đã có sẵn; người dùng không cần tự cài Python. Bản native chưa phải một EXE độc lập duy nhất.
+
+Chưa xác minh biên dịch GPUI, chạy thử trên desktop hay chụp ảnh native thật. Các ảnh demo và nút Download EXE phía trên vẫn là bản Classic v2.3.2. Một số tính năng nâng cao còn nằm ở Classic. Xem [NATIVE.md](NATIVE.md) để biết phạm vi và cách build.

@@ -9,7 +9,7 @@ from pathlib import Path
 import external_engines as exteng
 SR=22050
 NAMES='C C# D Eb E F F# G Ab A Bb B'.split()
-QUAL={'':[0,4,7],'m':[0,3,7],'7':[0,4,7,10],'maj7':[0,4,7,11],'m7':[0,3,7,10],'sus2':[0,2,7],'sus4':[0,5,7],'dim':[0,3,6],'aug':[0,4,8],'m7b5':[0,3,6,10],'6':[0,4,7,9],'m6':[0,3,7,9],'mMaj7':[0,3,7,11],'dim7':[0,3,6,9],'5':[0,7],'add9':[0,4,7,14],'maj9':[0,4,7,11,14],'m9':[0,3,7,10,14],'9':[0,4,7,10,14],'7sus4':[0,5,7,10]}
+QUAL={'':[0,4,7],'m':[0,3,7],'7':[0,4,7,10],'maj7':[0,4,7,11],'m7':[0,3,7,10],'sus2':[0,2,7],'sus4':[0,5,7],'dim':[0,3,6],'aug':[0,4,8],'m7b5':[0,3,6,10],'6':[0,4,7,9],'m6':[0,3,7,9],'mMaj7':[0,3,7,11],'dim7':[0,3,6,9],'5':[0,7],'add9':[0,4,7,14],'maj9':[0,4,7,11,14],'m9':[0,3,7,10,14],'9':[0,4,7,10,14],'7sus4':[0,5,7,10],'11':[0,4,7,10,14,17],'13':[0,4,7,10,14,17,21],'m11':[0,3,7,10,14,17],'m13':[0,3,7,10,14,17,21],'maj11':[0,4,7,11,14,17],'maj13':[0,4,7,11,14,17,21]}
 STATES=[(r,q) for r in range(12) for q in ('','m','7','maj7','m7','sus2','sus4','dim','aug','m7b5','6','m6')]+[(-1,'')]
 LABELS=[NAMES[r]+q if r>=0 else 'N' for r,q in STATES]
 
@@ -84,7 +84,7 @@ def rhythm(x,bpm=None,offset=None,meter=4):
     down=int(np.argmax(bar_scores))
     return b,beats,down,strength,[round(v,2) for _,v in candidates[:5]]
 
-def pitch_features(x,progress=lambda *_:None):
+def pitch_features(x,progress=lambda *_:None,return_pitches=False):
     n=8192;hop=1024; f=frames(x,n,hop); maxbin=int(6000*n/SR); win=np.hanning(n).astype('f')
     pitches=np.arange(28,97); freqs=440*2**((pitches-69)/12)
     # Estimate tuning using prominent peaks over a sample of the song.
@@ -123,7 +123,8 @@ def pitch_features(x,progress=lambda *_:None):
     for i,p in enumerate(pitches):
         C[:,pc[i]]+=P[:,i]*(.55 if p<45 else 1.0 if p<83 else .65)
         if p<=57:B[:,pc[i]]+=P[:,i]*(1.25 if p<=48 else .4)
-    return C,B,np.array(energy),np.arange(len(P))*hop/SR,tuning
+    result=(C,B,np.array(energy),np.arange(len(P))*hop/SR,tuning)
+    return (*result,P,pitches) if return_pitches else result
 
 def normalize(v):return v/np.maximum(v.sum(axis=-1,keepdims=True),1e-9)
 
@@ -218,8 +219,11 @@ def analyze(path,opts=None,progress=lambda *_:None):
         k=i-int(pre);c['beat']=k//subdiv;c['subbeat']=k%subdiv;c['bar']=None if k<0 else (k//subdiv-down)//meter+1;c['downbeat']=k>=0 and k%subdiv==0 and (k//subdiv-down)%meter==0
     engine='Spectral + harmonic regression / Viterbi'; warnings=['Beat grid assumes a steady tempo; adjust BPM/offset for variable-tempo recordings.','Confidence is a relative template score, not measured accuracy.']
     choice=opts.get('engine','local')
-    if choice in ('chordino','btc'):
-        progress(84,('Chordino' if choice=='chordino' else 'BTC AI')+' external engine')
+    if choice=='low':
+        if exteng.capabilities()['chordino']:choice='chordino'
+        else:choice='local';warnings.append('Low mode: Chordino is not installed; used the built-in CPU engine instead.')
+    if choice in ('chordino','btc','mid','ultra'):
+        progress(84,{'chordino':'Chordino','btc':'BTC AI','mid':'LV-Chordia','ultra':'ChordFormer'}[choice]+' external engine')
         with exteng.tempfile.TemporaryDirectory(prefix='chordstudio-vamp-') as d:
             # Both engines can reliably read PCM, even when upload was video.
             wav=Path(d)/'audio.wav'
@@ -227,9 +231,14 @@ def analyze(path,opts=None,progress=lambda *_:None):
             sample_rate=44100 if choice=='chordino' else SR
             samples=signal.resample_poly(x,2,1) if choice=='chordino' else x
             write(wav,sample_rate,(np.clip(samples,-1,1)*32767).astype('int16'))
-            rows,unsupported=(exteng.chordino_segments if choice=='chordino' else exteng.btc_segments)(wav,duration,opts.get('detail')=='triads')
+            if choice in ('mid','ultra'):
+                import ai_engines
+                rows,unsupported,device=ai_engines.segments(exteng.ENGINES,choice,wav,duration,opts.get('detail')=='triads',opts.get('device','auto'))
+                engine=ai_engines.NAMES[choice]+' ('+device.upper()+')'
+            else:
+                rows,unsupported=(exteng.chordino_segments if choice=='chordino' else exteng.btc_segments)(wav,duration,opts.get('detail')=='triads')
+                engine=('Chordino (external)' if choice=='chordino' else 'BTC Transformer (CPU)')
         exteng.apply_segments(cells,rows)
-        engine=('Chordino (external)' if choice=='chordino' else 'BTC Transformer (CPU)')
         warnings.append('External chord confidence is not calibrated; labels are aligned by maximum overlap.')
         if unsupported:warnings.append('Unmapped external labels: '+', '.join(sorted(set(unsupported))[:20]))
     engine+=' + '+('QM Vamp fixed grid' if qm_used else 'local beat grid')

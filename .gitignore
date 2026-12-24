@@ -89,3 +89,13 @@ ChordStudioLauncher/
 # Per-user model location preference
 engine-location.json
 .chordstudio-engines
+
+# Additional research-model artifacts
+*.sdict
+*.safetensors
+*.hdf5
+
+# Rust / native preview packages
+native/target/
+dist-native/
+*.app/

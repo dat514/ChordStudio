@@ -410,7 +410,7 @@ func downloadRuntime(path string) error {
 	if e != nil {
 		return e
 	}
-	req.Header.Set("User-Agent", "ChordStudio/2.2.3")
+	req.Header.Set("User-Agent", "ChordStudio/2.3.0")
 	res, e := client.Do(req)
 	if e != nil {
 		return e

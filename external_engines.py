@@ -17,7 +17,7 @@ def set_engine_root(path):
 CHORD='vamp:nnls-chroma:chordino:simplechord'
 QM='vamp:qm-vamp-plugins:qm-barbeattracker:beats'
 NAMES='C C# D Eb E F F# G Ab A Bb B'.split()
-QUALS={'maj':'','major':'','min':'m','minor':'m','min7':'m7','min6':'m6','maj6':'6','hdim7':'m7b5','minmaj7':'mMaj7','min(maj7)':'mMaj7','dim7':'dim7','maj7':'maj7','7':'7','sus':'sus4','sus2':'sus2','sus4':'sus4','aug':'aug','dim':'dim','m':'m','m7':'m7','m6':'m6','6':'6','m7b5':'m7b5','mMaj7':'mMaj7','5':'5','add9':'add9','maj9':'maj9','min9':'m9','m9':'m9','9':'9','7sus4':'7sus4','':'','+':'aug','o':'dim'}
+QUALS={'maj':'','major':'','min':'m','minor':'m','min7':'m7','min6':'m6','maj6':'6','hdim7':'m7b5','minmaj7':'mMaj7','min(maj7)':'mMaj7','dim7':'dim7','maj7':'maj7','7':'7','sus':'sus4','sus2':'sus2','sus4':'sus4','aug':'aug','dim':'dim','m':'m','m7':'m7','m6':'m6','6':'6','m7b5':'m7b5','mMaj7':'mMaj7','5':'5','add9':'add9','maj9':'maj9','min9':'m9','m9':'m9','9':'9','7sus4':'7sus4','11':'11','13':'13','min11':'m11','min13':'m13','maj11':'maj11','maj13':'maj13','m11':'m11','m13':'m13','':'','+':'aug','o':'dim'}
 
 def pc(s):return ({'C':0,'D':2,'E':4,'F':5,'G':7,'A':9,'B':11}[s[0]]+s.count('#')-s.count('b'))%12
 
@@ -59,7 +59,9 @@ def vamp_env():
     if os.name=='nt':
         for k in ('ProgramW6432','ProgramFiles','ProgramFiles(x86)'):
             if os.environ.get(k):dirs.append(Path(os.environ[k])/'Vamp Plugins')
-    else:dirs.extend([Path.home()/'vamp',Path.home()/'.vamp',Path('/usr/local/lib/vamp'),Path('/usr/lib/vamp'),Path('/usr/lib/x86_64-linux-gnu/vamp')])
+    else:
+        dirs.extend([Path.home()/'vamp',Path.home()/'.vamp',Path('/usr/local/lib/vamp'),Path('/usr/lib/vamp'),Path('/usr/lib/x86_64-linux-gnu/vamp')])
+        if sys.platform=='darwin':dirs.extend([Path.home()/'Library/Audio/Plug-Ins/Vamp',Path('/Library/Audio/Plug-Ins/Vamp')])
     for k in ('VAMP_PATH','VAMP_PATH_32'):
         paths=list(dict.fromkeys([str(d) for d in dirs if d.is_dir()]+[p for p in env.get(k,'').split(os.pathsep) if p]))
         if paths:env[k]=os.pathsep.join(paths)
@@ -194,5 +196,9 @@ def capabilities():
     for name,t in [('chordino',CHORD),('qm',QM)]:
         try:find_transform(t);found[name]=True
         except ValueError:found[name]=False
-    found['btc']=btc_ready();found['local']=True
+    import ai_engines
+    found['btc']=btc_ready();found['local']=True;found['low']=True
+    for name in ('mid','ultra'):
+        found[name]=ai_engines.ready(ENGINES,name)
+    found['devices']={name:ai_engines.devices(ENGINES,name) for name in ('mid','ultra')}
     return found

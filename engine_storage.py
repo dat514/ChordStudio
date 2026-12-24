@@ -6,7 +6,7 @@ import tempfile
 from collections import deque
 
 ROOT = Path(__file__).resolve().parent
-NAMES = ('btc', 'chordino', 'qm-vamp', 'sonic-annotator', 'vamp-pack')
+NAMES = ('btc', 'mid', 'ultra', 'chordino', 'qm-vamp', 'sonic-annotator', 'vamp-pack')
 MARKER = '.chordstudio-engines'
 SKIP = {'data', 'apps', 'runtime', 'logs', 'site-packages', 'node_modules', '__pycache__', 'windows', 'system volume information', '$recycle.bin', 'windowsapps'}
 
@@ -105,6 +105,7 @@ def evidence(root):
                                 if n == 'btc_model.py': found.add('source')
                                 if n == 'btc_model_large_voca.pt' and item.stat().st_size > 100_000: found.add('weights')
                                 if n.endswith('.zip') and 'btc' in n: found.add('archive')
+                            elif name in ('mid','ultra') and n in ('verified.json','chord_recognition.py'): found.add('model files')
                             elif name == 'sonic-annotator' and n in ('sonic-annotator.exe', 'sonic-annotator'): found.add('host')
                             elif name in ('chordino', 'qm-vamp') and n.endswith(('.dll', '.so', '.dylib')): found.add('plugin')
                             elif n.endswith('.zip') or (name == 'vamp-pack' and n.endswith('.exe')): found.add('archive')

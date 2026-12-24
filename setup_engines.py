@@ -10,7 +10,15 @@ def download(url,path):
     if path.is_file():return path
     print('Downloading:',url,flush=True);tmp=path.with_suffix(path.suffix+'.part')
     try:
-        with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'ChordStudio setup'}),timeout=90) as r,tmp.open('wb') as f:shutil.copyfileobj(r,f)
+        with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'ChordStudio setup'}),timeout=90) as r,tmp.open('wb') as f:
+            total=int(r.headers.get('Content-Length') or 0);done=0;last=0
+            while True:
+                chunk=r.read(256*1024)
+                if not chunk:break
+                f.write(chunk);done+=len(chunk);now=time.monotonic()
+                if now-last>.35 or done==total:
+                    print('CS_PROGRESS '+json.dumps({'file':path.name,'done':done,'total':total}),flush=True);last=now
+            print('CS_PROGRESS '+json.dumps({'file':path.name,'done':done,'total':total or done}),flush=True)
         tmp.replace(path)
     finally:
         if tmp.exists():tmp.unlink()
@@ -34,7 +42,7 @@ def unpack_folder(folder):
 
 def check():
     _sonic_list.cache_clear();c=capabilities();print('\nEngine status:')
-    for n in ('local','chordino','qm','btc'):print('  '+n.upper().ljust(10)+('READY' if c[n] else 'NOT READY'))
+    for n in ('local','chordino','qm','mid','ultra'):print('  '+n.upper().ljust(10)+('READY' if c[n] else 'NOT READY'))
     if not c['chordino'] or not c['qm']:print('Vamp: check the matching 32/64-bit host and plugin. See engines/README.txt.')
     if not c['btc']:print('BTC: run setup and wait for BTC CPU inference OK.')
     return c
@@ -42,7 +50,7 @@ def check():
 def setup_vamp():
     host=ENGINES/'sonic-annotator';pack=ENGINES/'vamp-pack';pack.mkdir(parents=True,exist_ok=True)
     for folder in (host,ENGINES/'chordino',ENGINES/'qm-vamp'):unpack_folder(folder)
-    if not sonic_candidates():
+    if os.name=='nt' and not sonic_candidates():
         download(SONIC_URL,host/'sonic-annotator-1.7-win64.zip');unpack_folder(host)
     c=check()
     if c['chordino'] and c['qm']:return
@@ -123,9 +131,9 @@ def setup_btc():
         subprocess.run(btc_runtime()+['-m','venv',str(venv)],check=True)
         _btc_python_probe.cache_clear()
     py=str(btc_python())
-    subprocess.run([py,'-m','pip','install','--upgrade','pip'],check=True)
-    subprocess.run([py,'-m','pip','install','torch>=2.6,<3','--index-url','https://download.pytorch.org/whl/cpu'],check=True)
-    subprocess.run([py,'-m','pip','install','-r',str(ROOT/'requirements-btc.txt')],check=True)
+    subprocess.run([py,'-m','pip','install','--progress-bar','raw','--upgrade','pip'],check=True)
+    subprocess.run([py,'-m','pip','install','--progress-bar','raw','torch>=2.6,<3','--index-url','https://download.pytorch.org/whl/cpu'],check=True)
+    subprocess.run([py,'-m','pip','install','--progress-bar','raw','-r',str(ROOT/'requirements-btc.txt')],check=True)
     verify_btc()
 
 
@@ -141,7 +149,19 @@ def verify_btc():
     (folder/'verified.json').write_text(json.dumps({'tested':True,'sha256':hashlib.sha256(weight.read_bytes()).hexdigest(),'source':str(src.relative_to(folder)),'size':weight.stat().st_size,'mtime':weight.stat().st_mtime_ns}),encoding='utf-8')
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--check',action='store_true');p.add_argument('--unpack',action='store_true');p.add_argument('--repair-btc',action='store_true');p.add_argument('--mode',choices=('1','2','3','4','0'));args=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--check',action='store_true');p.add_argument('--install-mid',action='store_true');p.add_argument('--verify-ai',choices=('mid','ultra'));p.add_argument('--youtube',action='store_true');p.add_argument('--unpack',action='store_true');p.add_argument('--repair-btc',action='store_true');p.add_argument('--mode',choices=('1','2','3','4','0'));args=p.parse_args()
+    if args.install_mid or args.verify_ai:
+        import ai_engines
+        if args.install_mid:ai_engines.setup_mid(ENGINES)
+        else:
+            print('Verify only trusted user-installed model code and checkpoints.')
+            if input('Run model inference verification? [y/N] ').strip().lower()=='y':ai_engines.verify(ENGINES,args.verify_ai)
+        check();return
+    if args.youtube:
+        print('YouTube helper is optional. Downloads only for videos you are authorized to save.')
+        if input('Install or update yt-dlp from PyPI? [y/N] ').strip().lower()!='y':return
+        subprocess.run([sys.executable,'-m','pip','install','--upgrade','--progress-bar','raw','yt-dlp'],check=True)
+        print('YouTube helper installed.',flush=True);return
     if args.repair_btc:
         try:verify_btc()
         except Exception as e:

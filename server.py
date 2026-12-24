@@ -1,4 +1,6 @@
 """ChordStudio local-only HTTP server. Run with Python 3.10+."""
+import tempfile
+import sound_analyzer as sa
 import os, sys, json, re, uuid, time, shutil, threading, traceback, subprocess, mimetypes, hashlib, struct, webbrowser, argparse
 from pathlib import Path
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
@@ -7,11 +9,13 @@ from concurrent.futures import ThreadPoolExecutor
 from analysis_engine import analyze, ffmpeg, chord_notes, QUAL
 from external_engines import capabilities
 import desktop_services as ds
+import media_tools as mt
 from concurrent.futures import ThreadPoolExecutor as CoverPool
 COVERS=CoverPool(max_workers=2); COVER_JOBS={}; COVER_LOCK=threading.Lock()
 ROOT=Path(__file__).resolve().parent
 DATA=Path(os.environ.get('CHORDSTUDIO_DATA',Path(os.environ.get('CHORDSTUDIO_HOME',ROOT))/'data')).resolve(); DATA.mkdir(parents=True,exist_ok=True)
 WEB=ROOT/'web'; POOL=ThreadPoolExecutor(max_workers=1); JOBS={}; LOCK=threading.Lock(); MAX_BYTES=300*1024*1024
+SOUND_LOCK=threading.Lock()
 EXT={'.mp3','.wav','.flac','.ogg','.m4a','.aac','.mp4','.webm','.opus','.aiff','.wma','.mov','.mkv'}
 
 def atomic(path,obj):
@@ -24,7 +28,7 @@ def folder(sid):
     return d
 
 def meta(d):
-    m=load(d/'meta.json');m['cover']=(d/'cover.jpg').is_file()
+    m=load(d/'meta.json');m['cover']=(d/'cover.jpg').is_file();m['video']=(d/'video.mp4').is_file();m['bytes']=mt.sizes(d)['total']
     return m
 
 def cover_request(d,force=False):
@@ -48,21 +52,29 @@ def validate_options(o):
             if not lo<=v<=hi:raise ValueError(k+' out of range')
             opts[k]=int(v) if k in ('downbeat','meter','subdivision') else v
     if o.get('detail') in ('extended','triads'):opts['detail']=o['detail']
-    if o.get('engine') in ('local','chordino','btc'):opts['engine']=o['engine']
+    if o.get('engine') in ('local','chordino','btc','mid','ultra','low'):opts['engine']=o['engine']
+    if o.get('device') in ('auto','cpu','gpu'):opts['device']=o['device']
     if o.get('rhythm_engine') in ('local','qm'):opts['rhythm_engine']=o['rhythm_engine']
     return opts
 
-def run_job(j,d,opts):
+def run_job(j,d,opts,download_id=None):
     try:
         update(j,state='running',progress=1,message='Chuẩn bị audio')
-        src=next(d.glob('source.*')); audio=d/'audio.mp3'
+        if download_id:
+            src,details=mt.download_video(download_id,d,lambda p,m:update(j,progress=p,message=m));m=meta(d);m.update(details);atomic(d/'meta.json',m)
+        else:src=next(d.glob('source.*'))
+        if src.suffix.lower() in mt.VIDEO_EXT:
+            update(j,progress=26 if download_id else 3,message='Preparing synchronized MP4…')
+            video=mt.prepare_video(src,d,ffmpeg())
+            if video:src=video
+        audio=d/'audio.mp3'
         if not audio.exists() and src.suffix.lower()=='.mp3':
             shutil.copyfile(src,audio)
         if not audio.exists():
             tmp=d/'audio.tmp.mp3'; p=subprocess.run([ffmpeg(),'-nostdin','-v','error','-y','-i',str(src),'-vn','-ac','2','-ar','44100','-t','1801','-codec:a','libmp3lame','-b:a','192k',str(tmp)],capture_output=True,timeout=300,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
             if p.returncode:raise ValueError('Cannot decode file: '+p.stderr.decode(errors='replace')[-350:])
             tmp.replace(audio)
-        result=analyze(src,opts,lambda p,m:update(j,progress=p,message=m));result['songId']=d.name;result['options']=opts
+        result=analyze(src,opts,lambda p,m:update(j,progress=(30+int(p*.69) if download_id else p),message=m));result['songId']=d.name;result['options']=opts
         atomic(d/'analysis.json',result)
         # New analysis starts a new editable track; old edits preserved in backup.
         if (d/'edits.json').exists():(d/'edits.json').replace(d/'edits.previous.json')
@@ -71,13 +83,13 @@ def run_job(j,d,opts):
     except Exception as e:
         traceback.print_exc();update(j,state='error',message=str(e)[:500])
 
-def enqueue(d,opts):
+def enqueue(d,opts,download_id=None):
     with LOCK:
         if ds.active():raise ValueError('Engine maintenance is running. Finish it in Settings first.')
         for j,v in JOBS.items():
             if v['songId']==d.name and v['state'] in ('queued','running'):return j
         j=uuid.uuid4().hex;JOBS[j]={'songId':d.name,'state':'queued','progress':0,'message':'Đang chờ'}
-    POOL.submit(run_job,j,d,opts);return j
+    POOL.submit(run_job,j,d,opts,download_id);return j
 
 def varlen(n):
     n=max(0,int(n));a=[n&127];n>>=7
@@ -143,6 +155,14 @@ class Handler(BaseHTTPRequestHandler):
                         except (ValueError,OSError):pass
                 return self.send_json(sorted(a,key=lambda m:m.get('updated',0),reverse=True))
             if p=='/api/capabilities':return self.send_json(capabilities())
+            if p=='/api/youtube/status':return self.send_json({'ready':mt.ready()})
+            if p=='/api/storage/media':
+                rows=[]
+                for d in DATA.iterdir():
+                    if not re.fullmatch('[a-f0-9]{32}',d.name) or not (d/'meta.json').is_file() or mt.is_link(d):continue
+                    try:rows.append({'id':d.name,'name':meta(d)['name'],'updated':meta(d).get('updated',0),**mt.sizes(d)})
+                    except (OSError,ValueError,KeyError):continue
+                return self.send_json({'songs':sorted(rows,key=lambda x:x['updated']),'total':sum(x['total'] for x in rows)})
             if p=='/api/desktop/status':return self.send_json(ds.status())
             if p=='/api/desktop/release':return self.send_json(ds.updater.check())
             if p=='/api/desktop/task':return self.send_json(ds.task_status())
@@ -163,22 +183,23 @@ class Handler(BaseHTTPRequestHandler):
             if len(seg)==3 and seg[:2]==['api','song']:
                 d=folder(seg[2]);r=load(d/'analysis.json');return self.send_json({'meta':meta(d),'analysis':r,'edits':load(d/'edits.json') if (d/'edits.json').exists() else {}})
             if len(seg)==3 and seg[:2]==['api','media']:return self.serve_media(folder(seg[2])/'audio.mp3')
+            if len(seg)==3 and seg[:2]==['api','video']:return self.serve_media(folder(seg[2])/'video.mp4','video/mp4')
             if p.startswith('/api/'):return self.send_json({'error':'Not found'},404)
             f=WEB/('index.html' if p=='/' else unquote(p).lstrip('/')); f=f.resolve()
             if WEB.resolve() not in f.parents or not f.is_file():return self.send_json({'error':'Not found'},404)
             return self.send_bytes(f.read_bytes(),mimetypes.guess_type(f.name)[0] or 'application/octet-stream')
         except FileNotFoundError:return self.send_json({'error':'Not found'},404)
         except Exception as e:return self.send_json({'error':str(e)},400)
-    def serve_media(self,path):
+    def serve_media(self,path,typ='audio/mpeg'):
         size=path.stat().st_size;a=0;b=size-1;status=200
         rg=self.headers.get('Range')
         if rg:
             m=re.fullmatch(r'bytes=(\d+)-(\d*)',rg)
-            if not m:return self.send_bytes(b'','audio/mpeg',416,{'Content-Range':f'bytes */{size}'})
+            if not m:return self.send_bytes(b'',typ,416,{'Content-Range':f'bytes */{size}'})
             a=int(m[1]);b=min(size-1,int(m[2])) if m[2] else size-1
-            if a>b or a>=size:return self.send_bytes(b'','audio/mpeg',416,{'Content-Range':f'bytes */{size}'})
+            if a>b or a>=size:return self.send_bytes(b'',typ,416,{'Content-Range':f'bytes */{size}'})
             status=206
-        self.send_response(status);self.send_header('Content-Type','audio/mpeg');self.send_header('Accept-Ranges','bytes');self.send_header('Content-Length',str(b-a+1))
+        self.send_response(status);self.send_header('Content-Type',typ);self.send_header('Accept-Ranges','bytes');self.send_header('Content-Length',str(b-a+1))
         if status==206:self.send_header('Content-Range',f'bytes {a}-{b}/{size}')
         self.end_headers()
         try:
@@ -194,6 +215,23 @@ class Handler(BaseHTTPRequestHandler):
             origin=self.headers.get('Origin','');host=self.headers.get('Host','')
             if not self.safe_host() or self.headers.get('X-ChordStudio')!='1' or (origin and origin!='http://'+host):return self.send_json({'error':'Local requests only'},403)
             p=urlparse(self.path).path
+            if p=='/api/sound/analyze':
+                name=Path(unquote(self.headers.get('X-Filename','sample.wav')).replace('\\','/')).name
+                ext=Path(name).suffix.lower();n=int(self.headers.get('Content-Length','0'));mode=self.headers.get('X-Sound-Mode','mono')
+                if ext not in EXT or not 0<n<=sa.MAX_UPLOAD or mode not in ('mono','poly'):raise ValueError('Unsupported sample, invalid mode or exceeds 64 MB.')
+                if not SOUND_LOCK.acquire(blocking=False):return self.send_json({'error':'Sound analysis already running.'},409)
+                try:
+                    with tempfile.TemporaryDirectory(prefix='chordstudio-sound-') as td:
+                        src=Path(td)/('sample'+ext)
+                        with src.open('wb') as f:
+                            remaining=n
+                            while remaining:
+                                z=self.rfile.read(min(remaining,1024*1024))
+                                if not z:raise ValueError('Incomplete upload')
+                                f.write(z);remaining-=len(z)
+                        result=sa.analyze_sample(src,mode)
+                    return self.send_json(result)
+                finally:SOUND_LOCK.release()
             if p=='/api/upload':
                 name=Path(unquote(self.headers.get('X-Filename','song.mp3')).replace('\\','/')).name[:180];ext=Path(name).suffix.lower();n=int(self.headers.get('Content-Length','0'))
                 if ext not in EXT or not 0<n<=MAX_BYTES:raise ValueError('Unsupported file or exceeds 300 MB.')
@@ -209,6 +247,29 @@ class Handler(BaseHTTPRequestHandler):
                 except Exception:shutil.rmtree(d,ignore_errors=True);raise
                 return self.send_json({'songId':sid,'jobId':j},202)
             obj=self.read_json()
+            if p=='/api/youtube/search':return self.send_json({'results':mt.search(obj.get('query'),obj.get('limit',20))})
+            if p=='/api/youtube/import':
+                if obj.get('authorized') is not True:raise ValueError('Confirm permission to download this video.')
+                vid=str(obj.get('id',''));mt.url_for(vid)
+                if not mt.ready():raise ValueError('Install the YouTube helper first.')
+                sid=uuid.uuid4().hex;d=DATA/sid;d.mkdir()
+                try:
+                    atomic(d/'meta.json',{'id':sid,'name':vid,'filename':vid+'.mp4','youtube':vid,'ready':False,'updated':time.time()})
+                    j=enqueue(d,validate_options(obj.get('options',{})),vid)
+                except Exception:shutil.rmtree(d,ignore_errors=True);raise
+                return self.send_json({'songId':sid,'jobId':j},202)
+            if p=='/api/storage/cleanup':
+                if obj.get('confirmed') is not True:raise ValueError('Confirmation required')
+                ids=obj.get('ids');mode=obj.get('mode')
+                if not isinstance(ids,list) or not 1<=len(ids)<=1000:raise ValueError('Select songs first')
+                with LOCK,COVER_LOCK:
+                    if ds.active() or any(v['state'] in ('queued','running') for v in JOBS.values()) or any(not COVER_JOBS[k].done() for k in ids if k in COVER_JOBS):raise ValueError('Wait for active analysis, downloads and cover searches to finish.')
+                    for sid in ids:mt.owned_folder(DATA,sid)
+                    for sid in ids:mt.remove_song(DATA,sid,mode);COVER_JOBS.pop(sid,None)
+                return self.send_json({'ok':True})
+            if p=='/api/storage/export-mp3':
+                if obj.get('confirmed') is not True:raise ValueError('Confirmation required')
+                d=mt.owned_folder(DATA,obj.get('songId',''));return self.send_json({'path':mt.export_audio(d,obj.get('path',''),meta(d)['name'],DATA)})
             if p=='/api/desktop/preferences':return self.send_json(ds.configure(obj))
             if p=='/api/desktop/storage':
                 if obj.get('action')=='choose' and (ds.active() or any(v['state'] in ('queued','running') for v in list(JOBS.values()))):raise ValueError('Wait for current tasks to finish')
