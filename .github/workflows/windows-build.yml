@@ -1,0 +1,49 @@
+name: Build Windows EXE
+on:
+  workflow_dispatch:
+    inputs:
+      offline:
+        description: Bundle Python and Local engine dependencies (larger EXE)
+        type: boolean
+        default: true
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24.x'
+          cache: false
+      - name: Prepare payload
+        shell: pwsh
+        run: |
+          if ('${{ inputs.offline }}' -eq 'true') { python scripts/build_payload.py --offline } else { python scripts/build_payload.py }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Compile Windows launcher
+        shell: pwsh
+        run: |
+          $env:GOOS = 'windows'
+          $env:GOARCH = 'amd64'
+          $env:CGO_ENABLED = '0'
+          New-Item -ItemType Directory -Force dist | Out-Null
+          go build -trimpath -ldflags '-s -w -H=windowsgui' -o dist/ChordStudio.exe launcher/main.go launcher/portable.go
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify embedded runtime on Windows
+        if: inputs.offline
+        shell: pwsh
+        run: |
+          $env:CHORDSTUDIO_TEST_HOME = Join-Path $env:RUNNER_TEMP 'ChordStudio-smoke'
+          $p = Start-Process -FilePath (Resolve-Path dist/ChordStudio.exe) -ArgumentList '--self-test' -PassThru -Wait
+          if ($p.ExitCode -ne 0) { exit $p.ExitCode }
+          Get-Content (Join-Path $env:CHORDSTUDIO_TEST_HOME 'data/logs/launcher.log')
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ChordStudio-Windows-x64
+          path: dist/ChordStudio.exe
+          if-no-files-found: error
