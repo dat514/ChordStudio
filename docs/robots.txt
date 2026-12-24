@@ -1,3 +1,0 @@
-User-agent: *
-Allow: /
-Sitemap: https://dat514.github.io/ChordStudio/sitemap.xml
