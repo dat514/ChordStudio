@@ -59,9 +59,7 @@ def vamp_env():
     if os.name=='nt':
         for k in ('ProgramW6432','ProgramFiles','ProgramFiles(x86)'):
             if os.environ.get(k):dirs.append(Path(os.environ[k])/'Vamp Plugins')
-    else:
-        dirs.extend([Path.home()/'vamp',Path.home()/'.vamp',Path('/usr/local/lib/vamp'),Path('/usr/lib/vamp'),Path('/usr/lib/x86_64-linux-gnu/vamp')])
-        if sys.platform=='darwin':dirs.extend([Path.home()/'Library/Audio/Plug-Ins/Vamp',Path('/Library/Audio/Plug-Ins/Vamp')])
+    else:dirs.extend([Path.home()/'vamp',Path.home()/'.vamp',Path('/usr/local/lib/vamp'),Path('/usr/lib/vamp'),Path('/usr/lib/x86_64-linux-gnu/vamp')])
     for k in ('VAMP_PATH','VAMP_PATH_32'):
         paths=list(dict.fromkeys([str(d) for d in dirs if d.is_dir()]+[p for p in env.get(k,'').split(os.pathsep) if p]))
         if paths:env[k]=os.pathsep.join(paths)

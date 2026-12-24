@@ -94,8 +94,3 @@ engine-location.json
 *.sdict
 *.safetensors
 *.hdf5
-
-# Rust / native preview packages
-native/target/
-dist-native/
-*.app/

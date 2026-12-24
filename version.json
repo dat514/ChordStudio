@@ -1,5 +1,5 @@
 {
-  "version": "2.3.2",
+  "version": "2.3.3",
   "name": "ChordStudio Desktop",
-  "notes": "Cleaner shared waveform with live played/unplayed progress; complete application and bilingual Pages source; publishing and search indexing guide."
+  "notes": "Windows desktop source cleanup; refreshed website, favicon, bilingual SEO and one-file EXE build. Existing analysis features preserved."
 }

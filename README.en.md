@@ -2,9 +2,11 @@
 
 # ChordStudio
 
-**Audio chord recognition, practice and music theory tools for producers.**
+<img src="docs/favicon.png" alt="ChordStudio logo" width="64" height="64">
 
-[![Download EXE](https://img.shields.io/badge/Download%20Stable%20EXE-27865c?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/dat514/ChordStudio/releases/latest/download/ChordStudio.exe) [![Latest release](https://img.shields.io/badge/Latest%20release-465568?style=for-the-badge&logo=github&logoColor=white)](https://github.com/dat514/ChordStudio/releases/latest)
+**Free automatic chord detector for Windows, BPM and key finder, MIDI export.**
+
+[![Download EXE](https://img.shields.io/badge/Download%20EXE-27865c?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/dat514/ChordStudio/releases/latest/download/ChordStudio.exe) [![Latest release](https://img.shields.io/badge/Latest%20release-465568?style=for-the-badge&logo=github&logoColor=white)](https://github.com/dat514/ChordStudio/releases/latest)
 
 [Direct EXE download](https://github.com/dat514/ChordStudio/releases/latest/download/ChordStudio.exe) · [Release notes / other assets](https://github.com/dat514/ChordStudio/releases/latest)
 
@@ -18,7 +20,7 @@ ChordStudio analyzes music locally and displays chords on a synchronized beat gr
 
 ![ChordStudio analysis workspace](docs/images/analysis-english.png)
 
-## Quick start — Classic v2.3.2
+## Quick start
 
 1. Download [**ChordStudio.exe**](https://github.com/dat514/ChordStudio/releases/latest/download/ChordStudio.exe). If the direct link is unavailable, open [the latest release](https://github.com/dat514/ChordStudio/releases/latest) and select the Windows EXE from Assets.
 2. Run the EXE and choose Desktop window or Browser. Desktop mode uses Edge or Chrome in a separate resizable app window.
@@ -62,7 +64,7 @@ The waveform uses a shared, symmetric peak renderer with played/unplayed colors 
 
 Drag a sample into **Sound Analyzer**. It estimates pitches, note segments and candidate keys, with an orange read-only piano roll, hover details, waveform, zoom and playback. Single notes show pitch, Hz and cents rather than a fabricated major/minor key. Monophonic mode is recommended for bass, lead and vocals; polyphonic mode is approximate and does not isolate instruments. Max 64 MB / 120 seconds. No additional AI model is needed.
 
-![Classic Sound Analyzer — demo](docs/images/sound-dark.png)
+![Sound Analyzer](docs/images/sound-dark.png)
 
 ## Media and storage
 
@@ -97,7 +99,7 @@ On first launch, the app opens with Local analysis after its private Python runt
 
 The source archive is separate from the end-user EXE. It contains the web/Python/Go sources, tests, this documentation, demo screenshots and a GitHub Actions workflow. `.gitignore` excludes local music, model weights, downloaded engines, runtimes, virtual environments, binaries, logs and build archives. It does not remove files already tracked by Git.
 
-### Windows build — Classic — Classic
+### Windows build
 
 Use the repository's **Actions → Build Windows EXE → Run workflow**. Select `offline: false` for a small first-run downloader, or `offline: true` to attempt a self-contained Local-engine build. Download the resulting Actions artifact and extract `ChordStudio.exe`. The offline workflow includes a runtime import smoke test. It does not automatically publish a Release.
 
@@ -116,14 +118,14 @@ The runtime bootstrap uses the pinned Windows x64 archive of [Python Build Stand
 1. Change `version.json` and update the matching UI version/cache identifiers if needed.
 2. Build and test the EXE on Windows, preferably on a clean machine without Python.
 3. Push **source only** (including `.github`, `.gitignore`, the three READMEs and `docs/images`). Review `git status` before committing.
-4. Create a stable [GitHub Release](https://github.com/dat514/ChordStudio/releases/new), using the matching tag (for this version, `v2.3.2`). Attach the executable with the exact asset name **`ChordStudio.exe`** on every release (rename the versioned build if necessary). This keeps the README direct-download URL working without editing the README for each release. No additional program files are required for the one-file bootstrap build.
+4. Create a stable [GitHub Release](https://github.com/dat514/ChordStudio/releases/new), using the matching tag (for this version, `v2.3.3`). Attach the executable with the exact asset name **`ChordStudio.exe`** on every release (rename the versioned build if necessary). This keeps the README direct-download URL working without editing the README for each release. No additional program files are required for the one-file bootstrap build.
 5. App checks `https://api.github.com/repos/dat514/ChordStudio/releases/latest` and compares its `tag_name` with the embedded `version.json`. Users get a link to the Release when newer. There is no auto-download or auto-install of new versions.
 
 ## Tests and limitations
 
 The automated checks cover synthetic chord recognition, BPM estimation, API/media/MIDI export, engine adapters, mocked Release responses, beat cursor, themes, languages, responsive layout and the new theory tab. Run backend tests with `python -m unittest discover -s tests -p "test_*.py"` (developer dependencies and Chromium/Playwright are required for UI tests).
 
-The 2.3.2 small EXE was cross-compiled for Windows x64. Real Windows startup, runtime download, Vamp DLLs, YouTube service access and real Mid/Ultra inference have not been verified here. CPU/GPU adapter tests are mocked. Ultra is experimental and requires a separately prepared source/checkpoint environment. No accuracy guarantee. The app is not a native Rust/GPUI rewrite.
+The small EXE is built for Windows x64. Real Windows startup, runtime download, Vamp DLLs, YouTube service access and real Mid/Ultra inference have not been verified here. CPU/GPU adapter tests are mocked. Ultra is experimental and requires a separately prepared source/checkpoint environment. No accuracy guarantee. 
 
 ## Acknowledgements
 
@@ -151,11 +153,3 @@ Third-party components remain subject to their own licenses. This source package
 
 
 [Publish GitHub Pages / Hướng dẫn đăng Google và Bing](PUBLISH.md). Website source is included in `docs/`.
-
-## Native GPUI preview — Windows x64 (not yet validated)
-
-[![Build Native GPUI](https://img.shields.io/badge/Build%20Native%20GPUI-Windows%20x64-465568?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/dat514/ChordStudio/actions/workflows/native-preview.yml)
-
-The new Rust/GPUI desktop preview targets Windows x64 only. Push this source to your default branch, then choose **Actions → Build Native GPUI Preview (Windows x64) → Run workflow**. The workflow is already configured for Windows; no matrix edits or local developer tools are required. Download the artifact when the job succeeds and extract all files. It includes a private Python runtime if packaging passes; end users do not install Python manually. The native package is not a single standalone EXE yet.
-
-Native compilation, desktop testing and real native screenshots are pending. The screenshots and Download EXE button above refer to the stable Classic v2.3.2 workspace. Some advanced features remain in Classic. See [NATIVE.md](NATIVE.md) for scope, build instructions and outstanding tests.

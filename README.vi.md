@@ -2,7 +2,9 @@
 
 # ChordStudio
 
-**Dò hợp âm, luyện tập và công cụ nhạc lý dành cho producer.**
+<img src="docs/favicon.png" alt="ChordStudio logo" width="64" height="64">
+
+**Phần mềm dò hợp âm tự động miễn phí cho Windows, tìm BPM, key và xuất MIDI.**
 
 [![Tải EXE](https://img.shields.io/badge/T%E1%BA%A3i%20EXE-27865c?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/dat514/ChordStudio/releases/latest/download/ChordStudio.exe) [![Bản mới nhất](https://img.shields.io/badge/B%E1%BA%A3n%20m%E1%BB%9Bi%20nh%E1%BA%A5t-465568?style=for-the-badge&logo=github&logoColor=white)](https://github.com/dat514/ChordStudio/releases/latest)
 
@@ -10,7 +12,7 @@
 
 [![Latest version](https://img.shields.io/github/v/release/dat514/ChordStudio?label=version&style=flat-square&sort=semver)](https://github.com/dat514/ChordStudio/releases/latest) ![Windows x64](https://img.shields.io/badge/Windows-x64-52616b?style=flat-square) ![Local audio](https://img.shields.io/badge/audio-local-52616b?style=flat-square)
 
-[English](README.en.md) · **Tiếng Việt** · [README song ngữ](README.md)
+[Website tiếng Việt](https://dat514.github.io/ChordStudio/vi.html) · [English](README.en.md) · **Tiếng Việt** · [README song ngữ](README.md)
 
 </div>
 
@@ -62,7 +64,7 @@ Waveform mới đối xứng, phân màu đoạn đã phát/chưa phát và có 
 
 Kéo thả sample, xem key ứng viên, nốt, Hz, cents, waveform và piano roll màu cam chỉ đọc. Rê chuột để xem từng nốt, bấm để tua, đổi octave FL Studio/Scientific và zoom. Sample một nốt không bị gán bừa key trưởng/thứ. Chế độ đơn âm phù hợp bass, lead, vocal; đa âm là ước lượng, không tách nhạc cụ. Tối đa 64 MB / 120 giây, chạy CPU không tải thêm model.
 
-![Classic Sound Analyzer — demo](docs/images/sound-dark.png)
+![Sound Analyzer](docs/images/sound-dark.png)
 
 ## Video và dung lượng
 
@@ -116,14 +118,14 @@ Bộ bootstrap dùng [Python Build Standalone](https://github.com/astral-sh/pyth
 1. Sửa `version.json` và các nhãn version/cache giao diện nếu cần.
 2. Build và test trên Windows, tốt nhất bằng máy sạch chưa cài Python.
 3. Push **mã nguồn** (bao gồm `.github`, `.gitignore`, ba README và `docs/images`). Kiểm tra `git status` trước commit.
-4. Tạo [GitHub Release](https://github.com/dat514/ChordStudio/releases/new) ổn định với tag trùng version, ví dụ `v2.3.2`. Đính kèm EXE với tên asset cố định **`ChordStudio.exe`** trong mọi Release (đổi tên file build có số phiên bản nếu cần). Nhờ vậy nút tải trực tiếp trong README luôn trỏ đến bản mới nhất mà không phải sửa README. Bản bootstrap một file không cần thêm file chương trình khác.
+4. Tạo [GitHub Release](https://github.com/dat514/ChordStudio/releases/new) ổn định với tag trùng version, ví dụ `v2.3.3`. Đính kèm EXE với tên asset cố định **`ChordStudio.exe`** trong mọi Release (đổi tên file build có số phiên bản nếu cần). Nhờ vậy nút tải trực tiếp trong README luôn trỏ đến bản mới nhất mà không phải sửa README. Bản bootstrap một file không cần thêm file chương trình khác.
 5. App đối chiếu `tag_name` từ `https://api.github.com/repos/dat514/ChordStudio/releases/latest` với `version.json` nhúng trong EXE. Khi có phiên bản mới, app đưa link Release; không tự tải/cài bản cập nhật.
 
 ## Kiểm thử và giới hạn
 
 Các test tự động kiểm tra hợp âm/BPM tổng hợp, API, media, MIDI, adapter engine, phản hồi Release mô phỏng, con trỏ phách, theme, ngôn ngữ, responsive và tab công cụ mới. Lệnh test cho lập trình viên: `python -m unittest discover -s tests -p "test_*.py"` (cần dependency dev và Chromium/Playwright cho UI).
 
-EXE nhỏ v2.3.2 đã cross-compile Windows x64. Chưa chạy trực tiếp trên Windows, chưa kiểm thử tải runtime, Vamp DLL, kết nối YouTube thật hay inference Mid/Ultra thật. Adapter Ultra thử nghiệm, cần tự chuẩn bị source/checkpoint. Chưa chuyển sang Rust/GPUI. Không cam kết độ chính xác tuyệt đối.
+EXE nhỏ dành cho Windows x64. Chưa chạy trực tiếp trên Windows, chưa kiểm thử tải runtime, Vamp DLL, kết nối YouTube thật hay inference Mid/Ultra thật. Adapter Ultra thử nghiệm, cần tự chuẩn bị source/checkpoint.  Không cam kết độ chính xác tuyệt đối.
 
 ## Ghi công (Acknowledgements)
 
@@ -151,11 +153,3 @@ Các thành phần bên thứ ba giữ nguyên giấy phép của chúng. Gói m
 
 
 [Publish GitHub Pages / Hướng dẫn đăng Google và Bing](PUBLISH.md). Website source is included in `docs/`.
-
-## Bản thử nghiệm Rust/GPUI — Windows x64 (chưa xác minh build)
-
-[![Build Native GPUI](https://img.shields.io/badge/Build%20Native%20GPUI-Windows%20x64-465568?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/dat514/ChordStudio/actions/workflows/native-preview.yml)
-
-Bản giao diện desktop Rust/GPUI mới chỉ nhắm đến Windows x64. Push toàn bộ source lên nhánh mặc định, vào **Actions → Build Native GPUI Preview (Windows x64) → Run workflow**. Workflow đã cấu hình sẵn Windows, không cần sửa matrix hay cài Rust/Python/Visual Studio trên máy. Tải artifact khi job thành công, giải nén toàn bộ gói. Nếu đóng gói thành công, runtime Python riêng đã có sẵn; người dùng không cần tự cài Python. Bản native chưa phải một EXE độc lập duy nhất.
-
-Chưa xác minh biên dịch GPUI, chạy thử trên desktop hay chụp ảnh native thật. Các ảnh demo và nút Download EXE phía trên vẫn là bản Classic v2.3.2. Một số tính năng nâng cao còn nằm ở Classic. Xem [NATIVE.md](NATIVE.md) để biết phạm vi và cách build.

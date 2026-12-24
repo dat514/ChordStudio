@@ -50,7 +50,7 @@ def check():
 def setup_vamp():
     host=ENGINES/'sonic-annotator';pack=ENGINES/'vamp-pack';pack.mkdir(parents=True,exist_ok=True)
     for folder in (host,ENGINES/'chordino',ENGINES/'qm-vamp'):unpack_folder(folder)
-    if os.name=='nt' and not sonic_candidates():
+    if not sonic_candidates():
         download(SONIC_URL,host/'sonic-annotator-1.7-win64.zip');unpack_folder(host)
     c=check()
     if c['chordino'] and c['qm']:return

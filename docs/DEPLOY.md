@@ -16,7 +16,7 @@ No npm, Node.js, server or separate build is required. `index.html`, `site.css`,
 3. Vào **Settings → Pages → Deploy from a branch → main → /docs → Save**.
 4. Khi Pages đã triển khai, mở `https://dat514.github.io/ChordStudio/`.
 
-Không cần npm hay server. Nút tải đọc Latest Release; nếu API không phản hồi, nút trỏ tới asset cố định `ChordStudio.exe`. Nên đặt tên EXE này ở mọi Release. Ảnh chụp app dùng dữ liệu thử nghiệm; trang không phân tích audio trực tiếp. EN/VI và theme chỉ được lưu bằng localStorage trên trình duyệt.
+Không cần npm hay server. Nút tải đọc Latest Release; nếu API không phản hồi, nút trỏ tới asset cố định `ChordStudio.exe`. Nên đặt tên EXE này ở mọi Release. Ảnh chụp app dùng dữ liệu thử nghiệm; trang không phân tích audio trực tiếp. Hai URL EN/VI riêng, nút ngôn ngữ điều hướng tới đúng URL và theme được lưu bằng localStorage.
 
 ## SEO / Google & Bing
 
@@ -24,8 +24,4 @@ English: https://dat514.github.io/ChordStudio/ — Tiếng Việt: https://dat51
 
 After publishing, verify your URL-prefix property in [Google Search Console](https://search.google.com/search-console/) and add the site in [Bing Webmaster Tools](https://www.bing.com/webmasters/). Submit `https://dat514.github.io/ChordStudio/sitemap.xml`, inspect both URLs, then request indexing. Add each real verification token/file if required; none is fabricated here. The project-level robots.txt is not authoritative for the GitHub Pages domain: only `https://dat514.github.io/robots.txt` can control crawling for that origin. If you control the user-site repository, add the Sitemap directive there too. Ranking and search/address-bar suggestions are not guaranteed.
 
-## Native GPUI preview — Windows x64
-
-The site still links to the stable Classic Windows EXE and uses labeled Classic screenshots. The separate [native build workflow](https://github.com/dat514/ChordStudio/actions/workflows/native-preview.yml) is Windows x64 only. Native binaries and screenshots have not been verified; do not replace the stable download with an untested preview.
-
-Trang web vẫn tải bản Classic ổn định. Nút build native mở GitHub Actions, chỉ build Windows x64. Chưa có ảnh demo native thực tế.
+Favicon: see `../PUBLISH.md` and `../extras/github-user-site/README.md` for the optional hostname-level setup. Google supports one favicon per hostname, not per project directory.

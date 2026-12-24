@@ -110,8 +110,6 @@ def setup_mid(root):
     subprocess.run([sys.executable,'-m','venv',str(folder/'.venv')],check=True)
     (folder/'verified.json').unlink(missing_ok=True)
     # Install CPU build explicitly; never replace a user-prepared GPU environment automatically.
-    torch_args=[str(py),'-m','pip','install','--progress-bar','raw','torch==2.7.1']
-    if sys.platform!='darwin':torch_args+=['--index-url','https://download.pytorch.org/whl/cpu']
-    subprocess.run(torch_args,check=True)
+    subprocess.run([str(py),'-m','pip','install','--progress-bar','raw','torch==2.7.1','--index-url','https://download.pytorch.org/whl/cpu'],check=True)
     subprocess.run([str(py),'-m','pip','install','--progress-bar','raw','lv-chordia==1.1.0','torch==2.7.1'],check=True)
     verify(root,'mid')

@@ -46,8 +46,8 @@ nav a, .github-link { font-size: 13px; color: var(--muted); }
 nav a:hover, .github-link:hover, .footer a:hover, .subtle-link:hover { color: var(--accent); }
 .header-controls { margin-left: auto; display: flex; align-items: center; gap: 15px; }
 .lang-switch { display: flex; align-items: center; gap: 2px; }
-.lang-switch button { border: 0; padding: 4px 7px; color: var(--muted); background: transparent; font-size: 12px; border-radius: 4px; }
-.lang-switch button[aria-pressed="true"] { color: var(--text); background: var(--surface2); font-weight: 650; }
+.lang-switch a { border: 0; padding: 4px 7px; color: var(--muted); background: transparent; font-size: 12px; border-radius: 4px; }
+.lang-switch a[aria-pressed="true"] { color: var(--text); background: var(--surface2); font-weight: 650; }
 .icon-button { border: 0; background: transparent; color: var(--muted); padding: 6px; display: inline-flex; align-items: center; border-radius: 4px; }
 .icon-button:hover { background: var(--surface2); color: var(--text); }
 .github-link { display: flex; align-items: center; gap: 6px; }
@@ -149,3 +149,12 @@ h3 { font-size: 15px; font-weight: 650; line-height: 1.4; margin: 0 0 5px; }
   .footer { flex-direction: column; gap: 18px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; } }
+
+/* Readable usage guide and FAQ; same colors and rhythm as the existing site. */
+.guide-steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; }
+.guide-steps p,.faq-list p { color:var(--muted); font-size:14px; line-height:1.65; margin:0; }
+.faq-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:52px; }
+.faq-list article { padding:16px 0; border-bottom:1px solid var(--line); }
+.faq-list article:nth-last-child(-n+2) { border-bottom:0; }
+@media (max-width:900px) { .faq-list { column-gap:28px; } }
+@media (max-width:640px) { .guide-steps,.faq-list { grid-template-columns:1fr; gap:0; } .guide-steps article { padding:12px 0; } .faq-list article:nth-last-child(2) { border-bottom:1px solid var(--line); } }

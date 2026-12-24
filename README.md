@@ -2,11 +2,13 @@
 
 # ChordStudio
 
-**Chord recognition & music theory tools for producers.**
+<img src="docs/favicon.png" alt="ChordStudio logo" width="64" height="64">
 
-Dò hợp âm và công cụ nhạc lý dành cho producer.
+**Free chord detector for Windows · BPM, key, MIDI and sample pitch.**
 
-[![Download EXE](https://img.shields.io/badge/Download%20Stable%20EXE-27865c?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/dat514/ChordStudio/releases/latest/download/ChordStudio.exe) [![Latest release](https://img.shields.io/badge/Latest%20release-465568?style=for-the-badge&logo=github&logoColor=white)](https://github.com/dat514/ChordStudio/releases/latest)
+App dò hợp âm tự động, phân tích sample và xuất MIDI cho FL Studio.
+
+[![Download EXE](https://img.shields.io/badge/Download%20EXE-27865c?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/dat514/ChordStudio/releases/latest/download/ChordStudio.exe) [![Latest release](https://img.shields.io/badge/Latest%20release-465568?style=for-the-badge&logo=github&logoColor=white)](https://github.com/dat514/ChordStudio/releases/latest)
 
 [Direct EXE / Tải trực tiếp](https://github.com/dat514/ChordStudio/releases/latest/download/ChordStudio.exe) · [Latest release / Bản mới nhất](https://github.com/dat514/ChordStudio/releases/latest)
 
@@ -18,15 +20,15 @@ Dò hợp âm và công cụ nhạc lý dành cho producer.
 
 <p align="center"><a href="https://dat514.github.io/ChordStudio/">Website / Trang giới thiệu</a> · <a href="README.en.md">English</a> · <a href="README.vi.md">Tiếng Việt</a></p>
 
-![ChordStudio Classic v2.3.2 — demo](docs/images/analysis-dark.png)
+![ChordStudio](docs/images/analysis-dark.png)
 
-ChordStudio is a local-first Windows chord, BPM and key analyzer with MIDI export, a searchable chord library, pitch tools and a read-only Sound Analyzer.
+ChordStudio by dat514 is a free, local-first Windows chord, BPM and key analyzer with MIDI export, a searchable chord library, pitch tools and a read-only Sound Analyzer.
 
-ChordStudio là ứng dụng Windows dò hợp âm, BPM, key và xuất MIDI, có thư viện hợp âm, công cụ nhạc lý và Sound Analyzer chỉ đọc.
+ChordStudio của dat514 là ứng dụng Windows miễn phí dò hợp âm, BPM, key và xuất MIDI, có thư viện hợp âm, công cụ nhạc lý và Sound Analyzer chỉ đọc.
 
-![Classic Sound Analyzer — demo](docs/images/sound-dark.png)
+![Sound Analyzer](docs/images/sound-dark.png)
 
-**v2.3.2:** Low / Mid / Ultra quality modes, natural beat display, optional YouTube import, storage management and sample pitch visualization, smoother waveform and synchronized playback. Mid and Ultra need model inference verification; Ultra is experimental. See [model setup](MODEL_SETUP.md).
+**v2.3.3:** Windows-only single-EXE workflow, updated site and branding. Retains Low / Mid / Ultra quality modes, natural beat display, optional YouTube import, storage management and sample pitch visualization, smoother waveform and synchronized playback. Mid and Ultra need model inference verification; Ultra is experimental. See [model setup](MODEL_SETUP.md).
 
 ## Publish / Đăng website
 
@@ -36,10 +38,8 @@ ChordStudio là ứng dụng Windows dò hợp âm, BPM, key và xuất MIDI, c�
 
 Inspired by [ChordFlask](https://github.com/bkl2000/chordflask) and [Chordify](https://chordify.net/), developed with assistance from [ChatGPT](https://chatgpt.com/). Independent project; not affiliated with these services. See the full English/Vietnamese READMEs for upstream credits and limitations.
 
-## Native GPUI preview / Bản thử nghiệm native — Windows x64
+## Build Windows x64 / Build EXE
 
-[![Build Native GPUI](https://img.shields.io/badge/Build%20Native%20GPUI-Windows%20x64-465568?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/dat514/ChordStudio/actions/workflows/native-preview.yml)
+[![Build Windows EXE](https://img.shields.io/badge/Build-Windows%20EXE-356a63?logo=githubactions&logoColor=white)](https://github.com/dat514/ChordStudio/actions/workflows/windows-build.yml)
 
-The Rust/GPUI source preview now targets **Windows x64 only**. Open the workflow above and select **Run workflow → main → Run workflow**. No local Rust, Python or Visual Studio setup is needed for CI. If successful, download the native artifact and extract the full package (EXE, private Python runtime and backend). Native compilation and desktop testing are pending. [Build instructions](NATIVE.md).
-
-Bản thử nghiệm Rust/GPUI hiện chỉ build **Windows x64**. Bấm nút trên để build bằng GitHub Actions; không cần chỉnh matrix hoặc cài công cụ trên máy. Tải artifact sau khi job thành công và giải nén toàn bộ gói. Chưa có binary GPUI đã được xác minh. Nút Download EXE phía trên và ảnh demo vẫn là bản Classic v2.3.2. Xem [hướng dẫn build](NATIVE.md).
+Windows 10/11 x64. One `ChordStudio.exe`; Go launcher, local Python backend and HTML/CSS/JS desktop workspace. No manual Python installation. In Actions, select **Build Windows EXE → Run workflow → offline: true** for the bundled-runtime build, or `false` for the smaller first-run downloader. Extract the single EXE from the Actions artifact; test it on Windows before release. [Publishing and SEO guide](PUBLISH.md).

@@ -12,7 +12,7 @@ The [upstream project](https://github.com/mwaseemrandhawa/ChordFormer) describes
 
 ## Devices
 
-The default MID installer is CPU-only. On NVIDIA, GPU inference requires a compatible CUDA PyTorch environment; on AMD, it requires a supported ROCm PyTorch environment. AMD support depends on OS, GPU, driver and PyTorch build; not all AMD cards are supported. DirectML/ONNX conversion is not implemented. Use CPU for any hardware when supported by that model. GPU is offered only after verified inference; Auto selects a verified GPU or CPU. CPU-only Sound Analyzer works independently of the AI models. All model environments are separate so conflicting dependencies do not overwrite each other. The GPUI preview reuses these Python adapters. Apple Metal/MPS model inference is not implemented; GPUI graphics acceleration is independent of AI inference.
+The default MID installer is CPU-only. On NVIDIA, GPU inference requires a compatible CUDA PyTorch environment; on AMD, it requires a supported ROCm PyTorch environment. AMD support depends on OS, GPU, driver and PyTorch build; not all AMD cards are supported. DirectML/ONNX conversion is not implemented. Use CPU for any hardware when supported by that model. GPU is offered only after verified inference; Auto selects a verified GPU or CPU. CPU-only Sound Analyzer works independently of the AI models. All model environments are separate so conflicting dependencies do not overwrite each other.
 
 ## Tiếng Việt
 

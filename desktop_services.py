@@ -41,19 +41,13 @@ def storage_status():
             candidate=Path(json.loads(Path(cfg).read_text('utf-8'))['home'])
             if candidate.is_absolute():next_home=candidate
         except (OSError,ValueError,KeyError,TypeError):pass
-    return {'home':str(home),'nextHome':str(next_home),'engines':str(external_engines.ENGINES.resolve()),'runtime':str(home/'runtime'),'changeAvailable':bool(os.name=='nt' and exe and Path(exe).is_file() and cfg),'openAvailable':os.name=='nt' or bool(shutil.which('open' if sys.platform=='darwin' else 'xdg-open')),'restartRequired':os.path.normcase(str(home))!=os.path.normcase(str(next_home))}
-
-def open_folder(path):
-    if os.name=='nt':os.startfile(str(path))
-    else:
-        cmd=shutil.which('open' if sys.platform=='darwin' else 'xdg-open')
-        if not cmd:raise ValueError('No system file manager opener found.')
-        subprocess.Popen([cmd,str(path)],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+    return {'home':str(home),'nextHome':str(next_home),'engines':str(external_engines.ENGINES.resolve()),'runtime':str(home/'runtime'),'changeAvailable':bool(os.name=='nt' and exe and Path(exe).is_file() and cfg),'openAvailable':os.name=='nt','restartRequired':os.path.normcase(str(home))!=os.path.normcase(str(next_home))}
 
 def storage_action(action):
     state=storage_status()
     if action=='open':
-        open_folder(state['home']);return state
+        if not state['openAvailable']:raise ValueError('Open folder is available on Windows only.')
+        os.startfile(state['home']);return state
     if action!='choose' or not state['changeAvailable']:raise ValueError('Run ChordStudio.exe to choose a storage folder.')
     # Only invoke the original launcher; no arbitrary path or command from HTTP.
     result=subprocess.run([os.environ['CHORDSTUDIO_LAUNCHER'],'--choose-storage'],capture_output=True,text=True,encoding='utf-8',errors='replace',timeout=600)
@@ -72,7 +66,8 @@ def engine_location(obj):
         if result.returncode:raise RuntimeError(result.stderr.strip() or 'Folder selection failed.')
         return json.loads(result.stdout)
     if action=='open':
-        open_folder(external_engines.ENGINES);return {'ok':True}
+        if os.name!='nt':raise ValueError('Open folder is available on Windows only.')
+        os.startfile(str(external_engines.ENGINES));return {'ok':True}
     if action not in ('new','reuse') or obj.get('confirmed') is not True:raise ValueError('Confirm engine location first.')
     with LOCK:
         if active():raise ValueError('Wait for engine maintenance to finish.')
