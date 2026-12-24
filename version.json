@@ -1,0 +1,5 @@
+{
+  "version": "2.4.0",
+  "name": "ChordStudio Desktop",
+  "notes": "Stable release: BTC and ChordNet, beat-aligned chord grid, song sections, library, model storage, and continuous Piano Roll scrubbing."
+}

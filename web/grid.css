@@ -1,0 +1,41 @@
+/* Regular, low-glare beat sheet. Each beat occupies exactly one column. */
+:root{--grid-bed:#30383d;--grid-cell:#252d32;--grid-ink:#e7edef;--grid-rule:#94a9ad;--grid-line:#414c52;--grid-hover:#37444a;--grid-cursor:#75d0c9;--grid-cursor-ink:#102c2d}
+:root[data-theme=light]{--grid-bed:#d4dad7;--grid-cell:#e8ece9;--grid-ink:#253532;--grid-rule:#667b77;--grid-line:#c4cfca;--grid-hover:#dce6e1;--grid-cursor:#166f70;--grid-cursor-ink:#fff}
+#grid.chordGrid{grid-template-columns:repeat(var(--cols,16),minmax(0,1fr));grid-auto-rows:var(--cell-height,56px);gap:2px;padding:3px;background:var(--grid-bed);border:1px solid var(--grid-line);border-radius:4px;align-content:start;position:relative;scrollbar-gutter:stable;overflow-anchor:none}
+#grid>.cell{grid-column-end:auto;box-sizing:border-box;min-width:0;width:100%;min-height:0;height:var(--cell-height,56px);display:flex;justify-content:center;align-items:flex-start;text-align:left;padding:0 5px 0 7px;gap:0;border:1px solid var(--grid-line);border-radius:3px;background:var(--grid-cell);color:var(--grid-ink);font-weight:600;line-height:1.1;letter-spacing:-.25px;box-shadow:none;outline:none;white-space:nowrap;overflow:hidden;transition:none!important}
+#grid>.cell>span{font-size:var(--cell-font,16px);font-weight:600;line-height:1.15;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#grid>.cell.downbeat{box-shadow:inset 3px 0 var(--grid-rule)}
+#grid>.cell:not(.active):hover{background:var(--grid-hover);border-color:var(--grid-rule)}
+#grid>.cell.low:not(.active)::after{display:none}
+#grid>.cell.edited:not(.active){outline:1px solid var(--accent-border);outline-offset:-2px}
+#grid>.cell.active,#grid>.cell.changed.active{background:var(--grid-cursor);color:var(--grid-cursor-ink);border-color:var(--grid-cursor);outline:none}
+#grid>.cell.active.downbeat{box-shadow:inset 3px 0 var(--grid-rule)}
+#grid>.cell:focus-visible{outline:2px solid var(--focus);outline-offset:-3px}
+#grid>.cell .held{color:transparent}
+@media(max-width:700px){#grid>.cell{padding-inline:5px 2px}}
+@media print{#grid.chordGrid{grid-template-columns:repeat(var(--colsMobile,8),minmax(0,1fr));grid-auto-rows:44px;background:white!important}#grid>.cell{height:44px;min-height:44px;background:white!important;color:black!important;border-color:#bbb!important}#grid>.cell.downbeat{border-left:3px solid #666!important}}
+
+/* Lead-sheet rests and ending marks do not change grid geometry. */
+#grid>.cell.rest-cell{color:var(--grid-ink)}
+#grid>.cell.rest-cell.active{color:var(--grid-cursor-ink)}
+.rest-symbol{display:block;flex:none;width:clamp(13px,calc(var(--cell-height,56px)*.40),25px);height:clamp(20px,calc(var(--cell-height,56px)*.55),32px)}
+#grid>.cell>.rest-label{font-size:clamp(9px,calc(var(--cell-font,16px)*.73),13px);font-weight:550;letter-spacing:0}
+#grid>.cell.end-bar{padding-right:10px}
+#grid>.cell.end-bar::before{content:"";position:absolute;right:2px;top:3px;bottom:3px;width:7px;border-left:1.5px solid currentColor;border-right:3px solid currentColor;pointer-events:none;opacity:.85}
+#rhythmMarks[aria-pressed=true]{border-color:var(--accent-border);color:var(--grid-ink);background:var(--grid-hover)}
+.gridNav{flex-wrap:wrap;min-width:0;max-width:100%}
+.rhythm-legend{display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap;min-width:0;flex:1}
+.rhythm-key{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.rhythm-key .rest-symbol{width:9px;height:14px}
+.rhythm-key .end-key{display:inline-block;width:6px;height:12px;border-left:1px solid currentColor;border-right:2px solid currentColor}
+@media(max-width:700px){.gridFoot{flex-wrap:wrap;gap:4px 8px}.rhythm-legend{flex-basis:100%}}
+
+/* Measure-first beat chart. Full-width section headers are not audio cells. */
+#grid.chordGrid{grid-auto-rows:auto;gap:2px;align-content:start;background:var(--grid-bed)}
+#grid>.cell{position:relative;align-items:center;justify-content:flex-start;padding:5px 6px 5px 9px;border-radius:1px;height:var(--cell-height,56px)}
+#grid>.cell.downbeat{border-left:4px solid var(--grid-rule);box-shadow:none;padding-left:7px}
+#grid>.cell.downbeat .chord-name{font-weight:750}
+#grid>.cell.active.downbeat{box-shadow:none;border-left:4px solid var(--grid-cursor-ink)}
+#grid>.section-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:29px;padding:4px 8px;color:var(--grid-ink);background:var(--grid-bed);border-top:1px solid var(--grid-rule);font-size:13px;text-align:left;line-height:1.2}
+#grid>.section-heading b{font-weight:700;letter-spacing:.2px}#grid>.section-heading small{font-size:10px;opacity:.75}
+@media print{#grid.chordGrid{grid-auto-rows:auto!important}#grid>.section-heading{color:black!important;background:white!important}}
