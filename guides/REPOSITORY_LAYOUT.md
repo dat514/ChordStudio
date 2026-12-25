@@ -1,0 +1,3 @@
+# Repository layout v2.5.2
+
+`app/` is the runtime source; `app/web/` is the workspace. `launcher/` contains the current Go Windows launcher, `docs/` is bilingual GitHub Pages, `guides/` contains documentation, `scripts/` builds the embedded payload and `tests/` contains automated checks. `.github/workflows/build-v252.yml` builds Windows x64. Root requirements and version mirror app files. Runtime, models, song data and generated EXE files are intentionally excluded. Apply to a branch of the old checkout and review changes before committing. The original repository could not be cloned in this environment; preserve its license and any unrelated files.

@@ -1,0 +1,6 @@
+{
+  "version": "2.5.2",
+  "name": "ChordStudio Desktop",
+  "channel": "stable",
+  "notes": "Studio & Pitch AI Update; Sound Analyzer, engine setup, private runtime and bilingual startup selector fixes."
+}

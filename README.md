@@ -1,53 +1,100 @@
 <div align="center">
-  <img src="docs/favicon.png" width="64" alt="ChordStudio logo">
-
-# ChordStudio
-
-**Free local-first AI chord detector, BPM & key analyzer for Windows.**
-
-Dò hợp âm, BPM, key, phân tích sample và xuất MIDI cho FL Studio.
-
-[![Download EXE](https://img.shields.io/badge/Download-Windows%20x64-24a886?style=for-the-badge)](https://github.com/dat514/ChordStudio/releases/download/v2.4.0/ChordStudio_v2.4.0.exe)
-[![Release](https://img.shields.io/github/v/release/dat514/ChordStudio?style=for-the-badge)](https://github.com/dat514/ChordStudio/releases/latest)
-
-[Website](https://dat514.github.io/ChordStudio/) · [English](README.en.md) · [Tiếng Việt](README.vi.md) · [Changelog](CHANGELOG.md)
+  <img src="docs/favicon.png" width="88" alt="ChordStudio logo" />
+  <h1>ChordStudio</h1>
+  <p><strong>Listen. Analyze. Make music.</strong></p>
+  <p>AI chord recognition · Beat tracking · Sample pitch analysis</p>
+  <p><a href="https://github.com/dat514/ChordStudio/releases/download/v2.5.2/ChordStudio_v2.5.2.exe"><strong>Download v2.5.2 for Windows</strong></a> &nbsp; | &nbsp; <a href="https://dat514.github.io/ChordStudio/">Website</a> &nbsp; | &nbsp; <a href="https://github.com/dat514/ChordStudio/releases">Releases</a></p>
+  <p>Windows 10/11 x64 · Local processing · Optional AI models</p>
 </div>
 
-![ChordStudio workspace with demo analysis data](docs/images/analysis-light.png)
+[Tiếng Việt](guides/README.vi.md) · [English](guides/README.en.md) · [Model setup](guides/MODEL_SETUP.md) · [Changelog](CHANGELOG.md)
 
-## v2.4.0 — AI Engine & Workflow Update
+![ChordStudio v2.5.2 workspace](docs/images/analysis-dark.png)
 
-- **BTC** is the default chord model; **ChordNet** is the alternative. QM Vamp and the built-in Local BPM remain separate rhythm tools. Low/Chordino, LV-Chordia and ChordFormer are retired from active chord analysis.
-- Beat-aligned chord grid, clear barlines, estimated Intro/Verse/Chorus labels on the left margin, synchronized playback and continuous Piano Roll/waveform scrubbing.
-- Searchable song library with actual analysis-model labels and per-song MP3 export/deletion. Click cover art or video to play/pause.
-- State-aware model actions, actual per-file download percentage when total size is known, green ready indicator and disk usage for BTC, ChordNet and QM Vamp.
-- Optional YouTube helper with single-video selection, playlist warnings, format fallback and clearer network errors.
+## A workspace for music production
 
-Screenshots use demo data in the actual HTML interface; model accuracy and Windows GPU acceleration are not guaranteed.
+ChordStudio giúp bạn nghe, dò hợp âm, theo dõi nhịp và kiểm tra cao độ sample trên máy tính. Không cần tài khoản; kết quả là ước lượng để kiểm tra bằng tai, không phải bản chép nhạc tuyệt đối.
+
+| Chords & rhythm | Sound Analyzer |
+| --- | --- |
+| BTC, ChordNet, LV-Chordia | Basic Pitch / ONNX, CREPE full (optional AI) |
+| Beat This! final0 + CASM (experimental), QM Vamp | Auto / Mono / Poly, DSP fallback |
+| Beat-aligned grid, section strips, live piano | Pitch blobs, measured contours, root/key candidates |
+| Local files, authorized YouTube media, MIDI | Zoom, pan, seek, DAW-style Space |
+
+![Pitch viewer](docs/images/sound-dark.png)
+
+<sub>Actual application UI captured with test fixtures / DSP sample output; not a neural-model accuracy benchmark.</sub>
 
 ## Quick start / Bắt đầu
 
-1. Download [ChordStudio_v2.4.0.exe](https://github.com/dat514/ChordStudio/releases/download/v2.4.0/ChordStudio_v2.4.0.exe) for Windows 10/11 x64.
-2. Select your storage folder on first launch. The small EXE downloads its private runtime if needed.
-3. Open Settings; install or verify BTC or ChordNet. QM Vamp is optional for beat tracking. Local BPM is built in.
-4. Import a local audio/video file; analyze and export MIDI. Optional YouTube imports require internet and permission to save the media.
+1. Download `ChordStudio_v2.5.2.exe` for Windows 10/11 x64. Select a storage folder; if needed, approve automatic private Python 3.12 and audio-library setup. Internet is required for first setup; no system-wide Python installation or PATH edits are intended. Choose English or Vietnamese and a window mode.
+2. In **Settings → Engine**, install or verify BTC and Beat This!; use a verified engine. Select **Apply** on the recommended configuration if appropriate.
+3. Open a song or authorized YouTube video. Review the chord grid and export MIDI when needed.
+4. For Sound Analyzer, install Basic Pitch and CREPE full under **Pitch / Sound Analyzer**, then choose AI-first. Use Mono for vocals or bass and Poly for chords. The app reports actual method and fallbacks.
 
-Không cần xóa thư viện cũ. BTC/ChordNet chỉ được báo sẵn sàng sau khi xác minh. Các model cũ không bị tự động xóa khỏi ổ đĩa.
+| Engine | Job | Device / setup |
+| --- | --- | --- |
+| BTC | Default chord recognition | CPU, separate install |
+| ChordNet | Alternative chords | CPU / verified compatible GPU |
+| LV-Chordia | Alternative chords | Verified CPU / supported device |
+| Beat This! final0 | Beats and downbeats | Separate install, verified device |
+| CASM | Experimental beat decoding | Optional enhancement |
+| QM Vamp / Local BPM | Rhythm fallback | Optional tool / built in |
+| Basic Pitch | Polyphonic notes and pitch bends | CPU, separate ONNX environment |
+| TorchCREPE full | Monophonic pitch | CPU, separate environment |
+| DSP (YIN / spectral dictionary) | Offline fallback, low sub-bass | Built in |
 
-## Documentation
+See [installation details](guides/MODEL_SETUP.md). First setup and downloads may need internet. Weights are not bundled. Sound Analyzer supports up to 600 s / 300 MiB; key may be indeterminate even when the root pitch is clear.
 
-| Document | Purpose |
-|---|---|
-| [English](README.en.md) · [Tiếng Việt](README.vi.md) | Features and usage |
-| [MODEL_SETUP.md](MODEL_SETUP.md) | Engines, storage, verification and GPU limitations |
-| [CHANGELOG.md](CHANGELOG.md) | Changes since v2.3.5 |
-| [PUBLISH.md](PUBLISH.md) | Windows build, GitHub Release and Pages |
-| [Third-party notices](docs/THIRD_PARTY.md) | Upstream sources and distribution limitations |
+## Storage & model choice / Dung lượng
 
-## Build and publish
+- Settings → Storage shows logical managed file sizes, a segmented usage bar, model/tool sizes, runtime, songs, profiles, app cache, logs and free space by drive. Refresh recalculates measured values.
+- Before installation, model cards show approximate download and installed CPU environment ranges. Actual usage depends on dependencies, caches and GPU variant. Basic Pitch uses an optional separate Python 3.10 runtime; choose DSP if you do not want it.
+- Delete individual app-managed engines with confirmation; reused external folders remain protected. Manage saved songs and playback video cache from the same storage area. Original external media and exported files are not removed.
+- Sound Analyzer shows duration, note count, distinct pitches, peak/RMS dBFS and analysis sample rate even when no stable pitch is found. Short pitched shots have a lower minimum note duration. Key is not invented for silence or noise.
 
-Use the existing upstream Go launcher and Windows build workflow. `python scripts/build_payload.py` includes all runtime files, including `beat_structure.py`. On the original repository run `Build-EXE.bat` or the **Build Windows EXE** workflow. See [PUBLISH.md](PUBLISH.md) for applying the source overlay and verifying the EXE. The supplied small release binary uses the same launcher as the approved test build; it is not an offline bundled-runtime build.
+![Storage overview — test data](docs/images/storage-dark.png)
+
+![Short pitched sample — real DSP test](docs/images/sound-metrics-dark.png)
+
+## Screenshots
+
+| Light workspace | Model management |
+| --- | --- |
+| ![Light](docs/images/analysis-light.png) | ![Settings](docs/images/settings-dark.png) |
+| **Library** | **Chord reference** |
+| ![Library](docs/images/library-dark.png) | ![Reference](docs/images/catalog-dark.png) |
+
+## Repository
+
+```text
+ChordStudio/
+├── app/           Python application, browser workspace, version metadata
+├── docs/          GitHub Pages (EN / VI), screenshots, assets, notices
+├── guides/        Model setup, documentation, release and test notes
+├── scripts/       Payload builder and safe layout migration
+├── tests/         Python and browser regression tests
+├── launcher/      New Go Windows launcher and icon resource builder
+├── .github/       New Windows build workflow
+├── version.json   Compatibility mirror for existing build tooling
+├── requirements.txt
+├── CHANGELOG.md
+└── README.md
+```
+
+This ZIP contains the application source, new launcher, build workflow and documentation. It is not a verified clone of every historical upstream file. Preserve the repository history, license and any unrelated files. Follow [publishing instructions](guides/PUBLISH.md); use migration dry-run before removing old root modules.
+
+## Development
+
+```bash
+python -m pip install -r requirements.txt
+python app/desktop.py
+python -m unittest discover -s tests -p 'test_*.py'
+```
+
+For Windows build tooling, see [PUBLISH.md](guides/PUBLISH.md). Read [validation limits](guides/TEST_REPORT.md) and [third-party notices](docs/THIRD_PARTY.md). Optional model licenses apply separately. Use only media you are authorized to save. ChordStudio is independent and is not affiliated with Chordify or Melodyne.
 
 ## Acknowledgements
 
-ChordStudio by **dat514** is an independent project inspired by [ChordFlask](https://github.com/bkl2000/chordflask) and [Chordify](https://chordify.net/), developed with assistance from [ChatGPT](https://chatgpt.com/). Model credits: [BTC](https://github.com/jayg996/BTC-ISMIR19), [ChordNet / ChordMini](https://github.com/ptnghia-j/ChordMini), [Vamp plugins](https://vamp-plugins.org/). No affiliation or endorsement is implied. Review upstream model and dependency terms before use or redistribution.
+ChordStudio by dat514 is an independent project inspired by ChordFlask and [Chordify](https://chordify.net/), developed with assistance from ChatGPT. See [third-party notices](docs/THIRD_PARTY.md) and [model sources](guides/MODEL_SETUP.md). No affiliation is implied.

@@ -13,9 +13,9 @@ with sync_playwright() as p:
    css=h.new_tag('style');css.string=(root/link['href'].split('?')[0]).read_text();link.replace_with(css)
   for script in h.find_all('script',src=True):
    script.string=(root/script['src'].split('?')[0]).read_text();del script['src'];del script['defer'];h.body.append(script.extract())
-  for img in h.find_all('img',src=True):img['src']=data(root/img['src'])
+  for img in h.find_all('img',src=True):img['src']=data(root/img['src'].split('?')[0])
   for tab in h.select('[data-preview]'):tab['data-preview']=data(root/tab['data-preview'])
-  pg.set_content(str(h));pg.wait_for_function('document.querySelector("#previewImage").complete && document.querySelector("#previewImage").naturalWidth>0');assert pg.locator('h1').inner_text()=='ChordStudio.';assert '2.4.0' in pg.locator('.release').inner_text();assert pg.locator('a[href$="download/v2.4.0/ChordStudio_v2.4.0.exe"]').count()==2
+  pg.set_content(str(h));pg.wait_for_function('document.querySelector("#previewImage").complete && document.querySelector("#previewImage").naturalWidth>0');assert pg.locator('h1').inner_text()=='ChordStudio.';assert '2.5.0' in pg.locator('.release').inner_text();assert pg.locator('a[href$="download/v2.5.0/ChordStudio_v2.5.0.exe"]').count()==2
   for i,tab in enumerate(pg.locator('[data-preview]').all()):
    tab.click();pg.wait_for_function('document.querySelector("#previewImage").complete && document.querySelector("#previewImage").naturalWidth>0');assert tab.get_attribute('aria-selected')=='true',(lang,i,errors)
   pg.locator('[data-preview]').first.click();pg.locator('#theme').click();assert pg.locator('html').get_attribute('data-theme')=='dark',(lang,'dark',errors);pg.locator('#theme').click();assert pg.locator('html').get_attribute('data-theme')=='light',(lang,'light',errors);pg.evaluate('window.scrollTo({top:0,behavior:"instant"})')

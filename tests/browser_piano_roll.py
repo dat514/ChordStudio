@@ -2,11 +2,11 @@ from pathlib import Path
 import json,base64
 from bs4 import BeautifulSoup
 from playwright.sync_api import sync_playwright
-root=Path(__file__).resolve().parents[1]/'web'
+root=Path(__file__).resolve().parents[1]/'app'/'web'
 cap={'btc':True,'chordnet':True,'qm':True,'local':True,'devices':{'btc':['cpu'],'chordnet':['cpu']},'installation':{x:{'state':'ready','files':True,'complete':True} for x in ['btc','chordnet','vamp']}}
 usage={'totalBytes':1550000000,'complete':True,'models':{'btc':{'bytes':1200000000,'complete':True},'chordnet':{'bytes':300000000,'complete':True}},'tools':{'vamp':{'bytes':50000000,'complete':True,'parts':{k:{'bytes':n,'complete':True} for k,n in [('qm-vamp',10000000),('sonic-annotator',20000000),('vamp-pack',20000000)]}}},'retiredUltra':{'present':False}}
 r={'duration':8,'events':[{'midi':60,'hz':261.6,'cents':0,'start':.5,'end':1.2},{'midi':64,'hz':329.63,'cents':0,'start':2,'end':3.5}], 'waveform':[.2,.5]*100,'kind':'key','root':'C','key':'C major','candidates':[]}
-fake={'library':[],'capabilities':cap,'desktop/model-usage':usage,'desktop/status':{'version':'2.4.0','prefs':{}},'desktop/task':{'state':'idle','log':'','id':''},'desktop/preferences':{},'desktop/release':{'state':'ok','current':'2.4.0','available':False},'sound/analyze':r,'storage/media':{'total':0}}
+fake={'library':[],'capabilities':cap,'desktop/model-usage':usage,'desktop/status':{'version':'2.4.1','channel':'test','prefs':{}},'desktop/task':{'state':'idle','log':'','id':''},'desktop/preferences':{},'desktop/release':{'state':'ok','current':'2.4.1','latest':'2.4.0','channel':'test','available':False},'sound/analyze':r,'storage/media':{'total':0}}
 html=BeautifulSoup((root/'index.html').read_text(),'html.parser')
 for script in html.find_all('script'):
  if script.get('src'):
@@ -17,9 +17,9 @@ mockjs=html.new_tag('script');mockjs.string='window.fetch=async (u)=>new Respons
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=__import__('os').environ.get('CHROMIUM_PATH'),headless=True,args=['--no-sandbox']);page=b.new_page(viewport={'width':1440,'height':1000});errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.set_content(str(html));page.wait_for_timeout(300)
  page.evaluate('()=>{managedCaps='+json.dumps(cap)+';engineButtons(managedCaps);$("manageDialog").showModal();return refreshModelUsage()}');page.wait_for_timeout(100)
- assert page.locator('.modelSize').count()==3
- assert '50 MB' in page.locator('.modelSize').nth(2).inner_text();assert any(x in page.locator('#modelUsage strong').inner_text() for x in ['1.55','1,55']);page.locator('#manageDialog').evaluate('e=>e.close()')
- page.locator('#navSound').click();page.locator('#soundFile').set_input_files(str(root.parent/'tests/fixtures/player_test.wav'));page.wait_for_function('document.querySelector("#soundAudio").readyState>=2 && !document.querySelector("#soundPlay").disabled')
+ assert page.locator('.modelSize').count()==7
+ assert '50 MB' in page.locator('.modelSize').nth(4).inner_text();assert any(x in page.locator('#modelUsage strong').inner_text() for x in ['1.55','1,55']);page.locator('#manageDialog').evaluate('e=>e.close()')
+ page.locator('#navSound').click();page.locator('#soundFile').set_input_files(str(root.parent.parent/'tests/fixtures/player_test.wav'));page.wait_for_function('document.querySelector("#soundAudio").readyState>=2 && !document.querySelector("#soundPlay").disabled')
  # Drag on waveform and check the player before releasing the mouse.
  def t():return page.locator('#soundAudio').evaluate('e=>e.currentTime')
  def near(a,b,tol=.18):assert abs(a-b)<tol,(a,b)
@@ -36,6 +36,6 @@ with sync_playwright() as p:
  # Zoom + horizontal scroll, correct absolute time while scrubbing in viewport.
  page.locator('#soundZoom').evaluate("e=>{e.value=4;e.dispatchEvent(new Event('input'))}");page.locator('#soundRollScroll').evaluate('e=>e.scrollLeft=600');plot=page.locator('.soundPlot').bounding_box();sc=page.locator('#soundRollScroll').bounding_box();x=sc['x']+180;y=sc['y']+12;page.mouse.move(x,y);page.mouse.down();page.mouse.move(x+150,y,steps=6);near(t(),(x+150-plot['x'])/plot['width']*8);page.mouse.up()
  assert not errors,errors
- page.locator('#soundZoom').evaluate("e=>{e.value=1;e.dispatchEvent(new Event('input'))}");page.screenshot(path=str(root.parent/'docs/images/sound-dark.png'))
+ page.locator('#soundZoom').evaluate("e=>{e.value=1;e.dispatchEvent(new Event('input'))}");page.screenshot(path=str(root.parent.parent/'docs/images/sound-dark.png'))
  print('Browser checks passed: QM usage, drag waveform, actual playhead, note click, live playback, zoom + scroll.')
  b.close()

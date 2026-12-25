@@ -3,7 +3,7 @@ from pathlib import Path
 from unittest.mock import patch
 with tempfile.TemporaryDirectory() as td:
  os.environ['CHORDSTUDIO_HOME']=td
- sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'app'))
  import engine_storage as st,desktop_services as ds,external_engines as ee,server,ai_engines as ai
  class Tests(unittest.TestCase):
   def setUp(self):
@@ -36,11 +36,11 @@ with tempfile.TemporaryDirectory() as td:
     self.assertEqual(server.validate_options({'engine':e})['engine'],'btc');self.assertEqual(ds._defaults({'engine':e})['engine'],'btc');self.assertFalse(ai.ready(self.root,e))
   def test_caps(self):
    with patch.object(ee,'vamp_status',return_value='missing'),patch.object(ee,'btc_ready',return_value=False):c=ee.capabilities()
-   self.assertEqual(set(c['installation']),{'btc','chordnet','vamp'});self.assertNotIn('ultra',c);self.assertNotIn('mid',c)
+   self.assertEqual(set(c['installation']),{'btc','chordnet','lv-chordia','vamp','beat-this','basic-pitch','crepe'});self.assertNotIn('ultra',c);self.assertNotIn('mid',c)
   def test_preserve_stamp(self):
    for p in ('src/evaluation/test.py','config/ChordMini.yaml','requirements.txt'):self.put('chordnet/source/'+p,10)
    w=self.root/'chordnet/source/checkpoints/2e1d_model_best.pth';w.parent.mkdir();w.write_bytes(b'PK\x03\x04'+b'x'*100000)
    py=ai.python_path(self.root,'chordnet');py.parent.mkdir(parents=True);py.touch()
    stamp={'engine':'chordnet','verified':True,'adapter':2,'devices':['cpu'],'weights':[[w.stat().st_size,w.stat().st_mtime_ns]]}
    (self.root/'chordnet/verified.json').write_text(json.dumps(stamp));self.assertTrue(ai.ready(self.root,'chordnet'));self.assertEqual(ai.devices(self.root,'chordnet'),['cpu'])
- unittest.main(verbosity=2)
+if __name__=="__main__":unittest.main(verbosity=2)

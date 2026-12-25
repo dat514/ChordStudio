@@ -1,0 +1,141 @@
+/* Score Desk: a working score, not a dashboard of identical cards.
+   One dominant cue: the active beat is blue; section flags preserve their own colors. */
+:root {
+  --bg:#1c2330; --side:#202938; --panel:#26303f; --panel2:#2b3748;
+  --line:#414d60; --text:#f2f5fb; --muted:#b8c4d6;
+  --green:#a8baff; --green-dark:#35446c; --control:#303d50; --hover:#3b4960;
+  --input:#222c3b; --active-text:#17254e; --primary-hover:#c5d1ff;
+  --accent-border:#748dcf; --accent-soft:#35446a; --tile:#2b3849; --tile-on:#344461;
+  --tile-text:#ecf2fc; --tile-muted:#b4c0d2; --bar:#8191ad; --focus:#b9caff;
+  --wave-play:#a8baff; --wave-rest:#70839f; --wave-loop:#34446b; --wave-cursor:#d7e0ff;
+  --orange:#ffba8d; --grid-bed:#222c3a; --grid-cell:#2c3747; --grid-ink:#eff3fa;
+  --grid-rule:#8090ab; --grid-line:#46536a; --grid-hover:#394960;
+  --grid-cursor:#a8baff; --grid-cursor-ink:#1d305f; --section-surface:#2c3849;
+  --paper-ink:#182444; --cue:#fac18d;
+  --ribbon-intro:#ffe2a8; --ribbon-verse:#bbd4ff; --ribbon-chorus:#aee7d3; --ribbon-bridge:#dac9f6; --ribbon-outro:#f5c5af;
+}
+:root[data-theme=light] {
+  --bg:#f1f3f6; --side:#f7f8fa; --panel:#fff; --panel2:#f3f5f8;
+  --line:#d9dfe8; --text:#253044; --muted:#526177;
+  --green:#3556d2; --green-dark:#e7edff; --control:#eef1f6; --hover:#e8edf7;
+  --input:#fff; --active-text:#fff; --primary-hover:#2844b1;
+  --accent-border:#a0b2ef; --accent-soft:#e8edfc; --tile:#f2f5fa; --tile-on:#e7edff;
+  --tile-text:#27354b; --tile-muted:#5a687b; --bar:#8a9ab3; --focus:#3556d2;
+  --wave-play:#3556d2; --wave-rest:#9caac0; --wave-loop:#dbe4ff; --wave-cursor:#283b83;
+  --orange:#945023; --grid-bed:#e7ebf0; --grid-cell:#fff; --grid-ink:#253044;
+  --grid-rule:#8d9ab0; --grid-line:#dce2eb; --grid-hover:#e7edff;
+  --grid-cursor:#385bd6; --grid-cursor-ink:#fff; --section-surface:#e9eef5;
+  --paper-ink:#253044; --cue:#a54f29;
+}
+body,button,input,select,textarea {font-family:'Segoe UI Variable Text','Segoe UI',Arial,sans-serif}
+body {font-size:13px;line-height:1.4;letter-spacing:0}
+button,input,select {box-shadow:none}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible {outline:2px solid var(--focus);outline-offset:2px}
+button:disabled {cursor:not-allowed}
+.appbar {background:var(--panel);gap:18px;box-shadow:none;padding-inline:16px}
+.appBrand .brand {font-family:'Segoe UI Variable Display','Segoe UI',sans-serif;font-size:22px;font-weight:750;letter-spacing:-.8px;gap:9px}
+.appBrand .brand small {display:none}
+.appbar .logo {background:var(--green);color:var(--active-text);box-shadow:none;border-radius:9px;height:34px;width:34px}
+.appbar .navTabs {border:0;background:transparent;padding:0;gap:4px;align-self:stretch;border-radius:0}
+.appbar .navTabs button {background:transparent;border:0;border-radius:0;border-bottom:3px solid transparent;min-height:40px;padding:9px 10px;font-weight:550}
+.appbar .navTabs .navActive {color:var(--green);background:transparent;border-bottom-color:var(--green);font-weight:700}
+.appbar .navTabs button:hover {background:var(--panel2)}
+.appbar .barRight {gap:6px}
+.versionTag {font-variant-numeric:tabular-nums;letter-spacing:0}
+.sidebar {background:var(--side);padding:18px 12px;gap:10px}
+.sidebar #addBtn {border-radius:7px;box-shadow:none;min-height:41px;font-size:13px}
+.sidebar .drop {background:transparent;border-radius:5px;padding:13px 5px;border-color:var(--bar)}
+.sidebar .drop:before {font-size:19px}
+.sidebar .libraryHead {font-size:12px;font-weight:650;text-transform:none;letter-spacing:0;margin-top:8px}
+.sidebar #library .librarySongRow {border-radius:5px}
+.sidebar #library .librarySongRow.active {border-color:transparent;border-left:3px solid var(--green);background:var(--accent-soft)}
+.sidebar .libraryModel {font-size:10px;letter-spacing:0}
+.sidefoot {border-top-color:var(--line)}
+main {padding:14px 16px 12px;gap:10px}
+.top {min-height:46px}
+.top h1 {font-family:'Segoe UI Variable Display','Segoe UI',sans-serif;font-size:25px;font-weight:700;letter-spacing:-.65px;line-height:1.18}
+.top .muted {font-size:12px;line-height:1.4}
+.topActions .primary {background:var(--control);color:var(--text);border-color:var(--line)}
+.topActions .primary:hover {background:var(--hover)}
+.analysisStrip {padding:8px 10px;border:0;border-bottom:1px solid var(--line);background:var(--panel);border-radius:5px 5px 0 0;gap:10px}
+.analysisStrip .engineSelectTitle b {font-size:12px}
+.analysisStrip label {font-size:11px}
+.analysisStrip select {min-height:31px;border-radius:5px}
+.analysisStrip .qualityFallback {white-space:normal}
+#workspace {gap:12px}
+.overview {background:var(--panel);border:1px solid var(--line);border-radius:8px;gap:0;overflow:hidden;align-items:stretch}
+.overview .metric {border:0;border-radius:0;background:transparent;padding:10px 10px;min-height:68px;gap:3px;position:relative;border-right:1px solid var(--line);justify-content:center;overflow:hidden}
+.overview .metric:last-child {border-right:0}
+.overview .metric small:first-child {font-size:10px;letter-spacing:0;font-weight:600;line-height:1.25}
+.overview .metric b {font-size:19px;letter-spacing:-.4px;line-height:1.2;font-variant-numeric:tabular-nums}
+.overview .metric small:last-child:not(:first-child) {font-size:10px;line-height:1.25}
+.overview .metric:has(#currentChord) {background:var(--accent-soft);border-top:3px solid var(--green);padding-top:7px}
+.overview .metric:has(#currentChord) b {font-size:26px;color:var(--green)}
+.overview .metric.noteMetric b {font-size:16px}
+.overview .nextMetric b {color:var(--cue)}
+#workspace .chords {border-radius:8px;padding:12px 11px 9px;box-shadow:none;background:var(--panel);gap:8px}
+.workspaceHeading {gap:8px;padding:0 1px 1px}
+.workspaceHeading .workspaceIcon {display:none}
+.workspaceHeading h2 {font-size:18px;font-weight:700;letter-spacing:-.25px}
+.workspaceHeading small {font-size:11px}
+.workspaceHeading .beatMode {font-size:11px;font-weight:600}
+.chords .toolrow {background:var(--panel2);border:0;border-radius:5px;padding:7px;gap:6px 8px}
+.chords .toolrow .control small {font-size:10px;font-weight:600;letter-spacing:0}
+.chords .toolrow button,.chords .toolrow select {border-radius:4px;min-height:29px}
+.chords .viewTabs {border:0;background:var(--panel);border-radius:5px;padding:2px}
+.chords .viewTabs button {border-radius:3px}
+.chords .gridHeader,.chords .gridFoot {font-size:11px}
+.chords .gridNav button,.chords .gridNav select {border-radius:4px}
+#grid.chordGrid {border:0;background:var(--grid-bed);border-radius:5px;padding:5px;gap:2px}
+#grid>.cell {border-radius:2px;box-shadow:none;border-color:var(--grid-line)}
+#grid>.cell .chord-name {font-size:clamp(13px,1.35vw,19px);font-weight:650;letter-spacing:-.35px}
+#grid>.cell.downbeat {border-left:3px solid var(--grid-rule)}
+#grid>.cell.active,#grid>.cell.active.downbeat {background:var(--grid-cursor);color:var(--grid-cursor-ink);border-color:var(--grid-cursor);box-shadow:inset 0 0 0 2px var(--grid-cursor-ink)}
+#grid>.cell.active .chord-name,#grid>.cell.active .held {color:var(--grid-cursor-ink)}
+#grid.chordGrid.has-sections {grid-template-columns:17px repeat(var(--cols,16),minmax(0,1fr))}
+#grid>.section-heading {border-radius:2px;padding:1px 0}
+#grid>.section-heading b {font-size:10px;font-weight:600}
+.rightRail {gap:10px}
+.rightRail>.panel {border-radius:8px;box-shadow:none}
+.rightRail .songPanel {padding:12px}
+.rightRail .railHead {margin:0 0 12px;gap:7px}
+.rightRail .railHead h2 {font-size:15px;font-weight:700}
+.rightRail .railIcon {background:none;color:var(--muted);width:18px;height:20px;font-size:15px}
+.rightRail .coverTile {border-radius:6px;border:1px solid var(--line)}
+.rightRail .songDetailText b {font-size:15px;line-height:1.25}
+.rightRail .player {border-top:1px solid var(--line);margin-top:8px;padding-top:9px;gap:9px}
+.rightRail .videoStage {border-radius:12px;box-shadow:none;outline:0}
+.rightRail .videoStage>#audio:not(.hidden) {object-fit:contain}
+.rightRail .videoStage:fullscreen,.rightRail .videoStage.videoLarge {border-radius:0}
+.rightRail .transport .play {width:42px;height:42px;font-size:20px;border:0;border-radius:50%}
+.rightRail .transport {gap:6px;align-items:center;justify-content:space-between}
+.rightRail .transport button:not(.play) {border-radius:5px;min-height:28px}
+.rightRail .transport .transportLeft {gap:4px}
+.rightRail #wave {border-radius:4px;background:var(--panel2);border-color:var(--line)}
+.rightRail .seek {font-variant-numeric:tabular-nums}
+.rightRail .railChords #miniDiagrams button {border-radius:5px;box-shadow:none}
+#empty.empty {display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;padding:clamp(20px,5vw,72px);gap:13px;overflow:auto;border-radius:8px}
+#empty.hidden {display:none!important}
+#empty .emptyIcon,#empty .eyebrow,#empty .features {display:none}
+#empty h2 {font-family:'Segoe UI Variable Display','Segoe UI',sans-serif;font-size:clamp(24px,3.1vw,43px);line-height:1.12;letter-spacing:-1px;font-weight:700;margin:0;max-width:600px}
+#empty p {max-width:540px;font-size:15px;line-height:1.55;text-align:left;margin:0;color:var(--muted)}
+#empty #emptyAdd {min-height:42px;align-self:flex-start;border-radius:6px}
+#empty .engineWelcome {max-width:630px;align-self:stretch;text-align:left;border-radius:5px}
+#empty .engineWelcome p {font-size:12px}
+.score-example {width:min(600px,100%);display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:2px;padding:4px;background:var(--grid-bed);border-radius:5px;margin:2px 0 10px}
+.score-example span {min-width:0;min-height:42px;display:flex;align-items:center;justify-content:center;background:var(--grid-cell);color:var(--grid-ink);border:1px solid var(--grid-line);border-radius:2px;font-size:clamp(10px,1.6vw,18px);font-weight:650}
+.score-example span:nth-child(4n+1) {border-left:3px solid var(--grid-rule)}
+.score-example span:nth-child(5) {background:var(--grid-cursor);color:var(--grid-cursor-ink);border-color:var(--grid-cursor)}
+.score-example-caption {font-size:11px;color:var(--muted)}
+.manageBody .engineBadge,.manageBody .manageBlock {border-radius:6px}
+@media(min-width:1320px) and (min-height:601px){#workspace {grid-template-columns:minmax(0,1fr) minmax(310px,27%)}.overview{grid-template-columns:.92fr 1fr 1.1fr 1.3fr 1.05fr 1fr}}
+@media(max-width:1319px){.appbar {gap:8px}.appbar .navTabs button{padding:7px}.overview .metric{padding:8px 7px}.overview .metric b{font-size:17px}.overview .metric:has(#currentChord) b{font-size:22px}}
+@media(max-width:1100px){.overview .metric:nth-child(3){border-right:0}.overview .metric:nth-child(-n+3){border-bottom:1px solid var(--line)}}
+@media(max-width:700px),(max-height:600px){.appbar{padding:7px 10px}.appbar .navTabs{min-height:36px}.appbar .navTabs button{min-height:34px}.sidebar{padding:10px}.analysisStrip{gap:7px}main{padding:10px}.top h1{font-size:20px}.overview .metric{min-height:56px}.overview .metric small:first-child{font-size:9px}.overview .metric b{font-size:15px}.overview .metric:has(#currentChord) b{font-size:19px}#empty.empty{padding:20px 14px}.score-example span{min-height:30px}.rightRail .songPanel{padding:9px}.rightRail .transport .play{height:36px;width:36px}#grid>.cell .chord-name{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media print{#grid.chordGrid.has-sections{grid-template-columns:17px repeat(var(--colsMobile,16),minmax(0,1fr))!important}}
+/* Compact second line: editing on the left, exports on the right. */
+.chords .toolrow .buttons{margin-left:0}
+.chords .toolrow>.spacer{display:block;flex-basis:100%;height:0;margin:-4px 0 0}
+.chords .toolrow>.control:last-child{margin-left:auto;flex-direction:row;align-items:center;gap:8px}
+@media(max-width:760px){.chords .toolrow>.spacer{display:none}.chords .toolrow>.control:last-child{margin-left:0}}

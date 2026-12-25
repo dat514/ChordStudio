@@ -1,0 +1,33 @@
+/* Motion is feedback, never a second playback clock. No layout animations on score,
+   audio waveform, pitch timeline or playheads. All durations are intentionally short. */
+:root{--motion-fast:100ms;--motion-ui:160ms;--motion-panel:190ms;--motion-ease:cubic-bezier(.22,.65,.32,1)}
+@keyframes cs-enter{from{opacity:.55;translate:0 4px}to{opacity:1;translate:0 0}}
+@keyframes cs-tab-enter{from{opacity:.65;translate:0 3px}to{opacity:1;translate:0 0}}
+@keyframes cs-toast-enter{from{opacity:0;translate:0 6px}to{opacity:1;translate:0 0}}
+/* Hardware-like response for interactive controls, including form fields. */
+body button:not(.cell):not(.soundNote):not(.soundPianoKey):not(.calcKey),body a.button,body select,body input:not([type=range]),body textarea,body summary,body .librarySongRow,body .drop,body .soundDrop{transition-property:color,background-color,border-color,outline-color,box-shadow,opacity;transition-duration:var(--motion-ui);transition-timing-function:var(--motion-ease)}
+body button:not(.cell):not(.soundNote):not(.soundPianoKey):not(.calcKey):not(:disabled):active,body a.button:active,body summary:active{filter:brightness(.91);transition:filter var(--motion-fast) linear}
+body .navTabs button,body #manageDialog .settingsNav button{transition:color var(--motion-ui),background-color var(--motion-ui),border-color var(--motion-ui),box-shadow var(--motion-ui)}
+body .navTabs button.navActive,body #manageDialog .settingsNav button[aria-pressed=true]{box-shadow:inset 0 -2px 0 var(--grid-cursor)}
+body dialog[open]{animation:cs-enter var(--motion-panel) var(--motion-ease) both}
+body dialog[open]::backdrop{animation:cs-backdrop var(--motion-ui) linear both}
+@keyframes cs-backdrop{from{opacity:0}to{opacity:1}}
+body .libraryActions:not(.hidden),#manageDialog .engineMenu:popover-open,#manageDialog .engineMore[open]>.engineMenu:not([popover]){animation:cs-enter var(--motion-ui) var(--motion-ease) both}
+#manageDialog [data-settings-page]:not([hidden]){animation:cs-tab-enter var(--motion-panel) var(--motion-ease) both}
+#manageDialog .storageDetails[open]>.folderLayout,#manageDialog .storageDetails[open]>.storagePath,#manageDialog .storageDetails[open]>.manageButtons{animation:cs-tab-enter var(--motion-ui) var(--motion-ease) both}
+body.soundOpen #soundPage,body.catalogOpen #chordCatalog,body.toolsOpen #producerTools{animation:cs-tab-enter var(--motion-panel) var(--motion-ease) both}
+#toast:not(.hidden){animation:cs-toast-enter var(--motion-panel) var(--motion-ease) both}
+/* Note previews, pitch blobs, and other musical controls react only to real state. */
+#soundPage .soundNote .pitch-envelope path{transition:fill var(--motion-fast) linear,stroke var(--motion-fast) linear}
+#soundPage .soundPianoKey,.calcKey,.diagram,.catalogChord,.pitchPresets button{transition:color var(--motion-fast),background-color var(--motion-fast),border-color var(--motion-fast),box-shadow var(--motion-fast)}
+#soundPage .soundNote:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+body input[type=range]::-webkit-slider-thumb{transition:box-shadow var(--motion-fast),background-color var(--motion-fast)}
+body input[type=range]::-moz-range-thumb{transition:box-shadow var(--motion-fast),background-color var(--motion-fast)}
+body input[type=range]:focus-visible{outline:2px solid var(--focus);outline-offset:4px}
+body input[type=range]:active::-webkit-slider-thumb{box-shadow:0 0 0 4px color-mix(in srgb,var(--grid-cursor) 23%,transparent)}
+body input[type=range]:active::-moz-range-thumb{box-shadow:0 0 0 4px color-mix(in srgb,var(--grid-cursor) 23%,transparent)}
+/* An actual progress value may interpolate visually, but never an indeterminate fake percentage. */
+.progressTrack>div,#progressBar{transition:width var(--motion-ui) linear}
+/* These elements must never acquire visual lag, even when other controls animate. */
+#grid>.cell,#grid>.cell.active,#soundPlayhead,#wave,#soundWave,#soundSeek,#seek{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce),print{*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}

@@ -1,0 +1,157 @@
+/* ChordStudio 2.4.4. Matte studio instrument, not a metallic skin.
+   Light and dark share geometry. Amber marks musical playback/action; green is readiness. */
+:root {
+ --bg:#17181b;--side:#1d1e22;--panel:#222429;--panel2:#292c32;--line:#343840;
+ --text:#f1f0ee;--muted:#aab0ba;--green:#f1b775;--green-dark:#493722;--active-text:#22180f;
+ --control:#2d3036;--hover:#393d45;--input:#1a1c20;--primary-hover:#ffd39d;
+ --accent-border:#bc8b58;--accent-soft:#393027;--focus:#8faedf;--orange:#f1b775;
+ --housing:#202126;--machined:#2d3036;--edge:#3b3f45;--well:#1b1d21;--well-edge:#343840;
+ --well-ink:#f1f0ee;--well-muted:#b3b8c1;--well-accent:#f1b775;--led:#8de0ae;
+ --grid-bed:#1a1c20;--grid-cell:#26292e;--grid-ink:#f4f3f0;--grid-line:#363a41;--grid-rule:#a6a8aa;--grid-hover:#363b43;--grid-cursor:#f2bb7f;--grid-cursor-ink:#241a10;
+ --wave-play:#f1b775;--wave-rest:#727a86;--wave-loop:#46372a;--wave-cursor:#f4d9b4;
+ --tile:#292c31;--tile-on:#3a322b;--tile-text:#eeedea;--tile-muted:#aab0ba;
+}
+:root[data-theme=light]{
+ --bg:#e8eaed;--side:#f1f2f4;--panel:#fafbfc;--panel2:#e9ebee;--line:#d1d4d9;
+ --text:#26292f;--muted:#626b77;--green:#9c5722;--green-dark:#f6e2cc;--active-text:#20180e;
+ --control:#e9ebef;--hover:#dce0e5;--input:#fff;--primary-hover:#f4d4ad;--accent-border:#c88d54;--accent-soft:#f5e9db;--focus:#315f9d;--orange:#9c5722;
+ --housing:#f5f6f8;--machined:#e9ebef;--edge:#d1d4d9;--well:#f5f6f8;--well-edge:#d1d4d9;--well-ink:#292d33;--well-muted:#626b77;--well-accent:#9c5722;--led:#18754b;
+ --grid-bed:#e7e9ec;--grid-cell:#fafbfc;--grid-ink:#26292f;--grid-line:#d6d9de;--grid-rule:#777c84;--grid-hover:#e9edf2;--grid-cursor:#efbf86;--grid-cursor-ink:#20180e;
+ --wave-play:#b47740;--wave-rest:#9da7b1;--wave-loop:#ead9c4;--wave-cursor:#85532a;
+ --tile:#f1f2f4;--tile-on:#f4e7d9;--tile-text:#292d33;--tile-muted:#626b77;
+}
+html{font-family:"Inter","Segoe UI",system-ui,sans-serif}
+body{font-size:13px;grid-template-rows:50px minmax(0,1fr)}
+body .appbar{background:var(--housing);box-shadow:none;border-top:0;border-bottom:1px solid var(--line)}
+body .sidebar{background:var(--side);border-color:var(--line);padding:12px 10px}
+body .panel,body dialog,body .analysisStrip,body .instrumentReadout,body .toolrow,body .manageBlock{box-shadow:none;background-image:none}
+body .panel{border-color:var(--line);border-radius:7px}
+body button:not(.cell):not(.soundNote):not(.soundPianoKey):not(.calcKey),body select,body input:not([type=range]):not([type=checkbox]):not([type=radio]){box-shadow:none;border-radius:6px;background-image:none}
+body button:not(.primary):not(.play):not(.cell):not(.coverTile):not(.videoTool):not(.soundNote):not(.soundPianoKey):not(.calcKey):not(.navActive):not(.diagram):not(.miniDiagram){background-color:var(--control)}
+body button.primary{background:var(--grid-cursor);color:var(--grid-cursor-ink);border-color:transparent;font-weight:650}
+body button:not(.cell):not(.soundNote):not(.soundPianoKey):not(.calcKey):not(:disabled):active{transform:none;box-shadow:inset 0 1px 2px #0002;filter:brightness(.94)}
+body button:focus:not(:focus-visible){outline:none}body button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+body .appbar .navTabs button:not(.navActive){background:transparent;border:0}
+body .appbar .navTabs button.navActive{background:var(--accent-soft);border:0;color:var(--green)}
+body .appbar .navTabs button:hover{background:var(--control)}
+body .sidebar #library .librarySongRow.active{border:1px solid var(--line);border-left:3px solid var(--grid-cursor);background:var(--accent-soft)}
+body main{padding:9px 10px;gap:7px}
+body .analysisStrip{border:0;background:var(--panel);padding:6px 9px;gap:6px;border-radius:6px;min-height:38px}
+.analysisStrip .engineSelectTitle{flex:1 1 170px;min-width:100px}
+.analysisStrip .engineSelectTitle b{font-size:12px}.analysisStrip #usedEngine{font-size:11px;line-height:1.35;white-space:normal}.analysisStrip .qualityFallback{font-size:11px}
+.analysisStrip .quickOptions{display:flex;flex:1 0 100%;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 0 2px;border-top:1px solid var(--line)}
+.analysisStrip .quickOptions[hidden]{display:none!important}
+.analysisStrip #quickAnalyze,.analysisStrip #quickToggle,.analysisStrip #settingsBtn{min-height:29px;font-size:11px;padding-inline:9px}
+#workspace .instrumentReadout{grid-template-columns:1fr 1fr 1fr!important;background:var(--panel);border:1px solid var(--line);padding:2px 3px;border-radius:6px;color:var(--text);box-shadow:none}
+#workspace .instrumentReadout>.metric{min-height:42px;padding:4px 9px;gap:2px;border-color:var(--line);color:var(--text);background:none}
+#workspace .instrumentReadout>.metric b{font-size:17px;font-weight:650;color:var(--text);line-height:1.15}
+#workspace .instrumentReadout>.metric small,#workspace .instrumentReadout>.metric span{color:var(--muted);font-size:11px}
+#workspace .chords .workspaceHeading{min-height:27px;padding:5px 9px}#workspace .chords .workspaceHeading h2{font-size:14px}#workspace .chords .workspaceHeading small{display:none}
+#workspace .chords .toolrow{padding:5px 7px;gap:5px;background:var(--panel2);border-color:var(--line);min-height:0}
+#workspace .chords .toolrow button,#workspace .chords .toolrow select{min-height:26px;padding:3px 6px;font-size:11px}
+#workspace .chords .toolrow small{font-size:10px}#workspace .gridNav{padding:3px 5px}
+#grid.chordGrid{background:var(--grid-bed);box-shadow:none;column-gap:3px;row-gap:2px;align-content:start;scroll-behavior:auto;overscroll-behavior:contain}
+#grid>.cell,#grid>.cell.changed:not(.active){background:var(--grid-cell);border-color:var(--grid-line);box-shadow:none;border-radius:3px;padding:4px;transition:none;align-items:center;justify-content:flex-start;text-align:left;color:var(--grid-ink)}
+#grid>.cell.downbeat{border-left:3px solid var(--grid-rule);padding-left:4px}
+#grid>.cell.active{background:var(--grid-cursor)!important;color:var(--grid-cursor-ink)!important;border-color:var(--accent-border)!important;box-shadow:none!important;transition:none!important}
+#grid>.cell .chord-name{font-weight:600;letter-spacing:0}#grid>.cell .rest-label{font-size:11px;color:var(--muted)}#grid>.cell.active .rest-label{color:var(--grid-cursor-ink)}
+#grid>.section-heading{border:0;box-shadow:none;border-radius:3px}
+#workspace .rightRail{gap:8px}
+#workspace .rightRail>.liveChord{flex:0 0 auto;min-height:0;padding:12px 13px;display:flex;flex-direction:column;gap:4px;background:var(--well);border:1px solid var(--line);border-radius:7px;box-shadow:none;overflow:hidden}
+.liveCaption{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:11px;flex-wrap:wrap;line-height:1.3}.liveCaption small,.liveCaption #currentBar{font-size:11px;color:var(--muted);font-weight:400}
+.liveChord #currentChord{display:block;color:var(--well-accent);font-size:clamp(30px,3.5vw,54px);font-weight:730;line-height:1.05;letter-spacing:-1.4px;overflow-wrap:anywhere;margin:0 0 3px}
+.liveChord #livePiano{max-width:100%;width:100%;height:67px;display:flex;justify-content:center}
+.liveChord #livePiano svg{width:100%;height:100%;display:block}
+.liveChord #livePiano svg rect[fill="#a9e88b"],.liveChord #livePiano svg rect[fill="#6cc46a"]{fill:#f1b775}
+.liveChord #readoutNotes{font-size:12px;line-height:1.5;font-weight:500;color:var(--muted);letter-spacing:.2px}.liveOriginal{font-size:10px;color:var(--muted);line-height:1.4}
+.liveNext{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;column-gap:8px;row-gap:3px;align-items:center;margin-top:4px;padding:8px 9px;background:var(--panel2);border-radius:5px}.liveNext small,.liveNext #nextWhen{font-size:11px;color:var(--muted)}.liveNext #nextWhen{grid-column:1;grid-row:2}.liveNext #nextChord{grid-column:2;grid-row:1/3;font-size:20px;font-weight:650;color:var(--text);justify-self:end;overflow-wrap:anywhere}
+#workspace .mediaDeck{background:#222429;border-color:#353940;border-radius:8px;box-shadow:none;--machined:#30343b;--line:#3d4149;--control:#30343b;--green:#f1b775;--deck-accent:#f1b775;--deck-line:#3d4149;--deck-ink:#f3f1ed;--deck-muted:#b1b6bf}
+#workspace .mediaDeck .transport button,#workspace .mediaDeck .playerHead button,#workspace .mediaDeck .mediaActions button{box-shadow:none;background:#30343b;border-color:#41464e;border-radius:5px}
+#workspace .mediaDeck .transport .play{background:#f1b775;border:0;border-radius:6px;color:#20180e}
+#workspace .mediaDeck #wave{box-shadow:none;border:1px solid #353940;border-radius:5px}
+#workspace .mediaDeck .deckArtwork #coverTile{box-shadow:none;border:0;border-radius:8px}
+#coverImage[hidden]{display:none!important}.deckArtwork .videoStage{border:0;box-shadow:none}
+body .soundViewer,body .soundRollScroll,body .soundStats .panel,body .catalogPanel,body .producerTools{box-shadow:none}
+body.soundOpen .sidebar #drop,body.soundOpen .sidebar #addBtn{display:none!important}
+/* Settings: compact side navigation exactly separates pages, no competing cards. */
+#manageDialog{width:min(920px,calc(100vw - 24px));height:min(650px,calc(100dvh - 30px));padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg);box-shadow:0 12px 40px #0003}
+#manageDialog .settingsShell{display:grid;grid-template-columns:174px minmax(0,1fr);height:100%;min-height:0}
+#manageDialog .settingsNav{display:flex;flex-direction:column;gap:3px;padding:20px 12px 12px;background:var(--side);border-right:1px solid var(--line);min-width:0}
+#manageDialog .settingsNav h2{font-size:17px;margin:0 10px 16px;color:var(--text)}
+#manageDialog .settingsNav button{font-size:13px;text-align:left;min-height:39px;padding:8px 11px;justify-content:flex-start;background:transparent!important;border:0;color:var(--muted);border-radius:6px;font-weight:500}
+#manageDialog .settingsNav button[aria-pressed=true]{background:var(--panel2)!important;color:var(--green);font-weight:650}
+#manageDialog .settingsNav button:hover{background:var(--panel2)!important;color:var(--text)}
+#manageDialog .settingsNav #quitApp{margin-top:auto;color:var(--muted);font-size:12px}
+#manageDialog .settingsContent{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--bg)}
+#manageDialog .manageHeader{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:20px 22px 9px;background:transparent;border:0;box-shadow:none;flex:none;min-height:0}
+#manageDialog .manageHeader h2{margin:0;font-size:21px;font-weight:650;line-height:1.25;color:var(--text)}
+#manageDialog #closeManage{position:static;min-width:36px;width:36px;height:36px;margin:0;border:0;background:var(--panel2);color:var(--text);border-radius:7px;font-size:20px}
+#manageDialog .taskProgressBox:not(.hidden){flex:1 1 100%;width:100%;margin:0;background:var(--panel2)}
+#manageDialog .manageBody{display:block;flex:1;min-height:0;overflow:auto;padding:0 22px 20px;scrollbar-width:thin}
+#manageDialog .settingsPage{display:flex;flex-direction:column;gap:13px;min-width:0}
+#manageDialog .settingsPage[hidden]{display:none!important}
+#manageDialog .manageBlock{padding:0;border:0;background:transparent;border-radius:0;box-shadow:none;gap:9px;min-width:0}
+#manageDialog .manageBlock h3{font-size:14px;font-weight:650;color:var(--text);margin:4px 0}
+#manageDialog .manageBlock p,#manageDialog .manageBlock small{line-height:1.5;font-size:12px}
+#manageDialog #qualitySettings{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;gap:3px 12px;background:var(--accent-soft);border:0;border-radius:8px;padding:12px;margin:4px 0 5px}
+#manageDialog #qualitySettings strong{color:var(--green);font-size:14px;grid-column:1;grid-row:1}
+#manageDialog #qualitySettingsText{grid-column:1;grid-row:2;margin:0;font-size:11px;color:var(--text);line-height:1.4}
+#manageDialog #useQuality{grid-column:2;grid-row:1/3;min-height:36px;align-self:center;padding:7px 14px}
+#manageDialog #engineActions{display:flex;flex-direction:column;gap:0;border:0;background:none}
+#manageDialog .engineGroup{font-size:12px;font-weight:550;color:var(--muted);text-transform:none;letter-spacing:0;margin:13px 0 7px;padding:0;border:0}
+#manageDialog #engineActions>.engineRow{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;min-height:59px;background:var(--panel);border:0;border-radius:0;border-bottom:1px solid var(--bg);box-shadow:none}
+#manageDialog #engineActions>.engineGroup+.engineRow{border-radius:7px 7px 0 0}#manageDialog #engineActions>.engineRow:has(+.engineGroup),#manageDialog #engineActions>.engineRow:last-child{border-radius:0 0 7px 7px;border-bottom:0}
+#manageDialog .engineInfo{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}#manageDialog .engineInfo>b{font-size:13px;font-weight:650;color:var(--text)}
+#manageDialog .engineSubline{display:flex;align-items:baseline;gap:3px;flex-wrap:wrap;font-size:11px;color:var(--muted);line-height:1.3}#manageDialog .engineSubline .modelSize{font-size:11px;color:var(--muted)}
+#manageDialog .engineRowActions{display:flex;align-items:center;gap:9px;flex-wrap:nowrap;justify-content:flex-end;flex:0 0 auto}
+#manageDialog .readyState{font-size:11px;font-weight:500;color:var(--led);white-space:nowrap}#manageDialog .readyState::before{width:6px;height:6px;box-shadow:none}
+#manageDialog .modelState{font-size:11px;max-width:116px;line-height:1.25;text-align:right}
+#manageDialog .engineRowActions>button{background:var(--control);border:0;min-height:33px;padding:6px 10px;font-size:12px}#manageDialog .engineRowActions>button.primary{background:var(--grid-cursor)}
+#manageDialog .engineMore{position:relative;border:0;padding:0;background:none;flex:none;min-width:28px}
+#manageDialog .engineMore summary{list-style:none;display:flex;align-items:center;justify-content:center;min-height:33px;width:30px;cursor:pointer;font-size:17px;color:var(--muted);border-radius:5px}
+#manageDialog .engineMore summary::-webkit-details-marker{display:none}#manageDialog .engineMore summary:hover,#manageDialog .engineMore[open] summary{background:var(--control)}
+#manageDialog .engineMenu{position:absolute;z-index:12;top:calc(100% + 3px);right:0;width:min(280px,calc(100vw - 48px));max-height:280px;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:9px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;box-shadow:0 5px 12px #0003}
+#manageDialog .engineMenu>a,#manageDialog .engineMenu>button{justify-content:flex-start;display:flex;width:100%;text-align:left;font-size:12px;min-height:32px;padding:7px;background:transparent;border:0;border-radius:4px}
+#manageDialog .engineMenu>button.engineDelete{color:#f08f96;background:#5b283233;border-top:1px solid var(--line)}:root[data-theme=light] #manageDialog .engineMenu>button.engineDelete{color:#b32639}
+#manageDialog .engineTechnical{display:flex;flex-direction:column;gap:5px;padding:6px;border-top:1px solid var(--line);color:var(--muted);overflow-wrap:anywhere}#manageDialog .engineTechnical small{font-size:11px;max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:break-word}
+#manageDialog .settingsLog{border:1px solid var(--line);padding:9px 11px;border-radius:6px;background:var(--panel);font-size:12px}#manageDialog .settingsLog summary{cursor:pointer;color:var(--muted)}#manageDialog .settingsLog .logBlock{margin-top:9px}
+#manageDialog .modelUsage{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:10px 12px;line-height:1.4}#manageDialog .modelUsage strong{font-size:22px;font-weight:650}
+#manageDialog .storageTotalLine{display:flex;justify-content:space-between;padding:8px 0;color:var(--muted)}#manageDialog .storageTotalLine b{color:var(--text)}
+#manageDialog #storageBlock .enginePathRow,#manageDialog #storageBlock .manageButtons{flex-wrap:wrap}
+.syncCalibration{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--line);border-radius:6px;margin:8px 0}.syncCalibration label{font-weight:600;font-size:13px}.syncCalibration small{color:var(--muted);line-height:1.4;font-size:11px}.syncCalRow{display:flex;align-items:center;gap:10px}.syncCalRow input{flex:1;min-width:80px}.syncCalRow output{font-variant-numeric:tabular-nums;white-space:nowrap;min-width:65px;text-align:right}
+@media(max-width:1080px){#workspace .rightRail>.liveChord{grid-column:2;grid-row:1}#workspace .rightRail>.mediaDeck{grid-column:1;grid-row:1}#workspace .rightRail>.railChords{grid-column:2;grid-row:2}}
+@media(max-width:760px),(max-height:600px){body .analysisStrip .engineSelectTitle{flex-basis:100%}#workspace .instrumentReadout>.metric{min-height:44px}#workspace .rightRail>.liveChord{order:1}#workspace .mediaDeck{order:2}#workspace .chords{order:3}#workspace .rightRail>.railChords{order:4}#workspace .rightRail>.railTips{order:5}.liveChord #livePiano{height:60px;max-width:210px}.liveChord #currentChord{font-size:39px}#manageDialog{max-width:calc(100vw - 14px);max-height:calc(100dvh - 14px);height:calc(100dvh - 14px)}#manageDialog .settingsShell{display:flex;flex-direction:column}#manageDialog .settingsNav{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;padding:8px;gap:4px;border:0;border-bottom:1px solid var(--line)}#manageDialog .settingsNav h2{display:none}#manageDialog .settingsNav button{flex:1 1 auto;text-align:center;padding:5px 7px;min-height:34px;justify-content:center}#manageDialog .settingsNav #quitApp{flex:0 0 auto;margin:0}#manageDialog .settingsContent{flex:1;min-height:0}#manageDialog .manageHeader{padding:11px 13px 6px}#manageDialog .manageHeader h2{font-size:18px}#manageDialog .manageBody{padding:0 12px 12px}#manageDialog .engineRowActions{gap:4px}#manageDialog #engineActions>.engineRow{flex-wrap:wrap;padding:9px}#manageDialog .engineRowActions{flex:0 1 auto}#manageDialog .engineInfo{min-width:112px}#manageDialog .engineMenu{max-width:calc(100vw - 46px)}#manageDialog #qualitySettings{padding:9px}#manageDialog #useQuality{padding:7px 9px}}
+@media(max-width:400px){#manageDialog .settingsNav #quitApp{font-size:10px;flex:1 1 100%;padding:2px;min-height:24px}#manageDialog .settingsNav button{font-size:12px}#manageDialog .engineSubline{font-size:10px}#manageDialog .engineRowActions>button{font-size:11px;padding:6px}#manageDialog .engineRowActions .readyState{font-size:10px}}
+@media print{#workspace .rightRail,.analysisStrip{display:none!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+/* 2.4.6: clean bar rules, one library card, data-driven keyboard motion.
+   The score's playback highlight deliberately stays instantaneous. */
+#grid>.cell{position:relative;align-items:center;justify-content:flex-start;text-align:left;padding-inline:6px 4px}
+#grid>.cell.downbeat,#grid>.cell.downbeat.changed:not(.active){border-left:1px solid var(--grid-line);padding-left:8px}
+#grid>.cell.downbeat::after{content:"";position:absolute;left:0;top:2px;bottom:2px;width:3px;background:var(--grid-rule);border-radius:1px;pointer-events:none;opacity:1}
+#grid>.cell.downbeat.active::after{background:var(--grid-cursor-ink);opacity:.8}
+#grid>.cell.active{transition:none!important}
+#grid>.cell .chord-name{align-self:center;text-align:left}
+#grid>.cell:not(.active):hover{background:var(--grid-hover);border-color:var(--grid-rule)}
+/* One hit area for opening the track, one independent hit area for its menu. */
+body .sidebar #library .librarySongRow{position:relative;display:flex;align-items:center;gap:0;padding:0 3px 0 0;border:1px solid transparent;border-left:3px solid transparent;border-radius:7px;min-width:0;background:transparent;transition:background-color 140ms ease,border-color 140ms ease}
+body .sidebar #library .librarySongRow:hover,body .sidebar #library .librarySongRow:focus-within{background:var(--panel2);border-color:var(--line);border-left-color:transparent}
+body .sidebar #library .librarySongRow.active{background:var(--accent-soft);border-color:var(--line);border-left-color:var(--grid-cursor)}
+body .sidebar #library .librarySongRow .songItem,body .sidebar #library .librarySongRow .songItem.active{flex:1 1 auto;min-width:0;border:0;background:transparent!important;box-shadow:none;padding:8px 4px 8px 5px;margin:0;border-radius:5px}
+body .sidebar #library .librarySongRow .libraryMore{flex:0 0 28px;min-width:28px;width:28px;height:32px;min-height:32px;display:grid;place-items:center;background:transparent;border:0;box-shadow:none;color:var(--muted);padding:0;border-radius:5px;transition:background-color 120ms ease,color 120ms ease}
+body .sidebar #library .librarySongRow .libraryMore:hover,body .sidebar #library .librarySongRow .libraryMore[aria-expanded=true]{background:var(--hover);color:var(--text)}
+body .sidebar #library .librarySongRow .libraryMore:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.appbar .brand .logo img{display:block;width:34px;height:34px;object-fit:contain}
+.liveChord #livePiano .live-key{stroke:#17191d;stroke-width:1;transform-box:fill-box;transform-origin:center top;transition:fill 105ms linear,transform 100ms cubic-bezier(.2,.6,.3,1)}
+.liveChord #livePiano .white-key{fill:#ebedec}.liveChord #livePiano .black-key{fill:#25282d}
+.liveChord #livePiano .white-key.pressed{fill:#f1b775;transform:translateY(1.8px)}
+.liveChord #livePiano .black-key.pressed{fill:#db9a56;transform:translateY(1.4px)}
+body button:not(.cell):not(.soundNote):not(.soundPianoKey):not(.calcKey),body select{transition:background-color 120ms ease,border-color 120ms ease,color 120ms ease,box-shadow 100ms ease}
+body dialog[open],.libraryActions:not(.hidden){animation:cs245-appear 125ms ease-out both}
+@keyframes cs245-appear{from{opacity:.6;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+@media print{#grid>.cell.downbeat::after{background:#555!important}body dialog[open],.libraryActions{animation:none!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+#grid>.cell.downbeat.low:not(.active)::after{display:block}
+
+:root{scrollbar-color:var(--muted,#747e88) transparent;scrollbar-width:thin}*{scrollbar-width:thin;scrollbar-color:#737d8780 transparent}*::-webkit-scrollbar{width:10px;height:10px}*::-webkit-scrollbar-track{background:transparent}*::-webkit-scrollbar-thumb{background:#7c879666;border:2px solid transparent;background-clip:padding-box;border-radius:8px}*::-webkit-scrollbar-thumb:hover{background:#909ba8;background-clip:padding-box}*::-webkit-scrollbar-corner{background:transparent}.soundRollScroll{scrollbar-width:auto}

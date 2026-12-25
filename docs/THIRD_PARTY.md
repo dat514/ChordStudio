@@ -16,7 +16,13 @@ The small Windows EXE embeds the application and Go launcher, not Python runtime
 | QM Vamp / Vamp | https://vamp-plugins.org/ |
 | BTC | https://github.com/jayg996/BTC-ISMIR19 |
 | ChordNet / ChordMini | https://github.com/ptnghia-j/ChordMini |
+| LV-Chordia | https://pypi.org/project/lv-chordia/ |
+| Basic Pitch | https://github.com/spotify/basic-pitch |
+| TorchCREPE | https://github.com/maxrmorrison/torchcrepe |
+| ONNX Runtime | https://github.com/microsoft/onnxruntime |
+| Beat This! | https://github.com/CPJKU/beat_this |
+| CASM | https://github.com/zhanh-he/casm-beat-tracking |
 | yt-dlp / EJS | https://github.com/yt-dlp/yt-dlp / https://github.com/yt-dlp/ejs |
 | Deno | https://github.com/denoland/deno |
 
-Engine downloads are opt-in. Only run source/checkpoints you trust and are permitted to use. BTC's legacy checkpoint conversion requires separate confirmation. GPU support depends on a compatible PyTorch environment and successful inference verification; no DirectML or automatic GPU runtime installer is included. Use YouTube import only for media you are authorized to save. The screenshots show the HTML application with synthetic demo data, not model benchmark results. ChordFormer and LV-Chordia are retired from active analysis; old library entries can retain historical engine names. Chordify and ChordFlask are independent inspirations, not affiliated services.
+Engine downloads are opt-in. Only run source/checkpoints you trust and are permitted to use. BTC's legacy checkpoint conversion requires separate confirmation. GPU support depends on a compatible PyTorch environment and successful inference verification; no DirectML or automatic GPU runtime installer is included. Use YouTube import only for media you are authorized to save. The screenshots show the HTML application with synthetic demo data, not model benchmark results. ChordFormer is retired from active analysis; LV-Chordia is an optional active engine; old library entries can retain historical engine names. Chordify and ChordFlask are independent inspirations, not affiliated services.

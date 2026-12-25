@@ -1,0 +1,84 @@
+/* 2.5.0 — native form semantics, refined controls, unclipped top-layer menus. */
+:root { color-scheme: dark; }
+:root[data-theme=light] { color-scheme: light; }
+body select { min-width:0; max-width:100%; border:1px solid var(--line); color:var(--text); background-color:var(--input); font:inherit; cursor:pointer; padding:7px 12px; min-height:32px; }
+body select:focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
+body select:focus:not(:focus-visible) { outline:none; }
+body select:disabled { opacity:.55; cursor:not-allowed; }
+/* Chromium/WebView2 135+ retains the native select API and keyboard semantics. */
+@supports (appearance:base-select) and selector(select::picker(select)) {
+ body select, body select::picker(select) { appearance:base-select; }
+ body select { display:inline-flex; align-items:center; gap:8px; justify-content:space-between; }
+ body select.hidden, body select[hidden] { display:none!important; }
+ body select::picker-icon { color:var(--muted); transition:transform 120ms ease; margin-left:auto; }
+ body select:open::picker-icon { transform:rotate(180deg); }
+ body select::picker(select) { margin-block:5px; border:1px solid var(--line); border-radius:8px; background:var(--panel2); color:var(--text); box-shadow:0 8px 25px #0004; padding:4px; max-height:min(360px,55dvh); overflow:auto; scrollbar-width:thin; scrollbar-color:var(--muted) transparent; }
+ body select option { display:flex; gap:8px; align-items:center; padding:8px 10px; min-height:32px; border-radius:5px; color:var(--text); background:transparent; font:inherit; }
+ body select option:checked { background:var(--accent-soft); color:var(--green); font-weight:600; }
+ body select option::checkmark { order:1; margin-left:auto; color:var(--green); }
+ body select option:hover,body select option:focus-visible { background:var(--hover); color:var(--text); }
+ body select option:disabled { opacity:.5; }
+ @media(prefers-reduced-motion:reduce){body select::picker-icon{transition:none}}
+}
+#manageDialog .engineMenu[popover] { position:fixed; inset:auto; margin:0; max-width:calc(100vw - 20px); width:340px; box-sizing:border-box; overflow:auto; overscroll-behavior:contain; z-index:100; padding:10px; }
+#manageDialog .engineMenu[popover]:not(:popover-open) { display:none; }
+#manageDialog .engineMenu:popover-open { display:flex; }
+#manageDialog .engineMenu .engineTechnical { min-width:0; line-height:1.5; }
+#manageDialog .engineMenu .engineTechnical small, #manageDialog .engineMenu code { display:block; max-width:100%; white-space:normal; overflow-wrap:anywhere; }
+#manageDialog .storageDetails { border:1px solid var(--line)!important; padding:0!important; border-radius:8px; background:var(--panel); overflow:hidden; }
+#manageDialog .storageDetails>summary { cursor:pointer; padding:12px 14px; line-height:1.45; color:var(--text); }
+#manageDialog .storageDetails[open]>summary { border-bottom:1px solid var(--line); }
+#manageDialog .folderLayout { display:grid; gap:0; padding:5px 14px 12px; }
+#manageDialog .folderLine { min-width:0; display:grid; grid-template-columns:minmax(90px,130px) minmax(0,1fr); align-items:start; gap:12px; margin:0; padding:11px 0; border-bottom:1px solid var(--line); }
+#manageDialog .folderLine:last-of-type { border-bottom:0; }
+#manageDialog .folderLine b { font-size:12px; overflow-wrap:anywhere; }
+#manageDialog .folderLine code { display:block; color:var(--muted); font-size:11px; line-height:1.5; white-space:normal; overflow-wrap:anywhere; }
+#manageDialog .folderLayout>small { padding-top:9px; }
+#manageDialog .storageDetails>.storagePath { margin:12px 14px 8px; }
+#manageDialog .storageDetails>.manageButtons { margin:0 14px 8px; }
+#manageDialog .storageDetails>small { display:block; padding:0 14px 12px; }
+#manageDialog #storagePending { margin:0 14px 12px; }
+#manageDialog #storagePending:empty { display:none; }
+#manageDialog .storageTotalLine { margin-top:8px; padding:12px 0; border-top:1px solid var(--line); }
+#manageDialog #updateInfo { margin-top:8px; padding:12px 14px; border:1px solid var(--line); background:var(--panel); border-radius:7px; line-height:1.6; overflow-wrap:anywhere; }
+.releaseState { font-size:13px; font-weight:650; color:var(--led); margin-bottom:6px; }
+.releaseVersion { color:var(--text); font-variant-numeric:tabular-nums; }
+.releaseExplanation { color:var(--muted); margin:8px 0 0!important; }
+/* A wide transparent grab target with a fine visual cursor, not a solid bar. */
+#soundPage #soundPlayhead { width:16px!important; margin-left:-8px!important; background:transparent!important; border:0!important; box-shadow:none!important; }
+#soundPage #soundPlayhead::after { left:7px; width:1.5px; background:var(--grid-cursor); box-shadow:0 0 4px color-mix(in srgb,var(--grid-cursor) 30%,transparent); }
+#soundPage #soundPlayhead::before { left:3px; width:10px; height:9px; border-radius:2px; clip-path:polygon(0 0,100% 0,100% 48%,50% 100%,0 48%); background:var(--grid-cursor); }
+#soundPage .soundTransport { gap:14px; min-height:44px; padding:6px 0; }
+#soundPage .soundTransport #soundClock { font-variant-numeric:tabular-nums; color:var(--text); white-space:nowrap; }
+#soundPage #soundSeek, #soundPage #soundZoom { appearance:none; background:linear-gradient(to right,var(--grid-cursor) 0 var(--fill,0%),var(--line) var(--fill,0%) 100%); height:5px; border-radius:99px; cursor:ew-resize; box-shadow:none; }
+#soundPage #soundSeek::-webkit-slider-thumb, #soundPage #soundZoom::-webkit-slider-thumb { appearance:none; height:13px; width:13px; border:2px solid var(--panel); border-radius:50%; background:var(--grid-cursor); box-shadow:0 0 0 1px var(--grid-cursor); }
+#soundPage #soundSeek::-moz-range-thumb, #soundPage #soundZoom::-moz-range-thumb { height:10px; width:10px; border:2px solid var(--panel); border-radius:50%; background:var(--grid-cursor); }
+#soundPage #soundSeek:disabled { opacity:.45; cursor:not-allowed; }
+#soundPage .soundStats strong { font-size:clamp(17px,1.6vw,24px); }
+@media(max-width:620px) { #manageDialog .folderLine{grid-template-columns:minmax(0,1fr);gap:4px} #soundPage .soundTransport{gap:8px;flex-wrap:wrap} }
+
+#manageDialog .engineMore[open]>.engineMenu:not([popover]) { position:fixed; inset:auto; margin:0; z-index:100; box-sizing:border-box; max-width:calc(100vw - 20px); }
+
+/* Low-profile studio scrollbars. Native scrolling and keyboard navigation stay intact. */
+:root{--scroll-track:color-mix(in srgb,var(--input) 82%,var(--panel));--scroll-thumb:color-mix(in srgb,var(--muted) 52%,var(--panel2));--scroll-hot:color-mix(in srgb,var(--muted) 85%,var(--text))}
+*{scrollbar-width:thin;scrollbar-color:var(--scroll-thumb) var(--scroll-track)}
+@supports selector(::-webkit-scrollbar){*{scrollbar-width:auto;scrollbar-color:auto}*::-webkit-scrollbar{width:11px;height:11px}*::-webkit-scrollbar-track{background:var(--scroll-track)}*::-webkit-scrollbar-thumb{background:var(--scroll-thumb);border:3px solid var(--scroll-track);border-radius:9px;min-height:28px;min-width:28px}*::-webkit-scrollbar-thumb:hover,*::-webkit-scrollbar-thumb:active{background:var(--scroll-hot)}*::-webkit-scrollbar-corner{background:var(--scroll-track)}}
+#soundPage .soundNavigation{display:flex;align-items:end;gap:8px;flex-wrap:wrap}
+#soundPage .soundZoomControl{min-width:116px}
+#soundPage .soundZoomRow{display:flex;align-items:center;gap:8px;min-height:32px}
+#soundPage .soundZoomRow output{width:42px;text-align:right;font-size:12px;color:var(--text);font-variant-numeric:tabular-nums}
+#soundPage .soundTool{display:inline-flex;align-items:center;gap:6px;min-height:32px;white-space:nowrap;font-size:12px;padding:6px 9px!important}
+#soundPage .soundTool[aria-pressed=true]{border-color:var(--accent-border)!important;background:var(--accent-soft)!important;color:var(--green)!important}
+#soundPage .soundRollScroll{overscroll-behavior:contain;scrollbar-gutter:stable;min-width:0;touch-action:pan-x pan-y}
+#soundPage .soundRoll.soundCanPan,#soundPage .soundRoll.soundCanPan *{cursor:grab!important}
+#soundPage .soundRoll.soundPanning,#soundPage .soundRoll.soundPanning *{cursor:grabbing!important;user-select:none!important}
+#soundPage .soundRoll.soundCanPan{touch-action:none}
+#soundPage .soundKeys{top:auto;box-shadow:2px 0 0 var(--line)}
+#soundPage .soundRollHeader input{width:92px}
+#soundPage .soundRollHeader{gap:8px 12px}
+@media(max-width:760px){#soundPage .soundNavigation{width:100%;align-items:center}#soundPage .soundZoomControl{flex:1}#soundPage .soundZoomRow input{flex:1;min-width:64px;max-width:130px}#soundPage .soundTool{min-height:36px}}
+
+/* v2.5.1 model guidance */
+#manageDialog .engineInfo .modelGuideTier{color:var(--text);font-weight:650;white-space:normal}#manageDialog .modelGuideUse{font-size:12px;line-height:1.45;margin:2px 0;color:var(--text);overflow-wrap:anywhere}#manageDialog .modelGuideLimit{line-height:1.4;white-space:normal;overflow-wrap:anywhere}#manageDialog #engineActions>.engineRow{align-items:flex-start}#manageDialog .engineRowActions{flex-wrap:wrap;max-width:42%}
+#soundPage .pitchModelGuide{flex:1 0 100%;width:100%;min-width:0;border-top:1px solid var(--line);padding-top:8px;margin-top:8px;color:var(--text)}#soundPage .soundInput{flex-wrap:wrap}#soundPage .pitchModelGuide summary{cursor:pointer;font-size:12px;font-weight:650;color:var(--text)}#pitchModelRecommendation{font-size:12px;color:var(--muted);margin:9px 0}#pitchModelCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:7px}.pitchModelCard{border:1px solid var(--line);border-radius:5px;padding:9px;display:grid;gap:4px;font-size:12px;line-height:1.4}.pitchModelCard p{margin:0}.pitchModelCard small{color:var(--muted);white-space:normal}.pitchModelCard .readyState{color:var(--led)}
+@media(max-width:650px){#manageDialog #engineActions>.engineRow{flex-wrap:wrap}#manageDialog .engineInfo{flex:1 1 100%}#manageDialog .engineRowActions{max-width:none;flex:1 1 100%;justify-content:flex-start}}

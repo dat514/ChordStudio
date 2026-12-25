@@ -1,0 +1,7 @@
+# Validation v2.5.2
+
+- 57 Python tests passed in the Linux build environment. Tests include direct HTTP handler calls using WAV data, DSP mono/poly/auto, invalid decode retry, simulated neural adapters, short D# shots, silence, exact managed byte counts, and exclusion of unrelated external data.
+- Chromium UI test `tests/browser_storage_sound_252.py` passed with a Python HTTP bridge to the actual local server because direct Chromium navigation to loopback was blocked by administrator policy. The bridge replaces browser networking only, not analysis or inventory results. Short D# WAV and silent WAV produced correct visible result states; adding a 100,000-byte file and refreshing changed the displayed model size. No page errors were detected in these test steps.
+- Runtime archive checksums and paths were compared with upstream python-build-standalone asset listings for releases 20261211 and 20260211. Downloads were not executed here (DNS unavailable). Windows x64 cross-build is not a clean-Windows boot test.
+- Actual Basic Pitch/CREPE/LV-Chordia inference, first-run runtime installation, taskbar icon, native WebView2 and the user's problematic sample require verification on target Windows. Model estimates are broad planning ranges. No claim of universal accuracy.
+- Source is an update package reconstructed from the supplied project ZIP and current code, not a verified clone of GitHub main. GitHub checkout failed DNS resolution. Review repository changes and preserve license/unrelated files.
