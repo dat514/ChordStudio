@@ -47,3 +47,33 @@ Buttons and selectors share the Capo inset style. Dropdown list styling depends 
 ## v2.6.4 — Soft Contrast
 
 Analysis guidance and engine status panels now have rounded corners. Vertical scrollbars and chord cell outlines adapt to the light and dark themes.
+
+## v2.6.6 — Chord Grid & Keys
+
+
+- Irregular measures now distribute their columns across real beat cells. No artificial beats or timing changes. Blank bordered cells still indicate held chords.
+- The sidebar and analyzed-song results show searchable original keys. Missing metadata falls back to the saved analysis without modifying the recording or running inference again.
+
+
+## Screenshots · v2.6.6
+
+### Library and original keys
+
+![Library and original keys](../docs/images/library-dark.png)
+
+### Beat settings
+
+![Beat settings](../docs/images/calibration-dark.png)
+
+### Sound Analyzer
+
+![Sound Analyzer](../docs/images/sound-dark.png)
+
+### Tools
+
+![Tools](../docs/images/tools-dark.png)
+
+### Storage
+
+![Storage](../docs/images/storage-dark.png)
+

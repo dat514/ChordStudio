@@ -1,6 +1,6 @@
 {
-  "version": "2.6.4",
+  "version": "2.6.6",
   "name": "ChordStudio Desktop",
   "channel": "stable",
-  "notes": "Soft Contrast — rounded analysis panels, amber scrollbars and clearer chord cell outlines."
+  "notes": "Chord Grid & Keys — fill gaps in irregular measures and show original keys in the library."
 }

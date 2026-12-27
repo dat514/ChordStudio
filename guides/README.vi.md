@@ -52,3 +52,35 @@ Các nút và danh sách chọn dùng bóng lõm như cụm Capo. Hình thức m
 ## v2.6.4 — Soft Contrast
 
 Trong Dò & căn nhịp, các khung gợi ý và trạng thái engine được bo góc. Màu thanh cuộn dọc và viền ô hợp âm đổi theo giao diện sáng hoặc tối.
+
+## v2.6.6 — Chord Grid & Keys
+
+
+- Sửa khoảng hở trong hàng khi số phách giữa các vạch đầu nhịp khác với nhịp đã chọn hoặc khi ranh giới đoạn cắt ngang ô nhịp. Các ô thật được giãn theo số cột cần dùng. Không thêm phách giả, không sửa hợp âm, thời gian phát, dữ liệu chỉnh sửa hoặc MIDI.
+- Ô có viền nhưng không có chữ vẫn là phách giữ hợp âm trước. N.C. nghĩa là chưa nhận diện được hợp âm. Phần dư ở cuối hàng hoặc cuối đoạn có thể trống để đoạn tiếp theo bắt đầu ở hàng mới.
+- Thư viện và kết quả tìm bài đã phân tích hiển thị tông gốc ước lượng. C là Đô trưởng, F#m là Fa thăng thứ. Có thể nhập tên tông để tìm bài. Dịch tông và capo không đổi tông đã lưu.
+- Bài cũ thiếu tông trong thông tin tóm tắt sẽ đọc lại kết quả phân tích trên máy. Nếu không có tông xác định, hiển thị dấu —.
+
+
+## Ảnh minh họa · v2.6.6
+
+### Thư viện và tông gốc
+
+![Thư viện và tông gốc](../docs/images/library-dark.png)
+
+### Dò & căn nhịp
+
+![Dò & căn nhịp](../docs/images/calibration-dark.png)
+
+### Phân tích sample
+
+![Phân tích sample](../docs/images/sound-dark.png)
+
+### Công cụ
+
+![Công cụ](../docs/images/tools-dark.png)
+
+### Lưu trữ
+
+![Lưu trữ](../docs/images/storage-dark.png)
+

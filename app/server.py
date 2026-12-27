@@ -44,10 +44,15 @@ def meta(d):
     # Report the model that produced the stored analysis, not the current default.
     # Old libraries may not contain this field in meta.json; read their actual result.
     m['audio']=(d/'audio.mp3').is_file() and not mt.is_link(d/'audio.mp3')
-    if m.get('ready') and not m.get('analysisEngine'):
+    if m.get('ready') and (not m.get('analysisEngine') or not m.get('key')):
         try:
             result=load(d/'analysis.json');value=result.get('engine')
-            if isinstance(value,str) and value.strip():m['analysisEngine']=value
+            if not m.get('analysisEngine') and isinstance(value,str) and value.strip():
+                m['analysisEngine']=value
+            if not m.get('key'):
+                key=result.get('key')
+                if isinstance(key,dict):key=key.get('name')
+                if isinstance(key,str) and key.strip():m['key']=key
         except (OSError,ValueError,AttributeError):pass
     return m
 

@@ -1,18 +1,21 @@
-# ChordStudio v2.6.4 — Soft Contrast
+# ChordStudio v2.6.6 — Chord Grid & Keys
 
-27/12/2026 · Windows 10/11 x64 · Từ v2.6.3
+27/12/2026 · Windows 10/11 x64
 
 ## Tiếng Việt
 
-- Bo góc 17 px cho sáu khung trong Dò & căn nhịp, gồm chọn nhanh, hướng dẫn engine, hai phần gợi ý nhịp, trạng thái engine và căn chỉnh độ trễ. Áp dụng cùng kiểu cho các khung hướng dẫn, cảnh báo playlist, tiến trình và chi tiết lưu trữ.
-- Thanh cuộn dọc dùng màu hổ phách trên nền tối và nâu hổ phách trên nền sáng. Cập nhật màu thanh cuộn trên website.
-- Ô hợp âm có viền 1 px rõ hơn. Vạch đầu nhịp vẫn nổi bật và ô đang phát giữ màu vàng. Không đổi kích thước ô, thứ tự phách, đồng bộ phát nhạc hay model.
-- Cập nhật README, mô tả và ảnh minh họa trên web Việt/Anh.
+- Sửa khoảng hở trong hàng khi số phách giữa các vạch đầu nhịp khác với nhịp đã chọn hoặc khi ranh giới đoạn cắt ngang ô nhịp. Các ô thật được giãn theo số cột cần dùng. Không thêm phách giả, không sửa hợp âm, thời gian phát, dữ liệu chỉnh sửa hoặc MIDI.
+- Ô có viền nhưng không có chữ vẫn là phách giữ hợp âm trước. N.C. nghĩa là chưa nhận diện được hợp âm. Phần dư ở cuối hàng hoặc cuối đoạn có thể trống để đoạn tiếp theo bắt đầu ở hàng mới.
+- Thư viện và kết quả tìm bài đã phân tích hiển thị tông gốc ước lượng. C là Đô trưởng, F#m là Fa thăng thứ. Có thể nhập tên tông để tìm bài. Dịch tông và capo không đổi tông đã lưu.
+- Bài cũ thiếu tông trong thông tin tóm tắt sẽ đọc lại kết quả phân tích trên máy. Nếu không có tông xác định, hiển thị dấu —.
 
 ## English
 
-Rounded analysis and guidance panels, theme-aware amber scrollbars and clearer one-pixel chord outlines. Beat positions, timing and analysis engines are unchanged.
+- Irregular measures now distribute their columns across real beat cells. No artificial beats or timing changes. Blank bordered cells still indicate held chords.
+- The sidebar and analyzed-song results show searchable original keys. Missing metadata falls back to the saved analysis without modifying the recording or running inference again.
 
-## Kiểm thử / Verification
+## Verification / Kiểm thử
 
-61 Python tests passed. Chromium checks covered six viewport sizes, both themes, computed panel radii and scrollbar colors. Screenshots were inspected with scrollbars visible. The Windows x64 executable was cross-built on Linux and is unsigned. It has not been run on Windows. YouTube checks use fixtures. GitHub and GitHub Pages have not been published.
+63 Python tests passed. Chromium verified 87 source cells at 1440, 1024 and 390 px, including active-cell mapping and gaps within rows. The workspace suite passed at six viewport sizes. Tests used fixtures rather than the recording shown in the screenshot.
+
+EXE x64 build chéo từ Linux, chưa ký số và chưa chạy trên Windows. Chưa đăng lên GitHub hoặc GitHub Pages.

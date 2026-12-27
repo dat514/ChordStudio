@@ -3,15 +3,24 @@
   <h1>ChordStudio</h1>
   <p><strong>Listen. Analyze. Make music.</strong></p>
   <p>AI chord recognition · Beat tracking · Sample pitch analysis</p>
-  <p><a href="https://github.com/dat514/ChordStudio/releases/download/v2.6.4/ChordStudio_v2.6.4.exe"><strong>Download v2.6.4 for Windows</strong></a> &nbsp; | &nbsp; <a href="https://dat514.github.io/ChordStudio/">Website</a> &nbsp; | &nbsp; <a href="https://github.com/dat514/ChordStudio/releases">Releases</a></p>
+  <p><a href="https://github.com/dat514/ChordStudio/releases/download/v2.6.6/ChordStudio_v2.6.6.exe"><strong>Download v2.6.6 for Windows</strong></a> &nbsp; | &nbsp; <a href="https://dat514.github.io/ChordStudio/">Website</a> &nbsp; | &nbsp; <a href="https://github.com/dat514/ChordStudio/releases">Releases</a></p>
   <p>Windows 10/11 x64 · Local processing · Optional AI models</p>
 </div>
 
 [Tiếng Việt](guides/README.vi.md) · [English](guides/README.en.md) · [Model setup](guides/MODEL_SETUP.md) · [Changelog](CHANGELOG.md)
 
-![ChordStudio v2.6.4 workspace](docs/images/analysis-dark.png)
+![ChordStudio v2.6.6 workspace](docs/images/analysis-dark.png)
 
-## What's new in v2.6.4 / Có gì mới
+## What's new in v2.6.6 / Có gì mới
+
+- **Grid / Bảng hợp âm** — Real beat cells fill each irregular measure without adding playback steps. Các ô thật lấp kín từng ô nhịp, giữ nguyên thời điểm phát. Ô có viền nhưng không có chữ là phách giữ hợp âm trước. N.C. nghĩa là không nhận diện được hợp âm.
+- **Library / Thư viện** — The sidebar and local results show the original estimated key, independent of transpose. Tông gốc hiển thị theo dạng C, F#m. Dấu — cho biết chưa có tông đáng tin cậy.
+
+## v2.6.5 — Soft Contrast
+
+- **Dark theme / Giao diện tối** — Softer chord cell borders. Giảm độ sáng của viền ô thường, giữ nguyên ô đang phát và vạch đầu nhịp.
+
+## v2.6.4 — Chord Grid & Keys
 
 - **Chord grid / Bảng hợp âm** — Clearer cell outlines retain the existing layout and playback highlight. Viền ô rõ hơn, giữ nguyên vị trí phách và màu ô đang phát.
 - **Analysis / Dò & căn nhịp** — Rounded preset, guidance, engine status and calibration panels. Bo tròn khung chọn nhanh, hướng dẫn, trạng thái engine và căn chỉnh độ trễ.
@@ -60,7 +69,7 @@ ChordStudio giúp bạn nghe, dò hợp âm, theo dõi nhịp và kiểm tra cao
 
 ## Quick start / Bắt đầu
 
-1. Download `ChordStudio_v2.6.4.exe` for Windows 10/11 x64. Select a storage folder; if needed, approve automatic private Python 3.12 and audio-library setup. Internet is required for first setup; no system-wide Python installation or PATH edits are intended. Choose English or Vietnamese and a window mode.
+1. Download `ChordStudio_v2.6.6.exe` for Windows 10/11 x64. Select a storage folder; if needed, approve automatic private Python 3.12 and audio-library setup. Internet is required for first setup; no system-wide Python installation or PATH edits are intended. Choose English or Vietnamese and a window mode.
 2. In **Settings → Engine**, install or verify BTC and Beat This!; use a verified engine. Select **Apply** on the recommended configuration if appropriate.
 3. Open a song or authorized YouTube video. Review the chord grid and export MIDI when needed.
 4. For Sound Analyzer, install Basic Pitch and CREPE full under **Pitch / Sound Analyzer**, then choose AI-first. Use Mono for vocals or bass and Poly for chords. The app reports actual method and fallbacks.
@@ -90,13 +99,21 @@ See [installation details](guides/MODEL_SETUP.md). First setup and downloads may
 
 ![Short pitched sample — real DSP test](docs/images/sound-metrics-dark.png)
 
-## Screenshots
+## Screenshots / Ảnh minh họa · v2.6.6
+
+Ảnh chụp dùng dữ liệu minh họa. Sound Analyzer chạy DSP trên tệp WAV thử nghiệm. / Demo data is shown. The pitch views use DSP measurements from test WAV files.
 
 | Light workspace | Model management |
 | --- | --- |
 | ![Light](docs/images/analysis-light.png) | ![Settings](docs/images/settings-dark.png) |
 | **Library** | **Chord reference** |
 | ![Library](docs/images/library-dark.png) | ![Reference](docs/images/catalog-dark.png) |
+
+| **Beat settings** | **Music tools** |
+| --- | --- |
+| ![Beat settings](docs/images/calibration-dark.png) | ![Music tools](docs/images/tools-dark.png) |
+
+[Desktop 1920 × 1080](docs/images/desktop-1920.png) · [Mobile](docs/images/mobile.png)
 
 ## Repository
 

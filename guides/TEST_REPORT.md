@@ -1,10 +1,17 @@
-# Validation v2.6.4
+# Validation v2.6.6
 
 
 
-61 Python tests passed. Chromium checks covered six viewport sizes, both themes, computed panel radii and scrollbar colors. Screenshots were inspected with scrollbars visible. The Windows x64 executable was cross-built on Linux and is unsigned. It has not been run on Windows. YouTube checks use fixtures. GitHub and GitHub Pages have not been published.
+63 Python tests passed. Chromium verified 87 source cells at 1440, 1024 and 390 px, including active-cell mapping and gaps within rows. The workspace suite passed at six viewport sizes. Tests used fixtures rather than the recording shown in the screenshot.
+
+EXE x64 build chéo từ Linux, chưa ký số và chưa chạy trên Windows. Chưa đăng lên GitHub hoặc GitHub Pages.
 
 ## Reproduce
+
+Run `python tests/browser_irregular_diagnostic.py` to check layout and cursor position across irregular bars.
+
+
+
 
 
 

@@ -1,4 +1,4 @@
-/* ChordStudio 2.6.4 "Soft" theme: recessed buttons, rounded surfaces, logo amber accent. Loaded last. */
+/* ChordStudio 2.6.6 "Soft" theme: recessed buttons, rounded surfaces, logo amber accent. Loaded last. */
 :root,:root[data-theme=dark]{
  --bg:#191c20;--side:#1d2025;--panel:#202429;--panel2:#272b31;--line:#343940;
  --text:#f0eee8;--muted:#a8a9a8;--green:#f1b46c;--green-dark:#46382a;--active-text:#202429;
@@ -251,7 +251,7 @@ body select:hover{border-color:var(--accent-border)}
  #youtubeDialog .youtubeResult:has(.ytUnavailable:is(:hover,:focus-visible)) .ytReason{text-decoration:underline;text-underline-offset:3px}
 }
 
-/* 2.6.4 — share the transpose/capo well, with no lower rim light. */
+/* 2.6.6 — share the transpose/capo well, with no lower rim light. */
 @media screen {
  :root body :is(main,dialog,.sidebar,.libraryActions,#workspace,#producerTools,#soundPage,#chordCatalog)
  button:not(.primary,.cell,.soundPianoKey,.soundNote,.calcKey,.songItem,.libraryMore,.viewTabs button,.control:has(#capoValue,#transValue) button,.historyChip button,.selected,.active,[aria-pressed=true],#play,#coverTile,.videoTool,.diagram,.miniDiagram,.destructive){
@@ -319,7 +319,7 @@ body select:hover{border-color:var(--accent-border)}
  }
  /* Non-auto scrollbar properties disable the WebKit pseudo-elements in Chromium. */
  /* One-pixel outlines preserve the beat geometry and leave the downbeat stronger. */
- :root,:root[data-theme=dark]{--beat-edge:#515963;--rail-ink:#cd995e;--rail-hover:#f1b46c}
+ :root,:root[data-theme=dark]{--beat-edge:#373e46;--rail-ink:#cd995e;--rail-hover:#f1b46c}
  :root[data-theme=light]{--beat-edge:#b9b6af;--rail-ink:#ad7437;--rail-hover:#85501a}
  :root body #workspace #grid>.cell:is(:hover,.active){border-color:var(--accent-border)!important}
  :root body dialog :is(.presetBox,.engineGuide,.rhythmGuide,.engineAvailability,.syncCalibration,
@@ -354,4 +354,17 @@ body select:hover{border-color:var(--accent-border)}
  :root body dialog .close{border-radius:16px!important}
  :root body #manageDialog .engineRowActions summary{border-radius:50%}
  :root body #manageDialog .engineMenu .buttonLink{border-radius:14px;box-shadow:var(--press-shadow)}
+}
+
+/* Keep the original key visible even when the engine name is truncated. */
+#library .songKeyModel{display:flex;align-items:center;gap:5px;margin-top:3px;min-width:0;flex-wrap:wrap}
+#library .songKeyModel .libraryModel{margin:0;min-width:0;max-width:100%}
+#library .libraryKey,#localSearchResults .libraryKey{
+ display:inline-flex;flex:none;align-items:center;justify-content:center;
+ min-width:23px;padding:2px 5px;border-radius:8px;background:var(--accent-soft);
+ color:var(--green);font-size:11px;line-height:1.2;font-weight:700;white-space:nowrap
+}
+@media(max-width:520px){
+ #youtubeDialog #localSearchResults .localSearchRow{flex-wrap:wrap}
+ #youtubeDialog #localSearchResults .localSearchRow small{white-space:normal}
 }

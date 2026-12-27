@@ -40,20 +40,15 @@ if(typeof module!=='undefined')module.exports.isScoreBarStart=isScoreBarStart;
 function planScoreRows(cells,sections,perBar,bars){
   perBar=Math.max(1,Math.floor(perBar));bars=Math.max(1,Math.floor(bars));
   const starts=new Set(sections.map(s=>s.startCell).filter(i=>Number.isInteger(i)&&i>=0&&i<cells.length));
-  const boundaries=[0];let measureStart=0;const offsets=[];
-  for(let i=0;i<cells.length;i++){
-    if(i&&isScoreBarStart(cells,i))measureStart=i;
-    if(i&&(starts.has(i)||i===measureStart))boundaries.push(i);
-    offsets[i]=(i-measureStart)%perBar;
+  const boundaries=[0];
+  for(let i=1;i<cells.length;i++){
+    if(starts.has(i)||isScoreBarStart(cells,i))boundaries.push(i);
   }
   boundaries.push(cells.length);
   const groups=[];
   for(let j=0;j+1<boundaries.length;j++){
     const first=boundaries[j],end=boundaries[j+1],n=end-first;if(!n)continue;
-    // A pickup or section boundary inside a measure may start in a later beat
-    // column. The next actual downbeat always returns to a bar column.
-    const offset=isScoreBarStart(cells,first)?0:first===0&&n<perBar?perBar-n:offsets[first];
-    groups.push({first,end,offset,slots:Math.ceil((offset+n)/perBar)*perBar});
+    groups.push({first,end,slots:Math.ceil(n/perBar)*perBar});
   }
   const cols=Math.max(perBar*bars,...groups.map(g=>g.slots));
   const positions=[],headRows=new Map(),rows=[];let row=-1,col=0,head=null;
@@ -64,8 +59,15 @@ function planScoreRows(cells,sections,perBar,bars){
       if(head!==null)headRows.get(head).last=row;
       head=g.first;if(row>=0)addRow(true);addRow();headRows.set(head,{first:row,last:row});
     }else if(row<0||col+g.slots>cols){addRow();}
-    for(let i=g.first;i<g.end;i++)positions[i]={row,col:col+g.offset+i-g.first};
-    col+=g.slots;rows[row].used=col;
+    // Tracked downbeats need not be perBar beats apart. Divide the reserved
+    // columns among the actual source beats. Adjacent beats share a boundary.
+    // Never fabricate a seek target, or extend the final partial bar.
+    const extent=g.end===cells.length?n:g.slots;
+    for(let j=0;j<n;j++){
+      const left=Math.round(j*extent/n),right=Math.round((j+1)*extent/n);
+      positions[g.first+j]={row,col:col+left,span:right-left};
+    }
+    col+=extent;rows[row].used=col;
     if(head!==null)headRows.get(head).last=row;
   }
   return {cols,positions,headRows,rows};
