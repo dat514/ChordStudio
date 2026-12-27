@@ -11,6 +11,7 @@ import external_engines
 from external_engines import capabilities
 import desktop_services as ds
 import media_tools as mt
+import artwork
 import storage_overview as so
 ROOT=Path(__file__).resolve().parent
 DATA=Path(os.environ.get('CHORDSTUDIO_DATA',Path(os.environ.get('CHORDSTUDIO_HOME',ROOT))/'data')).resolve(); DATA.mkdir(parents=True,exist_ok=True)
@@ -39,6 +40,7 @@ def song_folders():
 
 def meta(d):
     m=load(d/'meta.json');m['cover']=(d/'cover.jpg').is_file();m['video']=(d/'video.mp4').is_file();m['bytes']=mt.sizes(d)['total']
+    m['coverPending']=not m['cover'] and artwork.cover_candidate(d,m)
     # Report the model that produced the stored analysis, not the current default.
     # Old libraries may not contain this field in meta.json; read their actual result.
     m['audio']=(d/'audio.mp3').is_file() and not mt.is_link(d/'audio.mp3')
@@ -193,8 +195,12 @@ class Handler(BaseHTTPRequestHandler):
                             lf.seek(max(0,f.stat().st_size-30000));lines.append(f.name+'\n'+lf.read().decode('utf-8','replace'))
                 return self.send_json({'log':'\n\n'.join(lines)})
             if len(seg)==3 and seg[:2]==['api','cover']:
-                f=folder(seg[2])/'cover.jpg'
-                if not f.is_file():return self.send_json({'error':'No cover'},404)
+                d=folder(seg[2])
+                f=d/'cover.jpg'
+                if not f.is_file():
+                    try:artwork.cache_cover(d,load(d/'meta.json'))
+                    except (OSError,ValueError,subprocess.SubprocessError,StopIteration):pass
+                if not f.is_file() or mt.is_link(f):return self.send_json({'error':'No cover'},404)
                 return self.send_bytes(f.read_bytes(),'image/jpeg')
             if len(seg)==3 and seg[:2]==['api','jobs']:
                 with LOCK:v=JOBS.get(seg[2],{}).copy()

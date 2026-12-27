@@ -1,8 +1,8 @@
-name: Build ChordStudio Windows x64 v2.5.2
+name: Build ChordStudio Windows x64 v2.6.4
 on:
   workflow_dispatch:
   push:
-    tags: ['v2.5.2']
+    tags: ['v2.6.4']
 permissions:
   contents: read
 jobs:
@@ -27,8 +27,8 @@ jobs:
           $env:CGO_ENABLED='0'
           New-Item -ItemType Directory -Force dist | Out-Null
           Set-Location launcher
-          go build -trimpath -ldflags="-s -w -H=windowsgui" -o ../dist/ChordStudio_v2.5.2.exe .
+          go build -trimpath -ldflags="-s -w -H=windowsgui" -o ../dist/ChordStudio_v2.6.4.exe .
       - uses: actions/upload-artifact@v4
         with:
-          name: ChordStudio-v2.5.2-Windows-x64
-          path: dist/ChordStudio_v2.5.2.exe
+          name: ChordStudio-v2.6.4-Windows-x64
+          path: dist/ChordStudio_v2.6.4.exe

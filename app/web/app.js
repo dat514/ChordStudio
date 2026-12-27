@@ -20,7 +20,7 @@ let data=null, song=null, library=[], edits={}, undoStack=[], transpose=0,capo=0
 function el(tag,cls,txt){let a=document.createElement(tag);if(cls)a.className=cls;if(txt!==undefined)a.textContent=txt;return a}
 function show(id,yes=true){$(id).classList.toggle('hidden',!yes)}function press(id,v){$(id).setAttribute('aria-pressed',String(v))}
 function toast(msg){const value=String(msg??'');if(/Cannot read properties of undefined|Cannot read property .* of undefined/i.test(value)){console.error(value);msg=tr('Không thể cập nhật bảng hợp âm. Hãy mở lại bài hoặc phân tích lại.','Could not update the chord grid. Reopen or re-analyze the song.')} $('toast').textContent=msg;show('toast');clearTimeout(toastTimer);toastTimer=setTimeout(()=>show('toast',false),6000)}
-function fmt(sec){sec=Math.max(0,Number(sec)||0);return `${Math.floor(sec/60)}:${String(Math.floor(sec%60)).padStart(2,'0')}`}
+function fmt(sec){sec=Math.max(0,Number(sec)||0);if(sec>=3600)return [Math.floor(sec/3600),Math.floor(sec/60)%60,Math.floor(sec%60)].map((n,i)=>i?String(n).padStart(2,'0'):n).join(':');return `${Math.floor(sec/60)}:${String(Math.floor(sec%60)).padStart(2,'0')}`}
 function escName(s){return String(s).replace(/[^\p{L}\p{N} ._\-]/gu,'_').slice(0,90)||'chords'}
 async function api(path,body,headers={}){let init=body===undefined?{}:{method:'POST',headers:{'X-ChordStudio':'1',...headers},body};if(body!==undefined&&!(body instanceof Blob)){init.headers['Content-Type']='application/json';init.body=JSON.stringify(body)}let r=await fetch(path,init);if(!r.ok){let e;try{e=await r.json()}catch{}throw new Error(e?.error||`HTTP ${r.status}`)}return r}
 async function japi(path,body,headers){return (await api(path,body,headers)).json()}
@@ -33,7 +33,7 @@ async function refreshLibrary(){library=await japi('/api/library');renderLibrary
 function searchText(v){return String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase().trim()}
 function matchingSongs(query){const words=searchText(query).split(/\s+/).filter(Boolean);return library.filter(x=>x.ready&&words.every(w=>searchText([x.name,x.filename,x.artist,x.youtube,x.analysisEngine].filter(Boolean).join(' ')).includes(w)))}
 function libraryEngine(m){return typeof m.analysisEngine==='string'&&m.analysisEngine.trim()?m.analysisEngine.split(/\s+\+\s+/)[0].replace(/\s+\((?:CPU|CUDA|ROCM)\)$/i,''):tr('Model không rõ','Unknown model')}
-function renderLibrary(){const list=matchingSongs($('filter').value);if(typeof closeLibraryMenu==='function')closeLibraryMenu();$('library').replaceChildren();$('count').textContent=library.filter(x=>x.ready).length;for(const m of list){const row=el('div','librarySongRow'+(m.id===song?.id?' active':'')),b=el('button','songItem'+(m.id===song?.id?' active':'')),i=el('span','songIcon','♫'),text=el('span','songName'),title=el('span','librarySongTitle',m.name),model=el('small','libraryModel',libraryEngine(m));b.type='button';b.dataset.songId=m.id;title.title=m.name;model.title=m.analysisEngine||libraryEngine(m);text.append(title,el('small','',`${Math.round(m.bpm)} BPM · ${fmt(m.duration)}`),model);b.append(i,text);b.onclick=()=>{if(!busy)loadSong(m.id).catch(e=>toast(e.message))};const more=el('button','libraryMore');more.append(svgEl('svg',{viewBox:'0 0 20 20',width:18,height:18,'aria-hidden':'true'}));for(const cy of [4,10,16])more.firstChild.append(svgEl('circle',{cx:10,cy,r:1.65,fill:'currentColor'}));more.type='button';more.title=tr('Thao tác bài hát','Song actions');more.setAttribute('aria-label',more.title+': '+m.name);more.setAttribute('aria-expanded','false');more.setAttribute('aria-haspopup','true');more.onclick=e=>{e.stopPropagation();openLibraryMenu(m,more)};row.append(b,more);$('library').append(row)}if(!list.length)$('library').append(el('p','libraryEmpty',library.some(x=>x.ready)?tr('Không tìm thấy bài.','No matching songs.'):tr('Chưa có bài đã phân tích.','No analyzed songs yet.')))}
+function renderLibrary(){$('library').classList.toggle('filtered',!!$('filter').value.trim());const list=matchingSongs($('filter').value);if(typeof closeLibraryMenu==='function')closeLibraryMenu();$('library').replaceChildren();$('count').textContent=library.filter(x=>x.ready).length;for(const m of list){const row=el('div','librarySongRow'+(m.id===song?.id?' active':'')),b=el('button','songItem'+(m.id===song?.id?' active':'')),i=el('span','songIcon','♫'),text=el('span','songName'),title=el('span','librarySongTitle',m.name),model=el('small','libraryModel',libraryEngine(m));b.type='button';b.dataset.songId=m.id;title.title=m.name;model.title=m.analysisEngine||libraryEngine(m);text.append(title,el('small','',`${Math.round(m.bpm)} BPM · ${fmt(m.duration)}`),model);b.append(i,text);b.onclick=()=>{if(!busy)loadSong(m.id).catch(e=>toast(e.message))};const more=el('button','libraryMore');more.append(svgEl('svg',{viewBox:'0 0 20 20',width:18,height:18,'aria-hidden':'true'}));for(const cy of [4,10,16])more.firstChild.append(svgEl('circle',{cx:10,cy,r:1.65,fill:'currentColor'}));more.type='button';more.title=tr('Thao tác bài hát','Song actions');more.setAttribute('aria-label',more.title+': '+m.name);more.setAttribute('aria-expanded','false');more.setAttribute('aria-haspopup','true');more.onclick=e=>{e.stopPropagation();openLibraryMenu(m,more)};row.append(b,more);$('library').append(row)}if(!list.length)$('library').append(el('p','libraryEmpty',library.some(x=>x.ready)?tr('Không tìm thấy bài.','No matching songs.'):tr('Chưa có bài đã phân tích.','No analyzed songs yet.')))}
 async function upload(f){if(!f||busy)return;setBusy(true);show('empty',false);pause();$('progressText').textContent=t('Đang đưa file vào thư viện…');$('progressBar').style.width='0%';$('percent').textContent='0%';try{let r=await japi('/api/upload',f,{'X-Filename':encodeURIComponent(f.name),'X-Options':encodeURIComponent(JSON.stringify(nextSettings))});await watchJob(r.jobId,r.songId)}catch(e){toast(e.message);setBusy(false);show('empty',!data)}}
 async function watchJob(id,sid){let token=++jobToken;while(token===jobToken){let j=await japi('/api/jobs/'+id);$('progressText').textContent=t(j.message);$('progressBar').style.width=j.progress+'%';$('percent').textContent=j.progress+'%';if(j.state==='done'){await loadSong(sid);await refreshLibrary();setBusy(false);return}if(j.state==='error'){await refreshLibrary();throw Error(j.message||'Analysis failed')}await new Promise(r=>setTimeout(r,500))}}
 async function reanalyze(sid,opts){setBusy(true);pause();try{let r=await japi('/api/analyze',{songId:sid,options:opts});await watchJob(r.jobId,sid)}catch(e){toast(e.message);setBusy(false);show('empty',!data)}}
@@ -86,6 +86,7 @@ function renderAll(){
     b.title=`${fmt(c.start)} · ${meaning} · ${c.bar>0?tr('Ô nhịp ','Bar ')+c.bar:tr('Mở đầu','Intro')} · ${tr('Gốc','Original')}: ${transform(raw(i),transpose,false)}${low?' · '+tr('Cần kiểm tra','Review confidence'):''}${endText}`;
     b.setAttribute('aria-label',`${tr('Ô phách','Beat cell')} ${i+1}: ${meaning}${low?' · '+tr('Cần kiểm tra','Review confidence'):''}${endText}`);
     b.dataset.i=i;b.dataset.chord=l;b.dataset.printed=text;b.type='button';b.onclick=()=>{if(editing)openEdit(i);else{seekCell(i);if(!playbackRequested())play(false)}};
+    if(b.classList.contains('end-bar'))b.append(el('span','endMark'));
     fragment.append(b);cellNodes.push(b);prev=l;
   }
   grid.append(fragment);scoreData=data;layoutKey="";layoutGrid();$('unique').textContent=labels.size;
@@ -186,8 +187,41 @@ press('rhythmMarks',rhythmMarks);$('rhythmMarks').onclick=()=>{rhythmMarks=!rhyt
 $('barsPerRow').value=String(barsPerRow);$('barsPerRow').onchange=()=>{barsPerRow=Number($('barsPerRow').value);savePref('barsPerRow',barsPerRow);layoutGrid();revealCursor();updatePageInfo()};
 function browsePage(dir){following=false;press('follow',false);const g=$('grid');const row=cellNodes[0]?.offsetHeight||48;const gap=Number.parseFloat(getComputedStyle(g).rowGap)||0;const rowStep=row+gap;const count=Math.max(1,Math.floor(g.clientHeight/rowStep)-1);g.scrollTop=Math.max(0,g.scrollTop+dir*count*rowStep);updatePageInfo()}
 $('prevPage').onclick=()=>browsePage(-1);$('nextPage').onclick=()=>browsePage(1);$('grid').addEventListener('scroll',updatePageInfo,{passive:true});
-function setLibrary(open){document.body.classList.toggle('libraryClosed',!open);$('libraryToggle').setAttribute('aria-expanded',String(open));savePref('libraryOpen',open?'1':'0')}
-setLibrary(pref('libraryOpen','1')==='1');$('libraryToggle').onclick=()=>setLibrary(document.body.classList.contains('libraryClosed'));
+let sidebarMotion;
+function setLibrary(open, animate=false){
+  const panel=document.querySelector('body>.sidebar'), body=document.body;
+  const enabled=animate && !matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const grid=getComputedStyle(body).display==='grid';
+  const width=panel.getBoundingClientRect().width;
+  if(sidebarMotion){
+    sidebarMotion.cancel();
+    panel.classList.remove('railMoving');
+    panel.style.removeProperty('--rail-width');
+  }
+  body.classList.toggle('libraryClosed',!open);
+  panel.inert=!open;
+  $('libraryToggle').setAttribute('aria-expanded',String(open));
+  savePref('libraryOpen',open?'1':'0');
+  if(!enabled)return;
+  const w=open?panel.getBoundingClientRect().width:width;
+  const frames=grid?[{opacity:0,translate:'-22px 0'},{opacity:1,translate:'0 0'}]:
+    [{opacity:0,maxHeight:'0px',translate:'0 -10px'},{opacity:1,maxHeight:'200px',translate:'0 0'}];
+  const options={duration:240,easing:'cubic-bezier(.22,.75,.28,1)',direction:open?'normal':'reverse'};
+  // Keep the rail in the grid until its exit finishes, without delaying the preference.
+  panel.classList.add('railMoving');
+  panel.style.setProperty('--rail-width',w+'px');
+  sidebarMotion=panel.animate(frames,options);
+  if(grid){
+    const columns=body.animate([{gridTemplateColumns:'0px minmax(0,1fr)'},{gridTemplateColumns:w+'px minmax(0,1fr)'}],options);
+    sidebarMotion.oncancel=()=>columns.cancel();
+  }
+  sidebarMotion.onfinish=()=>{
+    panel.classList.remove('railMoving');
+    panel.style.removeProperty('--rail-width');
+    sidebarMotion=null;
+  };
+}
+setLibrary(pref('libraryOpen','1')==='1');$('libraryToggle').onclick=()=>setLibrary(document.body.classList.contains('libraryClosed'),true);
 $('mixToggle').onclick=()=>{const open=$('mixPanel').classList.contains('hidden');show('mixPanel',open);$('mixToggle').setAttribute('aria-expanded',String(open));};
 new ResizeObserver(()=>{if(data&&currentView==='grid'){layoutGrid();revealCursor();updatePageInfo()}}).observe($('grid'));
 // Use the audio clock each animation frame for the cursor, without redrawing the waveform.
@@ -253,7 +287,7 @@ function scoreTime(){return Math.max(0,mediaTime()-syncOffsetMs/1000)}
 function readSyncOffset(id){const n=Number(pref('syncOffset.'+id,'0'));return Number.isFinite(n)?Math.max(-1000,Math.min(1000,n)):0}
 function syncOffsetControls(){if(!$('syncOffset'))return;$('syncOffset').value=String(syncOffsetMs);$('syncOffset').disabled=!song;$('syncReset').disabled=!song;$('seekDiagnostic').disabled=!song;$('syncOffsetValue').textContent=(syncOffsetMs>0?'+':'')+syncOffsetMs+' ms'}
 function setSyncOffset(value){const n=Number(value);if(!song||!Number.isFinite(n))return;syncOffsetMs=Math.round(Math.max(-1000,Math.min(1000,n)));savePref('syncOffset.'+song.id,String(syncOffsetMs));if(pendingSeek)pendingSeek.cell=null;syncOffsetControls();lastGuide='';lastBeat=-1;stopGuide();updateActive(true);revealCursor()}
-$('syncOffset').oninput=e=>setSyncOffset(e.target.value);$('syncReset').onclick=()=>setSyncOffset(0);$('seekDiagnostic').onclick=()=>{if(!song)return;const report={version:'2.5.2',mode:song.video?'video':'PCM audio',timelineSource:data?.timelineSource||'legacy',mediaSource:audio.currentSrc?.split('/api/').pop()?.split('/')[0],duration:data?.duration,mediaDuration:Number.isFinite(audio.duration)?audio.duration:null,actual:audio.currentTime,scoreTime:scoreTime(),active,engine:data?.engine,offsetMs:syncOffsetMs,rate:audio.playbackRate,events:seekTrace.filter(x=>x.song===song.id).map(({song,...event})=>event)};download(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}),'-seek-diagnostic.json')};syncOffsetControls();
+$('syncOffset').oninput=e=>setSyncOffset(e.target.value);$('syncReset').onclick=()=>setSyncOffset(0);$('seekDiagnostic').onclick=()=>{if(!song)return;const report={version:'2.6.4',mode:song.video?'video':'PCM audio',timelineSource:data?.timelineSource||'legacy',mediaSource:audio.currentSrc?.split('/api/').pop()?.split('/')[0],duration:data?.duration,mediaDuration:Number.isFinite(audio.duration)?audio.duration:null,actual:audio.currentTime,scoreTime:scoreTime(),active,engine:data?.engine,offsetMs:syncOffsetMs,rate:audio.playbackRate,events:seekTrace.filter(x=>x.song===song.id).map(({song,...event})=>event)};download(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}),'-seek-diagnostic.json')};syncOffsetControls();
 let lastWavePaint=0;
 function tick(force=false,now=performance.now()){
   if(!data||scoreData!==data)return;

@@ -1,7 +1,17 @@
-# Validation v2.5.2
+# Validation v2.6.4
 
-- 57 Python tests passed in the Linux build environment. Tests include direct HTTP handler calls using WAV data, DSP mono/poly/auto, invalid decode retry, simulated neural adapters, short D# shots, silence, exact managed byte counts, and exclusion of unrelated external data.
-- Chromium UI test `tests/browser_storage_sound_252.py` passed with a Python HTTP bridge to the actual local server because direct Chromium navigation to loopback was blocked by administrator policy. The bridge replaces browser networking only, not analysis or inventory results. Short D# WAV and silent WAV produced correct visible result states; adding a 100,000-byte file and refreshing changed the displayed model size. No page errors were detected in these test steps.
-- Runtime archive checksums and paths were compared with upstream python-build-standalone asset listings for releases 20261211 and 20260211. Downloads were not executed here (DNS unavailable). Windows x64 cross-build is not a clean-Windows boot test.
-- Actual Basic Pitch/CREPE/LV-Chordia inference, first-run runtime installation, taskbar icon, native WebView2 and the user's problematic sample require verification on target Windows. Model estimates are broad planning ranges. No claim of universal accuracy.
-- Source is an update package reconstructed from the supplied project ZIP and current code, not a verified clone of GitHub main. GitHub checkout failed DNS resolution. Review repository changes and preserve license/unrelated files.
+
+
+61 Python tests passed. Chromium checks covered six viewport sizes, both themes, computed panel radii and scrollbar colors. Screenshots were inspected with scrollbars visible. The Windows x64 executable was cross-built on Linux and is unsigned. It has not been run on Windows. YouTube checks use fixtures. GitHub and GitHub Pages have not been published.
+
+## Reproduce
+
+
+
+Run `python tests/browser_controls_263.py` to verify both themes, dialog cancellation and protected prompts.
+
+
+Run `python tests/browser_history_262.py` with Chromium to test local history across reloads and rapid toggling.
+
+
+Run `python -m unittest discover -s tests` from the repository root with the project requirements installed. For `python tests/browser_workspace.py`, install Playwright, Beautiful Soup and Chromium. Set CHROMIUM_PATH to a suitable browser executable if needed. The browser test writes demo screenshots to docs/images and video.png at the root. It checks the rounded cursor, hover color, reduced motion, YouTube busy state and external link, navigation, modal sizes, playback, library and storage controls.

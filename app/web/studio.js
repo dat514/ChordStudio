@@ -41,11 +41,110 @@ let ytLimit=20,ytLast='',ytToken=0;
 function playlistInfo(text){try{const u=new URL(text.trim());if(!['http:','https:'].includes(u.protocol)||!['youtube.com','www.youtube.com','m.youtube.com','music.youtube.com','youtu.be'].includes(u.hostname))return null;if(u.pathname.replace(/\/$/,'')!=='/playlist'&&!u.searchParams.has('list'))return null;const v=u.hostname==='youtu.be'?u.pathname.slice(1):u.pathname==='/watch'?u.searchParams.get('v'):u.pathname.match(/^\/(?:shorts|live|embed)\/([^/]+)\/?$/)?.[1];return {video:/^[A-Za-z0-9_-]{11}$/.test(v||'')?v:null};}catch{return null}}
 function renderPlaylistWarning(){const info=playlistInfo($('youtubeQuery').value),warning=$('playlistWarning');warning.hidden=!info;$('youtubeSearch').disabled=!!info;if(!info)return false;warning.querySelector('strong').textContent=tr('Cảnh báo playlist','Playlist warning');$('playlistSingle').textContent=tr('Chỉ phân tích video này','Analyze this video only');$('playlistMessage').textContent=info.video?tr('Link này thuộc một playlist YouTube. ChordStudio chỉ phân tích từng video, không tải toàn bộ playlist.','This video belongs to a YouTube playlist. ChordStudio analyzes individual videos only, not the entire playlist.'):tr('Bạn đã dán link playlist YouTube. Hãy mở một bài trong playlist và sao chép link video riêng. ChordStudio không tải cả playlist.','You pasted a YouTube playlist. Open one video and copy its individual link. ChordStudio does not download entire playlists.');$('playlistSingle').hidden=!info.video;$('youtubeStatus').textContent=tr('Chưa gửi yêu cầu tải.','No download requested.');return true}
 $('playlistSingle').onclick=()=>{const info=playlistInfo($('youtubeQuery').value);if(!info?.video)return;$('youtubeQuery').value='https://www.youtube.com/watch?v='+info.video;resetRemoteSearch();renderLocalSearch();ytSearch()};
-async function ytSearch(more=false){const query=$('youtubeQuery').value.trim();if(!query||renderPlaylistWarning())return;if(!more||query!==ytLast)ytLimit=20;else ytLimit=Math.min(60,ytLimit+20);ytLast=query;const token=++ytToken;$('youtubeStatus').textContent=tr('Đang tìm video…','Searching videos…');$('youtubeSearch').disabled=true;show('installYouTube',false);show('youtubeMore',false);try{let status=await japi('/api/youtube/status');if(token!==ytToken)return;if(!status.ready){$('youtubeStatus').textContent=tr('Cần cài YouTube helper một lần. Không cần cài model AI.','Install the YouTube helper once. No AI model is required.');show('installYouTube');return}const r=await japi('/api/youtube/search',{query,limit:ytLimit});if(token!==ytToken)return;$('youtubeResults').replaceChildren();for(const v of r.results||[]){const row=el('div','youtubeResult'),img=el('img'),description=el('div'),buttons=el('div','ytButtons'),use=el('button','primary',tr('Phân tích','Analyze')),link=el('a','',tr('Xem ↗','Watch ↗'));img.src=v.thumbnail;img.alt='';img.loading='lazy';description.append(el('b','',v.title),el('small','',[v.channel,v.duration?fmt(v.duration):'',v.live?'LIVE':''].filter(Boolean).join(' · ')));use.disabled=!!v.live||v.duration>1800||busy;use.onclick=()=>{$('youtubeDialog').close();openImport({kind:'youtube',id:v.id,name:v.title})};link.href=v.url;link.target='_blank';link.rel='noopener noreferrer';buttons.append(link,use);row.append(img,description,buttons);$('youtubeResults').append(row)}$('youtubeStatus').textContent=(r.results||[]).length?tr('Kết quả: ','Results: ')+(r.results||[]).length:tr('Không tìm thấy video.','No videos found.');show('youtubeMore',ytLimit<60&&(r.results||[]).length>=ytLimit)}catch(e){if(token===ytToken)$('youtubeStatus').textContent=e.message}finally{if(token===ytToken)$('youtubeSearch').disabled=false}}
-function renderLocalSearch(){const box=$('localSearchResults'),matches=matchingSongs($('youtubeQuery').value);box.replaceChildren();for(const m of matches.slice(0,25)){const row=el('button','localSearchRow');row.append(el('b','',m.name),el('small','',`${Math.round(m.bpm)} BPM · ${fmt(m.duration)} · ${libraryEngine(m)}`));row.disabled=busy;row.onclick=()=>{$('youtubeDialog').close();loadSong(m.id).catch(e=>toast(e.message))};box.append(row)}if(!matches.length)box.append(el('p','muted',tr('Không có bài đã phân tích phù hợp.','No matching analyzed songs.')));else if(matches.length>25)box.append(el('small','muted',tr('Nhập thêm để thu hẹp kết quả.','Type more to narrow the results.')))}
-function resetRemoteSearch(){ytToken++;$('youtubeResults').replaceChildren();$('youtubeSearch').disabled=false;show('installYouTube',false);show('youtubeMore',false);$('youtubeStatus').textContent=tr('Nhập tên bài hoặc link rồi bấm Tìm trên YouTube.','Enter a title or link and select Search YouTube.');renderPlaylistWarning();}
-function openYT(){if(!$('youtubeDialog').open){resetRemoteSearch();$('youtubeQuery').value=$('filter').value.trim();$('youtubeDialog').showModal();renderLocalSearch();renderPlaylistWarning()}$('youtubeQuery').focus();$('youtubeQuery').select()}
-listen('youtubeOpen',openYT);$('youtubeQuery').addEventListener('input',()=>{resetRemoteSearch();renderLocalSearch()});$('youtubeQuery').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ytSearch()}});listen('youtubeSearch',()=>ytSearch());listen('youtubeMore',()=>ytSearch(true));listen('closeYouTube',()=>{$('youtubeDialog').close()});$('youtubeDialog').addEventListener('close',()=>{ytToken++;$('youtubeSearch').disabled=false});listen('installYouTube',async()=>{$('youtubeDialog').close();if(!$('manageDialog').open)$('manageDialog').showModal();await beginTask('install','youtube')});
+// Only submitted queries are saved, in the current browser profile.
+const historyBox=el('section','ytHistory');
+historyBox.id='ytHistory';
+$('youtubeQuery').closest('.inlineField').after(historyBox);
+let recent=[];
+try{
+ const stored=JSON.parse(pref('ytRecent','[]'));
+ if(Array.isArray(stored))recent=stored.filter(q=>typeof q==='string'&&q.trim()).slice(0,12);
+}catch{}
+function saveHistory(items){
+ recent=items.slice(0,12);
+ savePref('ytRecent',JSON.stringify(recent));
+ renderHistory();
+}
+function renderHistory(){
+ historyBox.replaceChildren();
+ historyBox.hidden=!recent.length;
+ if(!recent.length)return;
+ const top=el('div','historyTop'),list=el('div','historyList');
+ const clear=el('button','historyClear',tr('Xóa tất cả','Clear all'));
+ clear.onclick=()=>{saveHistory([]);$('youtubeQuery').focus()};
+ top.append(el('strong','',tr('Tìm kiếm gần đây','Recent searches')),clear);
+ recent.forEach(q=>{
+   const chip=el('div','historyChip'),reuse=el('button','historyQuery',q),remove=el('button','historyRemove','×');
+   reuse.title=q;
+   reuse.onclick=()=>{
+     $('youtubeQuery').value=q;
+     resetRemoteSearch();renderLocalSearch();ytSearch();
+   };
+   remove.title=tr('Xóa khỏi lịch sử','Remove from history')+' · '+q;
+   remove.setAttribute('aria-label',remove.title);
+   remove.onclick=()=>{saveHistory(recent.filter(item=>item!==q));$('youtubeQuery').focus()};
+   chip.append(reuse,remove);list.append(chip);
+ });
+ historyBox.append(top,list);
+}
+function videoDuration(seconds){
+ if(seconds<3600)return fmt(seconds);
+ const h=Math.floor(seconds/3600),m=Math.floor(seconds%3600/60),s=Math.floor(seconds%60);
+ return h+'h'+(m?m+tr('p','m'):'')+(s?s+'s':'');
+}
+function videoResult(v,index){
+ const row=el('div','youtubeResult'),img=el('img'),description=el('div'),buttons=el('div','ytButtons');
+ const use=el('button','primary',tr('Phân tích','Analyze')),link=el('a','',tr('Xem','Watch'));
+ row.style.setProperty('--row-delay',Math.min(index,9)*42+'ms');
+ img.src=v.thumbnail;img.alt='';img.loading='lazy';
+ description.append(el('b','',v.title),el('small','',[v.channel,v.duration?videoDuration(v.duration):'',v.live?'LIVE':''].filter(Boolean).join(' · ')));
+ const reason=v.live?tr('Không hỗ trợ video trực tiếp hoặc sắp phát.','Live and upcoming videos are unsupported.'):
+    v.duration>1800?tr('Video quá dài. Chỉ hỗ trợ tối đa 30 phút.','Video too long. Maximum length is 30 minutes.'):
+    busy?tr('Vui lòng chờ phân tích hiện tại hoàn tất.','Wait for the current analysis to finish.'):'';
+ use.disabled=!!reason;
+ use.onclick=()=>{$('youtubeDialog').close();openImport({kind:'youtube',id:v.id,name:v.title})};
+ link.href=v.url;link.target='_blank';link.rel='noopener noreferrer';
+ buttons.append(link);
+ if(reason){
+   const wrap=el('span','ytUnavailable');
+   wrap.tabIndex=0;wrap.title=use.title=reason;
+   wrap.setAttribute('aria-label',reason);
+   use.setAttribute('aria-label',use.textContent+' · '+reason);
+   wrap.append(use);buttons.append(wrap);
+   description.append(el('small','ytReason',reason));
+ }else buttons.append(use);
+ row.append(img,description,buttons);
+ return row;
+}
+async function ytSearch(more=false){
+ const query=$('youtubeQuery').value.trim();
+ if(!query||renderPlaylistWarning()||$('youtubeStatus').getAttribute('aria-busy')==='true')return;
+ if(!more||query!==ytLast){
+   ytLimit=20;
+   saveHistory([query,...recent.filter(q=>q.toLowerCase()!==query.toLowerCase())]);
+ }else ytLimit=Math.min(60,ytLimit+20);
+ ytLast=query;
+ const token=++ytToken,status=$('youtubeStatus'),list=$('youtubeResults');
+ status.setAttribute('aria-busy','true');
+ if(!more)list.replaceChildren();
+ status.textContent=tr('Đang tìm video…','Searching videos…');
+ $('youtubeSearch').disabled=true;show('installYouTube',false);show('youtubeMore',false);
+ try{
+   const helper=await japi('/api/youtube/status');
+   if(token!==ytToken)return;
+   if(!helper.ready){
+     status.textContent=tr('Cần cài YouTube helper một lần. Không cần cài model AI.','Install the YouTube helper once. No AI model is required.');
+     show('installYouTube');return;
+   }
+   const r=await japi('/api/youtube/search',{query,limit:ytLimit});
+   if(token!==ytToken)return;
+   const results=r.results||[],old=more?list.childElementCount:0;
+   list.replaceChildren(...results.map((v,i)=>{
+     const row=videoResult(v,Math.max(0,i-old));
+     if(i<old)row.classList.add('seen');
+     return row;
+   }));
+   status.textContent=results.length?tr('Kết quả: ','Results: ')+results.length:tr('Không tìm thấy video.','No videos found.');
+   show('youtubeMore',ytLimit<60&&results.length>=ytLimit);
+ }catch(e){if(token===ytToken)status.textContent=e.message}
+ finally{if(token===ytToken){$('youtubeSearch').disabled=false;status.removeAttribute('aria-busy')}}
+}
+function renderLocalSearch(){const box=$('localSearchResults'),matches=matchingSongs($('youtubeQuery').value);box.replaceChildren();for(const m of matches.slice(0,25)){const row=el('button','localSearchRow');if(m.cover||m.coverPending){
+ const art=el('img','localCover');art.alt='';art.loading='lazy';art.src='/api/cover/'+m.id;art.onerror=()=>art.remove();row.append(art)
+}row.append(el('b','',m.name),el('small','',`${Math.round(m.bpm)} BPM · ${fmt(m.duration)} · ${libraryEngine(m)}`));row.disabled=busy;row.onclick=()=>{$('youtubeDialog').close();loadSong(m.id).catch(e=>toast(e.message))};box.append(row)}if(!matches.length)box.append(el('p','muted',tr('Không có bài đã phân tích phù hợp.','No matching analyzed songs.')));else if(matches.length>25)box.append(el('small','muted',tr('Nhập thêm để thu hẹp kết quả.','Type more to narrow the results.')))}
+function resetRemoteSearch(){ytToken++;$('youtubeStatus').removeAttribute('aria-busy');$('youtubeResults').replaceChildren();$('youtubeSearch').disabled=false;show('installYouTube',false);show('youtubeMore',false);$('youtubeStatus').textContent=tr('Nhập tên bài hoặc link rồi bấm Tìm trên YouTube.','Enter a title or link and select Search YouTube.');renderPlaylistWarning();}
+function openYT(){renderHistory();if(!$('youtubeDialog').open){resetRemoteSearch();$('youtubeQuery').value=$('filter').value.trim();$('youtubeDialog').showModal();renderLocalSearch();renderPlaylistWarning()}$('youtubeQuery').focus();$('youtubeQuery').select()}
+listen('youtubeOpen',openYT);$('youtubeQuery').addEventListener('input',()=>{resetRemoteSearch();renderLocalSearch()});$('youtubeQuery').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ytSearch()}});listen('youtubeSearch',()=>ytSearch());listen('youtubeMore',()=>ytSearch(true));listen('closeYouTube',()=>{$('youtubeDialog').close()});$('youtubeDialog').addEventListener('close',()=>{ytToken++;$('youtubeStatus').removeAttribute('aria-busy');$('youtubeSearch').disabled=false});listen('installYouTube',async()=>{$('youtubeDialog').close();if(!$('manageDialog').open)$('manageDialog').showModal();await beginTask('install','youtube')});
 // Export and remove only managed copies. Outside-folder export never overwrites files.
 let storageRows=[],exportTarget=null,libraryMenu=null,libraryAnchor=null;
 function openAudioExport(m){if(!m?.ready)return;exportTarget={id:m.id,name:m.name};$('exportAudioSong').textContent=m.name;$('audioExportPath').value=pref('mp3ExportFolder','');$('exportAudioStatus').textContent='';$('exportAudioDialog').showModal()}
@@ -55,10 +154,19 @@ function selectedStorage(){return [...$('storageRows').querySelectorAll('input:c
 function storageSelection(){let ids=selectedStorage(),sel=storageRows.filter(x=>ids.includes(x.id));$('storageSelected').textContent=ids.length+' '+tr('bài','songs')+' · '+mb(sel.reduce((n,x)=>n+x.total,0));$('removeSongs').disabled=!ids.length||busy;$('removeVideoCache').disabled=busy||!sel.some(m=>m.video>0)}
 listen('openStorage',async()=>{if(!$('storageDialog').open)$('storageDialog').showModal();await loadStorage()});listen('closeStorage',()=>{$('storageDialog').close()});listen('selectAllMedia',()=>{const checkboxes=[...$('storageRows').querySelectorAll('input')],on=!checkboxes.every(x=>x.checked);for(const c of checkboxes)c.checked=on;storageSelection()});
 async function clean(mode,ids=selectedStorage(),targetName=''){if(!ids.length||busy)return;if(!await askDialog(mode==='all'?(targetName?tr('Xóa bài “','Delete “')+targetName+tr('” và dữ liệu phân tích khỏi ChordStudio? MP3 đã xuất riêng được giữ.','” and its analysis from ChordStudio? Exported MP3s are kept.'):tr('Xóa các bài đã chọn và dữ liệu phân tích trong ChordStudio? MP3 đã xuất riêng được giữ.','Delete selected songs and their analysis from ChordStudio? Exported MP3s are kept.')):tr('Xóa bản MP4 dùng để phát video; giữ source, MP3 và hợp âm?','Delete playback MP4 cache; keep source, MP3 and chords?'),{title:tr('Dọn dữ liệu','Clean up storage'),ok:tr('Xóa','Delete'),danger:true}))return;const selected=song&&ids.includes(song.id),sid=song?.id;if(selected){pause();audio.removeAttribute('src');audio.load()}try{await japi('/api/storage/cleanup',{ids,mode,confirmed:true});if(selected){if(mode==='all'){song=null;data=null;active=highlighted=-1;show('workspace',false);show('empty');$('songTitle').textContent=t('Không gian làm nhạc');$('songMeta').textContent=t('Thêm một bài hát để bắt đầu phân tích.');syncQuick()}else await loadSong(sid)}await refreshLibrary();if($('storageDialog').open)await loadStorage();toast(tr('Đã dọn dữ liệu.','Storage cleaned.'))}catch(e){toast(e.message);if(selected&&sid)loadSong(sid).catch(()=>{})}}
-function closeMenu(restore=false){if(libraryAnchor){libraryAnchor.setAttribute('aria-expanded','false');if(restore&&libraryAnchor.isConnected)libraryAnchor.focus()}libraryMenu?.remove();libraryMenu=null;libraryAnchor=null}
+function closeMenu(restore=false){if(libraryAnchor){libraryAnchor.setAttribute('aria-expanded','false');if(restore&&libraryAnchor.isConnected)libraryAnchor.focus()}const menu=libraryMenu;
+ libraryMenu=null;libraryAnchor=null;
+ if(!menu)return;
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){menu.remove();return}
+ menu.inert=true;
+ const exit=menu.animate([{opacity:1,translate:'0 0'},{opacity:0,translate:'0 -5px'}],{duration:135,easing:'ease-in',fill:'forwards'});
+ exit.onfinish=exit.oncancel=()=>menu.remove();
+}
 window.closeLibraryMenu=closeMenu;
 window.openLibraryMenu=function(m,anchor){
- if(libraryAnchor===anchor){closeMenu();return}closeMenu();libraryAnchor=anchor;anchor.setAttribute('aria-expanded','true');const menu=el('div','libraryActions');menu.setAttribute('aria-label',tr('Thao tác bài hát','Song actions'));libraryMenu=menu;
+ if(libraryAnchor===anchor){closeMenu();return}closeMenu();
+ document.querySelectorAll('.libraryActions[inert]').forEach(node=>node.remove());
+ libraryAnchor=anchor;anchor.setAttribute('aria-expanded','true');const menu=el('div','libraryActions');menu.setAttribute('aria-label',tr('Thao tác bài hát','Song actions'));libraryMenu=menu;
  const header=el('div','libraryActionTitle',m.name);header.title=m.name;menu.append(header);
  function add(label,svgPath,handler,disabled=false,danger=false){const b=el('button','libraryAction'+(danger?' danger':''));b.type='button';b.disabled=disabled;const icon=svgEl('svg',{viewBox:'0 0 24 24',width:'17',height:'17',fill:'none',stroke:'currentColor','stroke-width':'1.8','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'});for(const d of svgPath)icon.append(svgEl('path',{d}));b.append(icon,el('span','',label));b.onclick=()=>{closeMenu();handler()};menu.append(b)}
  add(tr('Lưu MP3…','Save MP3…'),['M12 3v12m-5-5 5 5 5-5','M4 16v4h16v-4'],()=>openAudioExport(m),busy||m.audio===false);
@@ -88,5 +196,5 @@ function catalogOpen(open){document.body.classList.toggle('catalogOpen',open);sh
 listen('navChords',()=>catalogOpen(true));listen('catalogBack',()=>catalogOpen(false));listen('navAnalysis',()=>{catalogOpen(false);document.body.classList.remove('toolsOpen');show('producerTools',false);$('navTools').classList.remove('navActive');$('navTools').setAttribute('aria-pressed','false');if(data)setView('grid')});for(const id of ['navTools','navPractice']){const old=$(id).onclick;$(id).onclick=e=>{catalogOpen(false);old?.call($(id),e)}}
 const oldLoad=loadSong;loadSong=async id=>{catalogOpen(false);return await oldLoad(id)};
 $('catalogSearch').oninput=renderCatalog;$('catalogRoot').onchange=$('catalogQuality').onchange=()=>{$('catalogSearch').value='';renderCatalog()};$('catalogInstrument').onchange=renderCatalogDetail;
-const oldRefresh=refreshLocalized;refreshLocalized=function(){oldRefresh();buildCatalogFilters();if($('youtubeDialog').open){renderLocalSearch();if(playlistInfo($('youtubeQuery').value))renderPlaylistWarning()}if(document.body.classList.contains('catalogOpen'))renderCatalog();if($('importDialog').open)renderImportGuide();if($('storageDialog').open)loadStorage();};
+const oldRefresh=refreshLocalized;refreshLocalized=function(){oldRefresh();buildCatalogFilters();if($('youtubeDialog').open){renderHistory();renderLocalSearch();if(playlistInfo($('youtubeQuery').value))renderPlaylistWarning()}if(document.body.classList.contains('catalogOpen'))renderCatalog();if($('importDialog').open)renderImportGuide();if($('storageDialog').open)loadStorage();};
 })();

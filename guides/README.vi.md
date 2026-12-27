@@ -22,3 +22,33 @@
 ## v2.5.2 — Cài đặt lần đầu và dung lượng
 
 Không cần tự cài Python hệ thống theo thiết kế của launcher mới. Mở EXE và đồng ý tải runtime riêng nếu chưa có; cần Internet ở lần đầu. Basic Pitch có thể cần Python 3.10 riêng, do launcher hỗ trợ tải khi được đồng ý. Chọn Tiếng Việt hoặc English tại cửa sổ mở app. Cài đặt → Lưu trữ hiển thị tổng dung lượng, thanh phân bổ, từng model, ổ đĩa và nút Làm mới. Xóa model quản lý hoặc bài hát/cache video có xác nhận; không xóa file xuất bên ngoài. Sound Analyzer có thêm Peak/RMS, thời lượng, số nốt và thông báo khi không có cao độ ổn định. Dung lượng tải model là khoảng ước tính, không phải số đo chính xác. Cần kiểm tra cài lần đầu và AI thật trên Windows sạch trước phát hành.
+
+## v2.6.0 — Giao diện mềm mại
+
+Giao diện sáng và tối được làm lại: khung bo tròn, nút nổi, màu theo logo, icon nét đồng bộ. Cách dùng và dữ liệu không đổi. Đổi sáng/tối bằng nút ở góc trên bên phải.
+
+## v2.6.1 — Soft Motion
+
+Chọn cách mở bằng ba thẻ trong hộp thoại Windows. Cửa sổ độc lập được chọn sẵn. Có thể đổi ngôn ngữ trước khi mở. Nếu WPF gặp lỗi, ứng dụng dùng lại hộp thoại cũ.
+
+Nhấn Ctrl+K và nhập tên để lọc bài đã phân tích. Bấm tìm trên YouTube để xem trạng thái đang tìm và danh sách kết quả. **Xem** mở tab mới. **Phân tích** mở phần nhập video. Khi đổi từ khóa, kết quả cũ bị bỏ qua.
+
+Ô đang phát bo tròn và đổi theo đồng hồ phát. Rê chuột làm sáng nhẹ từng ô. Menu chọn có hiệu ứng trên trình duyệt hỗ trợ base-select. Tắt hiệu ứng chuyển động trong Windows để giảm hoạt ảnh.
+
+## v2.6.2 — Library & Motion
+
+Nút Thư viện ẩn hoặc mở thanh bên. Các ô hợp âm và nút bên dưới thanh điều hướng có bóng lõm. Phím piano nhấn và nhả theo nốt thay đổi. Vào Cài đặt → Lưu trữ → Làm mới để xem thanh sáng chạy khi đo dung lượng và kết quả theo từng nhóm.
+
+Tìm bài hát → Tìm trên YouTube lưu tối đa 12 truy vấn đã gửi, bao gồm cả liên kết, trong bộ nhớ cục bộ của hồ sơ trình duyệt hiện tại. Bấm để tìm lại. Dấu × xóa một mục, Xóa tất cả xóa cả danh sách. Video 90 phút hiện 1h30p. Video quá 30 phút, trực tiếp hoặc sắp phát có giải thích cạnh nút Phân tích và khi rê chuột.
+
+Khi hiện bài đã phân tích, ứng dụng tải ảnh thu nhỏ YouTube từ i.ytimg.com theo mã video và lưu vào thư mục bài. MP3/WAV được đọc trên máy bằng FFmpeg nếu có ảnh nhúng nhận diện được. Không gửi tệp nhạc cục bộ đi tìm ảnh. Khi thiếu ảnh, biểu tượng nốt nhạc vẫn dùng được. Hiệu ứng đóng hộp thoại cần trình duyệt hỗ trợ chuyển tiếp display và overlay.
+
+## v2.6.3 — Soft Controls
+
+Bấm ngoài cửa sổ Cài đặt hoặc Tìm bài hát để đóng. Kéo thanh trượt từ trong hộp thoại rồi thả bên ngoài vẫn giữ hộp thoại mở. Bấm ngoài yêu cầu xác nhận có tác dụng như Hủy. Khi trình cài cần phản hồi bắt buộc, hãy chọn câu trả lời trong hộp thoại.
+
+Các nút và danh sách chọn dùng bóng lõm như cụm Capo. Hình thức menu thả xuống phụ thuộc hỗ trợ CSS base-select của trình duyệt. Tay nắm thanh tua tròn, thanh cuộn đồng bộ và các khung Công cụ âm nhạc bo góc. Web giới thiệu có thêm thẻ Công cụ.
+
+## v2.6.4 — Soft Contrast
+
+Trong Dò & căn nhịp, các khung gợi ý và trạng thái engine được bo góc. Màu thanh cuộn dọc và viền ô hợp âm đổi theo giao diện sáng hoặc tối.

@@ -90,12 +90,138 @@ $f.CancelButton=$cancel;$f.AcceptButton=$open;$f.Add_Shown({$app.Focus()})
 if($mark.Image){$mark.Image.Dispose()};$f.Dispose();if($icon){$icon.Dispose()}
 '''
 
+def soft_chooser(lang):
+    """WPF cards with the same mode and language protocol as the fallback."""
+    cards = ''.join(f"""
+      <RadioButton Name="{key}" GroupName="modes" Margin="0,4">
+        <StackPanel>
+          <TextBlock Name="{key}Title" FontSize="15" FontWeight="SemiBold"/>
+          <TextBlock Name="{key}Detail" Foreground="#BCC1CB" FontSize="12" Margin="0,4,0,0" TextWrapping="Wrap"/>
+        </StackPanel>
+      </RadioButton>""" for key in ('app','native','browser'))
+    labels = []
+    for language in ('vi','en'):
+        values = (*strings(language), 'Open ChordStudio' if language=='en' else 'Mở ChordStudio')
+        labels.append('$'+language+'=@('+','.join(map(psquote,values))+')')
+    return """$ErrorActionPreference='Stop'
+Add-Type -AssemblyName PresentationFramework
+[xml]$markup=@'
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ Title="ChordStudio" Width="542" SizeToContent="Height" WindowStartupLocation="CenterScreen"
+ ResizeMode="NoResize" FontFamily="Segoe UI" Foreground="#F6F2EC" Background="#1B1E23">
+ <Window.Resources>
+  <Style TargetType="RadioButton">
+   <Setter Property="Foreground" Value="#F6F2EC"/>
+   <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="RadioButton">
+      <Border Name="tile" CornerRadius="16" Padding="15,11" Background="#282D34" BorderBrush="#383E47" BorderThickness="1">
+       <DockPanel>
+        <Border Name="dot" Width="16" Height="16" CornerRadius="8" BorderThickness="2" BorderBrush="#828D9C" Margin="0,0,14,0"/>
+        <ContentPresenter/>
+       </DockPanel>
+      </Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="tile" Property="Background" Value="#353C46"/></Trigger>
+       <Trigger Property="IsChecked" Value="True">
+        <Setter TargetName="tile" Property="BorderBrush" Value="#ECB36F"/>
+        <Setter TargetName="tile" Property="Background" Value="#393027"/>
+        <Setter TargetName="dot" Property="Background" Value="#F1B46C"/>
+        <Setter TargetName="dot" Property="BorderBrush" Value="#F1B46C"/>
+       </Trigger>
+       <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="tile" Property="BorderBrush" Value="#FFF1D9"/></Trigger>
+       <Trigger Property="IsPressed" Value="True"><Setter TargetName="tile" Property="Opacity" Value=".75"/></Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+  <Style TargetType="Button">
+   <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Foreground" Value="#F6F2EC"/>
+   <Setter Property="Background" Value="#323842"/>
+   <Setter Property="FontWeight" Value="SemiBold"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="Button">
+      <Border Name="pill" CornerRadius="14" Background="{TemplateBinding Background}" Padding="16,9">
+       <ContentPresenter HorizontalAlignment="Center"/>
+      </Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="pill" Property="Opacity" Value=".86"/></Trigger>
+       <Trigger Property="IsPressed" Value="True"><Setter TargetName="pill" Property="Opacity" Value=".65"/></Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+ </Window.Resources>
+ <StackPanel Margin="24">
+  <DockPanel>
+   <Image Name="mark" Width="38" Height="38" Margin="0,0,12,0"/>
+   <Button Name="language" DockPanel.Dock="Right"/>
+   <TextBlock Name="brand" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center"/>
+  </DockPanel>
+  <TextBlock Name="heading" FontSize="23" FontWeight="SemiBold" Margin="0,20,0,4"/>
+  <TextBlock Name="description" TextWrapping="Wrap" Foreground="#BCC1CB" Margin="0,0,0,12"/>
+"""+cards+"""
+  <DockPanel Margin="0,18,0,0">
+   <Button Name="launch" DockPanel.Dock="Right" IsDefault="True" Background="#F1B46C" Foreground="#221910"/>
+   <Button Name="cancel" DockPanel.Dock="Right" IsCancel="True" Margin="8,0"/>
+   <TextBlock Name="footer" Foreground="#BCC1CB" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="11"/>
+  </DockPanel>
+ </StackPanel>
+</Window>
+'@
+$w=[Windows.Markup.XamlReader]::Load([System.Xml.XmlNodeReader]::new($markup))
+$w.FindName('brand').Text='ChordStudio  '+$env:CHORDSTUDIO_VERSION
+try {
+ $w.Icon=[Windows.Media.Imaging.BitmapFrame]::Create([uri]$env:CHORDSTUDIO_CHOOSER_ICON)
+ $w.FindName('mark').Source=[Windows.Media.Imaging.BitmapImage]::new([uri]$env:CHORDSTUDIO_CHOOSER_MARK)
+} catch {}
+$script:choice='exit'
+$script:lang="""+psquote('en' if lang=='en' else 'vi')+'\n'+'\n'.join(labels)+"""
+function UpdateLabels {
+ $v=if($script:lang -eq 'en'){$en}else{$vi}
+ $names=@('heading','description','nativeTitle','nativeDetail','appTitle','appDetail','browserTitle','browserDetail')
+ for($i=0;$i -lt $names.Count;$i++){$w.FindName($names[$i]).Text=$v[$i]}
+ $w.FindName('cancel').Content=$v[8]
+ $w.FindName('footer').Text=$v[9]
+ $w.FindName('launch').Content=$v[10]
+ $w.FindName('language').Content=if($script:lang -eq 'en'){'Tiếng Việt'}else{'English'}
+}
+UpdateLabels
+$w.FindName('language').Add_Click({
+ $script:lang=if($script:lang -eq 'en'){'vi'}else{'en'}
+ UpdateLabels
+})
+$w.FindName('app').IsChecked=$true
+$w.FindName('launch').Add_Click({
+ foreach($key in 'app','native','browser'){if($w.FindName($key).IsChecked){$script:choice=$key}}
+ $w.Close()
+})
+if([Windows.SystemParameters]::ClientAreaAnimation){
+ $w.Add_Loaded({
+  $fade=[Windows.Media.Animation.DoubleAnimation]::new(0.35,1.0,[Windows.Duration]::new([TimeSpan]::FromMilliseconds(220)))
+  $w.Content.BeginAnimation([Windows.UIElement]::OpacityProperty,$fade)
+ })
+}
+[void]$w.ShowDialog()
+[Console]::WriteLine($script:choice+':'+$script:lang)
+"""
+
+
 def choose(home):
     if os.name!='nt':return 'app'
     try:lang=json.loads((Path(home)/'data'/'desktop-settings.json').read_text('utf-8')).get('language','vi')
     except (OSError,ValueError,AttributeError):lang='vi'
     try:
-        mode,selected=run_ps(winforms_script(lang))
+        try:
+            mode,selected=run_ps(soft_chooser(lang))
+        except (OSError,RuntimeError) as error:
+            print('WPF chooser unavailable:',error,flush=True)
+            mode,selected=run_ps(winforms_script(lang))
         if selected and mode!='exit':save_language(home,selected)
         return mode
     except (OSError,RuntimeError) as e:print('Dedicated startup chooser unavailable:',e,flush=True)

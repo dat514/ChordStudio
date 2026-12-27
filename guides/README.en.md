@@ -17,3 +17,33 @@ Screenshots are fixture-based UI demonstrations. Windows and optional neural inf
 ## v2.5.2 — First launch and storage
 
 The launcher is designed to prepare a private Python runtime with consent; no manual system-wide Python setup is intended. Internet is required for initial setup and optional models. Basic Pitch can request its own legacy Python 3.10 runtime. The startup selector supports English and Vietnamese. Settings → Storage provides a segmented managed-storage summary, per-engine sizes, estimates before installation, free disk space and Refresh. Confirm deletion of managed engines or saved song/video cache; external folders remain protected. Sound Analyzer now reports duration, note count, distinct pitches, peak/RMS and analysis sample rate, including samples with no stable pitch. Fresh Windows installation and neural inference still need verification before publication.
+
+## v2.6.0 — Soft UI
+
+Light and dark themes were restyled: rounded panels, raised buttons, logo colours and consistent line icons. Workflow and stored data are unchanged.
+
+## v2.6.1 — Soft Motion
+
+Choose a launch card on Windows. Standalone is preselected. Switch language before opening. The previous dialog is available automatically if WPF fails.
+
+Press Ctrl+K and type to filter analyzed songs. Start a YouTube search to see the loading indicator and results. **Watch** opens a new tab. **Analyze** opens import options. Changing the query discards stale responses.
+
+A rounded highlight follows the playback clock. Hovering lights up individual cells. Dropdown motion requires browser support for base-select. Windows reduced motion preferences are respected.
+
+## v2.6.2 — Library & Motion
+
+Toggle Library to slide the sidebar in or out. Chord cells and controls below the navigation bar have inset shading. Piano keys react as individual notes change. Settings → Storage → Refresh shows an animated scan followed by the measured breakdown.
+
+Find songs → Search YouTube keeps up to 12 submitted queries, including pasted links, in this browser profile’s local storage. Click to search again, × to remove one, or Clear all. A 90-minute result reads 1h30m. Videos over 30 minutes, live streams and upcoming videos show the reason next to Analyze and on hover.
+
+Displaying analyzed songs requests YouTube thumbnails from i.ytimg.com by video ID and caches them in each song folder. FFmpeg reads supported embedded artwork from local MP3/WAV files without an online lookup. Missing covers fall back to the note icon. Dialog exit motion requires support for discrete display and overlay transitions.
+
+## v2.6.3 — Soft Controls
+
+Click outside Settings or Find songs to dismiss them. Dragging a slider out of a dialog keeps it open. Clicking outside a confirmation cancels the action. Required installer questions still need an explicit answer.
+
+Buttons and selectors share the Capo inset style. Dropdown list styling depends on browser support for CSS base-select. Seek handles are round, scrollbars are consistent and music tools have rounded panels. The website now includes a Tools preview.
+
+## v2.6.4 — Soft Contrast
+
+Analysis guidance and engine status panels now have rounded corners. Vertical scrollbars and chord cell outlines adapt to the light and dark themes.

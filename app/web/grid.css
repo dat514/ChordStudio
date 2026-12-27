@@ -21,7 +21,7 @@
 .rest-symbol{display:block;flex:none;width:clamp(13px,calc(var(--cell-height,56px)*.40),25px);height:clamp(20px,calc(var(--cell-height,56px)*.55),32px)}
 #grid>.cell>.rest-label{font-size:clamp(9px,calc(var(--cell-font,16px)*.73),13px);font-weight:550;letter-spacing:0}
 #grid>.cell.end-bar{padding-right:10px}
-#grid>.cell.end-bar::before{content:"";position:absolute;right:2px;top:3px;bottom:3px;width:7px;border-left:1.5px solid currentColor;border-right:3px solid currentColor;pointer-events:none;opacity:.85}
+#grid>.cell.end-bar>.endMark{content:"";position:absolute;right:2px;top:3px;bottom:3px;width:7px;border-left:1.5px solid currentColor;border-right:3px solid currentColor;pointer-events:none;opacity:.85}
 #rhythmMarks[aria-pressed=true]{border-color:var(--accent-border);color:var(--grid-ink);background:var(--grid-hover)}
 .gridNav{flex-wrap:wrap;min-width:0;max-width:100%}
 .rhythm-legend{display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap;min-width:0;flex:1}

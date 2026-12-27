@@ -1,4 +1,4 @@
-"""Build the v2.5.2 application payload for the new Go launcher."""
+"""Build the v2.6.4 application payload for the new Go launcher."""
 import argparse, hashlib, json, os, shutil, subprocess, tarfile, tempfile, urllib.request, zipfile
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]

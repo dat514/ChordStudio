@@ -32,7 +32,7 @@ var kernel32 = syscall.NewLazyDLL("kernel32.dll")
 
 func message(s string, flags uintptr) uintptr {
 	text, _ := syscall.UTF16PtrFromString(s)
-	title, _ := syscall.UTF16PtrFromString("ChordStudio 2.5.2")
+	title, _ := syscall.UTF16PtrFromString("ChordStudio 2.6.4")
 	r, _, _ := user32.NewProc("MessageBoxW").Call(0, uintptr(unsafe.Pointer(text)), uintptr(unsafe.Pointer(title)), flags)
 	return r
 }
@@ -187,7 +187,7 @@ func findPython(home string) (string, error) {
 func unpack(home string) (string, error) {
 	hash := fmt.Sprintf("%x", sha256.Sum256(payload))[:12]
 	parent := filepath.Join(home, "apps")
-	dst := filepath.Join(parent, "2.5.2-"+hash)
+	dst := filepath.Join(parent, "2.6.4-"+hash)
 	if err := os.MkdirAll(parent, 0700); err != nil {
 		return "", err
 	}
@@ -319,7 +319,7 @@ func run() error {
 		return json.NewEncoder(os.Stdout).Encode(map[string]string{"python": p})
 	}
 	// Prevent concurrent extraction / startup. Desktop process has its own lifetime mutex.
-	n, _ := syscall.UTF16PtrFromString(`Local\ChordStudio-Launcher-252`)
+	n, _ := syscall.UTF16PtrFromString(`Local\ChordStudio-Launcher-260`)
 	handle, _, _ := kernel32.NewProc("CreateMutexW").Call(0, 0, uintptr(unsafe.Pointer(n)))
 	if handle == 0 {
 		return errors.New("Cannot create startup mutex")
@@ -343,7 +343,7 @@ func run() error {
 		return e
 	}
 	defer log.Close()
-	fmt.Fprintln(log, time.Now(), "ChordStudio 2.5.2; home:", h)
+	fmt.Fprintln(log, time.Now(), "ChordStudio 2.6.4; home:", h)
 	py, e := findPython(h)
 	if e != nil {
 		if message("ChordStudio needs its private Python runtime and audio libraries. Download and install now? Internet is required; no system Python or administrator rights needed.\n\nCan tai runtime rieng va thu vien am thanh. Tiep tuc?", 0x24) != 6 {

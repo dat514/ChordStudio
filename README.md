@@ -3,13 +3,45 @@
   <h1>ChordStudio</h1>
   <p><strong>Listen. Analyze. Make music.</strong></p>
   <p>AI chord recognition · Beat tracking · Sample pitch analysis</p>
-  <p><a href="https://github.com/dat514/ChordStudio/releases/download/v2.5.2/ChordStudio_v2.5.2.exe"><strong>Download v2.5.2 for Windows</strong></a> &nbsp; | &nbsp; <a href="https://dat514.github.io/ChordStudio/">Website</a> &nbsp; | &nbsp; <a href="https://github.com/dat514/ChordStudio/releases">Releases</a></p>
+  <p><a href="https://github.com/dat514/ChordStudio/releases/download/v2.6.4/ChordStudio_v2.6.4.exe"><strong>Download v2.6.4 for Windows</strong></a> &nbsp; | &nbsp; <a href="https://dat514.github.io/ChordStudio/">Website</a> &nbsp; | &nbsp; <a href="https://github.com/dat514/ChordStudio/releases">Releases</a></p>
   <p>Windows 10/11 x64 · Local processing · Optional AI models</p>
 </div>
 
 [Tiếng Việt](guides/README.vi.md) · [English](guides/README.en.md) · [Model setup](guides/MODEL_SETUP.md) · [Changelog](CHANGELOG.md)
 
-![ChordStudio v2.5.2 workspace](docs/images/analysis-dark.png)
+![ChordStudio v2.6.4 workspace](docs/images/analysis-dark.png)
+
+## What's new in v2.6.4 / Có gì mới
+
+- **Chord grid / Bảng hợp âm** — Clearer cell outlines retain the existing layout and playback highlight. Viền ô rõ hơn, giữ nguyên vị trí phách và màu ô đang phát.
+- **Analysis / Dò & căn nhịp** — Rounded preset, guidance, engine status and calibration panels. Bo tròn khung chọn nhanh, hướng dẫn, trạng thái engine và căn chỉnh độ trễ.
+- **Scrolling / Cuộn trang** — Amber scrollbars adapt to the light and dark themes. Thanh cuộn dọc dùng sắc hổ phách theo giao diện sáng hoặc tối.
+
+## v2.6.3 — Soft Controls
+
+- **Controls / Điều khiển** — Selectors and buttons now use the same inset shading as Transpose and Capo. Nút, menu thả xuống và ô hợp âm dùng bóng lõm một phía, bỏ viền sáng phía dưới.
+- **Scrolling / Thanh cuộn** — Rounded seek and volume handles, consistent scrollbars across the workspace and dialogs. Thanh tua, âm lượng và thanh cuộn đồng bộ hai giao diện sáng/tối.
+- **Dialogs / Hộp thoại** — Click outside Settings or YouTube to dismiss. Bấm bên ngoài để đóng. Kéo từ trong ra ngoài không đóng hộp thoại. Các yêu cầu bắt buộc của trình cài vẫn chờ câu trả lời.
+- **Music tools and website / Công cụ và website** — Updated Pitch Calculator, Circle of Fifths and bilingual landing page. Xem thẻ Công cụ trong phần ảnh minh họa trên website.
+
+## v2.6.2 — Library & Motion
+
+- **Library / Thư viện** — Slide the sidebar in or out. Visible songs load cached YouTube thumbnails or artwork embedded in MP3/WAV files. Thư viện trượt khi mở và đóng. Bài cũ cũng có thể lấy ảnh bìa khi hiện trong danh sách.
+- **History / Lịch sử** — Reuse or delete the last 12 submitted YouTube searches in this profile. Bấm từ khóa để tìm lại, dấu × để xóa từng mục hoặc Xóa tất cả để dọn lịch sử. Video dài hơn 30 phút có chú thích cạnh nút Phân tích.
+- **Motion / Hiệu ứng** — Recessed chord cells, animated piano keys, dialog exits and storage refresh. Ô hợp âm và nút điều khiển có chiều sâu. Thanh điều hướng trên cùng giữ nguyên.
+
+## v2.6.1 — Soft Motion
+
+- **Playback / Phát nhạc** — Rounded beat highlights follow the player. Hover over a cell to preview its position. Ô đang phát bo tròn theo phách. Rê chuột để làm nổi ô muốn chọn.
+- **Search / Tìm kiếm** — Local matches fade in. YouTube shows a loading indicator, then results with separate Watch and Analyze actions. Kết quả hiện dần. Nút Xem mở video trong tab mới, nút Phân tích mở tùy chọn nhập bài.
+- **Startup / Khởi động** — Choose standalone, WebView2 or browser in the bilingual Windows dialog. Chọn cửa sổ độc lập, WebView2 hoặc trình duyệt trong hộp thoại Việt/Anh.
+- **Chord grid / Bảng hợp âm** — Clearer cell outlines retain the existing layout and playback highlight. Viền ô rõ hơn, giữ nguyên vị trí phách và màu ô đang phát.
+- **Analysis / Dò & căn nhịp** — Rounded preset, guidance, engine status and calibration panels. Bo tròn khung chọn nhanh, hướng dẫn, trạng thái engine và căn chỉnh độ trễ.
+- **Scrolling / Cuộn trang** — Amber scrollbars adapt to the light and dark themes. Thanh cuộn dọc dùng sắc hổ phách theo giao diện sáng hoặc tối.
+
+## v2.6.3 — Soft Controls
+
+- **Controls / Điều khiển** — Animated dropdowns on compatible Chromium builds. The app respects reduced motion. Hiệu ứng menu phụ thuộc trình duyệt và cài đặt giảm chuyển động của hệ thống.
 
 ## A workspace for music production
 
@@ -28,7 +60,7 @@ ChordStudio giúp bạn nghe, dò hợp âm, theo dõi nhịp và kiểm tra cao
 
 ## Quick start / Bắt đầu
 
-1. Download `ChordStudio_v2.5.2.exe` for Windows 10/11 x64. Select a storage folder; if needed, approve automatic private Python 3.12 and audio-library setup. Internet is required for first setup; no system-wide Python installation or PATH edits are intended. Choose English or Vietnamese and a window mode.
+1. Download `ChordStudio_v2.6.4.exe` for Windows 10/11 x64. Select a storage folder; if needed, approve automatic private Python 3.12 and audio-library setup. Internet is required for first setup; no system-wide Python installation or PATH edits are intended. Choose English or Vietnamese and a window mode.
 2. In **Settings → Engine**, install or verify BTC and Beat This!; use a verified engine. Select **Apply** on the recommended configuration if appropriate.
 3. Open a song or authorized YouTube video. Review the chord grid and export MIDI when needed.
 4. For Sound Analyzer, install Basic Pitch and CREPE full under **Pitch / Sound Analyzer**, then choose AI-first. Use Mono for vocals or bass and Poly for chords. The app reports actual method and fallbacks.

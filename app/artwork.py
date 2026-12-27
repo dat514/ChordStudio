@@ -84,3 +84,53 @@ def find(d,meta,online=True,force=False):
         elif out.exists():return {'status':'ready','source':'Existing cached artwork'}
         info.write_text(json.dumps(result,ensure_ascii=False),encoding='utf-8');return result
     finally:temp.unlink(missing_ok=True)
+
+# Thumbnails are requested only for visible library items or the selected song.
+# Limit parallel decoding and serialize access to each cache entry.
+_COVER_SLOTS = threading.BoundedSemaphore(2)
+_COVER_LOCKS = [threading.Lock() for _ in range(32)]
+
+
+def cover_candidate(d, meta):
+    if not meta.get('ready'):
+        return False
+    if re.fullmatch(r'[A-Za-z0-9_-]{11}', str(meta.get('youtube', ''))):
+        return True
+    if (d / 'cover.none').exists():
+        return False
+    return any(p.suffix.lower() in ('.mp3', '.wav', '.m4a', '.flac', '.ogg')
+               and p.is_file() and not p.is_symlink() for p in d.glob('source.*'))
+
+
+def cache_cover(d, meta):
+    """No online metadata lookup for local songs. Never modify the original media."""
+    target = d / 'cover.jpg'
+    with _COVER_LOCKS[hash(d) % len(_COVER_LOCKS)], _COVER_SLOTS:
+        if target.exists() or not cover_candidate(d, meta):
+            return
+        with tempfile.TemporaryDirectory(dir=d) as staging:
+            dest = Path(staging) / 'cover.jpg'
+            vid = str(meta.get('youtube', ''))
+            if re.fullmatch(r'[A-Za-z0-9_-]{11}', vid):
+                data = get('https://i.ytimg.com/vi/' + vid + '/mqdefault.jpg',
+                           2 * 1024 * 1024, ('i.ytimg.com',))
+                if not data.startswith(b'\xff\xd8\xff'):
+                    return
+                dest.write_bytes(data)
+            else:
+                src = next(p for p in d.glob('source.*') if p.is_file() and not p.is_symlink()
+                           and p.suffix.lower() in ('.mp3', '.wav', '.m4a', '.flac', '.ogg'))
+                # Use the first image stream in audio containers. Older bundled
+                # FFmpeg builds do not understand the disp:attached_pic selector.
+                cmd = [ffmpeg(), '-nostdin', '-v', 'error', '-y', '-i', str(src),
+                       '-map', '0:v:0', '-frames:v', '1', '-vf',
+                       'scale=320:320:force_original_aspect_ratio=decrease',
+                       '-q:v', '4', str(dest)]
+                result = subprocess.run(cmd, capture_output=True, timeout=15,
+                                        creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+                if result.returncode or not dest.is_file():
+                    if b'matches no streams' in result.stderr:
+                        (d / 'cover.none').touch()
+                    return
+            if not target.exists():
+                os.replace(dest, target)

@@ -1,6 +1,6 @@
 {
-  "version": "2.5.2",
+  "version": "2.6.4",
   "name": "ChordStudio Desktop",
   "channel": "stable",
-  "notes": "Studio & Pitch AI Update; Sound Analyzer, engine setup, private runtime and bilingual startup selector fixes."
+  "notes": "Soft Contrast — rounded analysis panels, amber scrollbars and clearer chord cell outlines."
 }

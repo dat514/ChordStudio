@@ -1,3 +1,143 @@
+# ChordStudio v2.6.4 — Soft Contrast
+
+27/12/2026 · Windows 10/11 x64 · Từ v2.6.3
+
+## Tiếng Việt
+
+- Bo góc 17 px cho sáu khung trong Dò & căn nhịp, gồm chọn nhanh, hướng dẫn engine, hai phần gợi ý nhịp, trạng thái engine và căn chỉnh độ trễ. Áp dụng cùng kiểu cho các khung hướng dẫn, cảnh báo playlist, tiến trình và chi tiết lưu trữ.
+- Thanh cuộn dọc dùng màu hổ phách trên nền tối và nâu hổ phách trên nền sáng. Cập nhật màu thanh cuộn trên website.
+- Ô hợp âm có viền 1 px rõ hơn. Vạch đầu nhịp vẫn nổi bật và ô đang phát giữ màu vàng. Không đổi kích thước ô, thứ tự phách, đồng bộ phát nhạc hay model.
+- Cập nhật README, mô tả và ảnh minh họa trên web Việt/Anh.
+
+## English
+
+Rounded analysis and guidance panels, theme-aware amber scrollbars and clearer one-pixel chord outlines. Beat positions, timing and analysis engines are unchanged.
+
+## Kiểm thử / Verification
+
+61 Python tests passed. Chromium checks covered six viewport sizes, both themes, computed panel radii and scrollbar colors. Screenshots were inspected with scrollbars visible. The Windows x64 executable was cross-built on Linux and is unsigned. It has not been run on Windows. YouTube checks use fixtures. GitHub and GitHub Pages have not been published.
+
+---
+
+# ChordStudio v2.6.3 — Soft Controls
+
+27/12/2026 · Windows 10/11 x64 · Cập nhật từ v2.6.2
+
+## Giao diện ứng dụng
+
+- Hiển thị, Tên nốt, Nhạc cụ và Kiểm tra dùng cùng nền và bóng lõm phía trên như cụm Dịch tông và Capo. Bỏ vệt sáng ở cạnh dưới của nút và ô hợp âm. Giữ nguyên thanh điều hướng trên cùng.
+- Menu thả xuống có khung bo tròn và viền màu hổ phách cho mục đã chọn trên trình duyệt hỗ trợ CSS base-select. Trình duyệt cũ dùng danh sách chọn của hệ thống.
+- Bo tròn tay nắm thanh tua, âm lượng, độ trễ và thu phóng. Đồng bộ thanh cuộn của bảng hợp âm, thư viện, cột phát nhạc, YouTube và Cài đặt.
+- Bo góc các khung chọn nốt, bàn phím, kết quả và nút thử nhanh của Pitch Calculator. Các thẻ thông tin Circle of Fifths dùng nền lõm đồng bộ.
+- Bấm bên ngoài để đóng Cài đặt, tìm YouTube và các hộp thoại cho phép hủy. Kéo từ bên trong ra ngoài rồi thả không đóng hộp thoại. Bấm ngoài hộp xác nhận tương đương Hủy. Câu hỏi bắt buộc của trình cài vẫn chờ trả lời.
+
+## Website Việt / Anh
+
+- Dùng màu than, kem và hổ phách của ứng dụng cho hai giao diện. Làm mới nút, bộ chọn ngôn ngữ, thẻ tính năng, mục tải xuống và phần xem trước.
+- Bổ sung thẻ Công cụ. Ảnh bảng hợp âm đổi theo giao diện sáng/tối khi đang xem bảng hợp âm.
+- Giữ tệp xác minh Google và Bing, robots.txt, sitemap và các liên kết hiện có. Liên kết tải v2.6.3 có hiệu lực sau khi đăng bản phát hành.
+
+## English
+
+- Selects, verification buttons and chord cells share the upper inset shadow of the transpose and capo controls. Rounded slider handles and matching scrollbars extend across the app.
+- Pitch Calculator and Circle of Fifths use rounded panels. Supported browsers also render the themed dropdown list.
+- Clicking outside dismissible dialogs cancels them. Drags from inside and mandatory installer prompts remain protected.
+- The bilingual landing page uses the desktop palette and recessed controls, with a Tools preview and theme-aware chord grid screenshots.
+
+## Verification / Kiểm thử
+
+- 61 Python tests passed. Chromium checks include matching computed styles in both themes, dismissal, drag handling, confirmation cancellation, required prompts, WAV/WebM playback, navigation and responsive layouts. YouTube tests use fixtures.
+- Windows x64 GUI cross-build on Linux. Unsigned, chưa chạy trực tiếp trên Windows. Chưa thử YouTube trực tuyến, chưa phát hành lên GitHub hoặc GitHub Pages.
+
+---
+
+# ChordStudio v2.6.2 — Library & Motion
+
+27/12/2026 · Windows 10/11 x64 · Cập nhật từ v2.6.1
+
+## Tiếng Việt
+
+- **Thư viện** trượt khi mở và đóng. Menu ba chấm thu lại khi đóng. Hộp thoại mờ dần khi thoát trên trình duyệt hỗ trợ chuyển tiếp display và overlay.
+- **Điều khiển** dùng kiểu nhấn chìm cho ô hợp âm, các cụm nút phù hợp trong trình phát, tìm kiếm, cài đặt và công cụ. Ô đang phát vẫn có nền vàng. Giữ nguyên thanh điều hướng trên cùng, phím đàn chuyên dụng và vị trí các phách.
+- **Piano** nhấn và nhả từng phím khi đổi hợp âm. Các nốt chung giữ nguyên. Cài đặt giảm chuyển động của hệ thống vẫn có hiệu lực.
+- **Lưu trữ** có vòng chờ, vệt sáng khi đang đo và hiệu ứng hiện kết quả. Các con số là kết quả đo thực tế.
+- **YouTube** hiện lần lượt từng kết quả. Nút Phân tích bị mờ có giải thích ngay trong hàng và chú thích khi rê chuột. Giữ giới hạn 30 phút. Video 90 phút hiện 1h30p.
+- **Lịch sử** giữ tối đa 12 truy vấn YouTube đã gửi, kể cả liên kết, trong hồ sơ trình duyệt hiện tại. Bấm để tìm lại, × để xóa một mục hoặc Xóa tất cả để dọn danh sách.
+- **Ảnh bìa** cho bài mới và bài cũ. Khi bài xuất hiện, ảnh thu nhỏ YouTube được lấy theo mã video từ i.ytimg.com và lưu trong thư mục bài hát. Ảnh nhúng được FFmpeg đọc tại máy từ MP3/WAV có hỗ trợ. Nếu thiếu ảnh hoặc không tải được, ứng dụng dùng biểu tượng nốt nhạc. Không sửa file nguồn.
+- Cập nhật README, hướng dẫn Việt/Anh, mô tả website và ảnh minh họa. Giữ nguyên engine phân tích, thuật toán đồng bộ, Google/Bing, robots và sitemap.
+
+## English
+
+- Animated sidebar, dialog and song menu exits, individual piano keys and storage scans. Recessed controls now include the chord grid. The top navigation bar is unchanged.
+- Staggered YouTube results, hour-aware durations and disabled action explanations. The 30-minute limit remains. Repeat or remove up to 12 submitted queries stored in this browser profile.
+- On-demand artwork for new and existing songs. Video IDs are used to fetch thumbnails from i.ytimg.com. Local embedded artwork is decoded offline with FFmpeg. Originals stay intact.
+- Refreshed bilingual guides, README, website copy and demo screenshots.
+
+## Verification / Kiểm thử
+
+61 Python tests passed, including embedded MP3/WAV artwork, missing covers and mocked YouTube caching. Chromium tests cover real WAV/WebM playback, history persistence and deletion, long-video handling, storage state, sidebar transitions and keyboard highlights. Search results and YouTube thumbnail requests were simulated.
+
+EXE x64 được build chéo trên Linux, chưa ký số và chưa chạy trên Windows. Chưa kiểm thử dịch vụ YouTube trực tiếp hoặc suy luận model AI thật. Lần cài đầu cần mạng để tải runtime nếu thiếu. Model tải riêng. Liên kết GitHub v2.6.2 hoạt động sau khi đăng bản phát hành.
+
+---
+
+# ChordStudio v2.6.1 — Soft Motion
+
+Windows 10/11 x64 · 27/12/2026 · Based on the supplied v2.6.0 source
+
+## Tiếng Việt
+
+- Bảng hợp âm giữ nguyên vị trí phách, vạch đầu ô nhịp và nhãn đoạn. Ô đang phát bo tròn, sáng lên ngay khi đổi phách. Rê chuột để làm nổi từng ô. Tên hợp âm, dịch tông và capo có hiệu ứng khi giá trị thay đổi.
+- Thanh Bảng hợp âm / Thế bấm và cụm nút cộng trừ dùng nền bo tròn liền khối. Làm mềm khung thông tin, bảng điều khiển, vùng thả file và danh sách bài hát.
+- Khi lọc thư viện hoặc tìm bằng Ctrl+K, các hàng kết quả hiện dần. Tìm trên YouTube có vòng chờ, hiệu ứng hiện kết quả và nút Xem có biểu tượng phát. Thay từ khóa sẽ bỏ trạng thái chờ của truy vấn cũ.
+- Menu chọn mở và đóng có hiệu ứng trên trình duyệt hỗ trợ CSS base-select. Các trình duyệt khác giữ menu gốc. Có hiệu ứng khi kéo file, nhập tìm kiếm và phân tích. Tôn trọng cài đặt giảm chuyển động.
+- Cửa sổ WPF mới có ba thẻ, nút đổi tiếng Việt/Anh và hiệu ứng hiện dần. Giữ lựa chọn mặc định là cửa sổ độc lập. Nếu WPF không mở được, ứng dụng dùng WinForms dự phòng.
+- Cập nhật README, hướng dẫn, mô tả web và ảnh minh họa. Giữ nguyên tệp xác minh Google, Bing, robots và sitemap. Giữ nguyên mã phân tích, đồng hồ phát, API và định dạng dữ liệu.
+
+## English
+
+- Rounded playback highlight, hover fades and value changes for the live chord, transpose and capo. Existing beat positions and section labels are preserved.
+- Updated view tabs, steppers, panels, file drop feedback and dropdown motion on browsers supporting CSS base-select. Reduced motion is respected.
+- Staggered local and YouTube results, loading indicator and a dedicated Watch link. Typing another query clears the previous busy state.
+- Bilingual WPF launch cards with the existing standalone default, WebView2 and browser options. WinForms remains available as a fallback.
+- Updated documentation, site copy and example screenshots. Analysis, playback timing, API, storage and search verification files are unchanged.
+
+## Build and testing / Kiểm thử
+
+- 58 Python tests passed. Chromium checks used fixture data for search and actual WAV/WebM playback. The video test waits for the asynchronous playback indicator before checking its value.
+- Windows x64 GUI cross-build on Linux. Unsigned. The Windows chooser, clean installation, live YouTube service and AI model inference still require Windows or live-service testing.
+- EXE chưa ký số và chưa chạy trực tiếp trên Windows. Lần đầu có thể cần Internet để tải runtime riêng và các gói phụ thuộc. Model tải riêng. Liên kết tải v2.6.1 trên web có hiệu lực sau khi đăng bản phát hành GitHub.
+
+---
+
+# ChordStudio v2.6.0 — Soft UI Update
+
+Changes since **v2.5.2**.
+
+## New / Mới
+- Soft theme for both light and dark mode, using the logo colours (amber, charcoal, ivory): rounded panels, raised buttons that press in.
+  Giao diện mềm mại theo màu logo cho cả sáng và tối: khung bo tròn, nút nổi lún xuống khi bấm.
+- Matching line icons replace the remaining text glyphs (theme, library, settings, drop zone).
+  Thay các ký hiệu chữ còn lại bằng icon nét đồng bộ.
+- Waveform, live piano and player deck follow the theme. Gentle entrance and hover motion, turned off when the system asks for reduced motion.
+  Sóng nhạc, phím đàn và khung phát theo màu mới. Hoạt ảnh nhẹ, tự tắt khi hệ thống yêu cầu giảm chuyển động.
+
+## Changed files / Tệp thay đổi
+- Added `app/web/soft.css`, `app/web/soft-icons.js`.
+- Version 2.6.0 in `app/web/index.html`, `app/web/app.js`, both `version.json`, launcher, build script, `Build-EXE.bat`, build workflow, docs and website.
+
+## Unchanged / Không đổi
+- Analysis engines, server API, stored data and layout of the workspace.
+
+## Validation / Kiểm thử
+- 57 Python tests passed.
+- Screenshots checked in Chromium with test data, light and dark.
+- `tests/browser_workspace.py` stops at the video playback check (line 71), the same as on the untouched v2.5.2 source in this Linux environment. Checks after that line did not run.
+- Windows x64 EXE cross-built with Go on Linux. It is unsigned and has not been run on Windows.
+
+
+---
+
 # ChordStudio v2.5.2 — Studio, Pitch & Storage Update
 
 Cumulative update from v2.4.0, including the v2.5.0 beta and v2.5.1–2.5.2 hotfixes.

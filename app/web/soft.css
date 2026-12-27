@@ -1,0 +1,357 @@
+/* ChordStudio 2.6.4 "Soft" theme: recessed buttons, rounded surfaces, logo amber accent. Loaded last. */
+:root,:root[data-theme=dark]{
+ --bg:#191c20;--side:#1d2025;--panel:#202429;--panel2:#272b31;--line:#343940;
+ --text:#f0eee8;--muted:#a8a9a8;--green:#f1b46c;--green-dark:#46382a;--active-text:#202429;
+ --control:#292d33;--hover:#33383f;--input:#171a1e;--primary-hover:#f6c78f;
+ --accent-border:#a98157;--accent-soft:#36302a;--focus:#f0eee8;--orange:#f1b46c;
+ --housing:#202429;--machined:#292d33;--edge:#343940;--well:#171a1e;--well-edge:#343940;--well-ink:#f0eee8;--well-muted:#a8a9a8;--well-accent:#f1b46c;--led:#8de0ae;
+ --grid-bed:#171a1e;--grid-cell:#262a30;--grid-ink:#f0eee8;--grid-line:#353a41;--grid-rule:#8d9092;--grid-hover:#31363d;--grid-cursor:#f1b46c;--grid-cursor-ink:#202429;
+ --wave-play:#f1b46c;--wave-rest:#666c74;--wave-loop:#3d3327;--wave-cursor:#f0eee8;
+ --tile:#292d33;--tile-on:#3a3229;--tile-text:#f0eee8;--tile-muted:#a8a9a8;
+ --sf-hi:#30353c;--sf-lo:#0e1013;--sf-fill:#f1b46c;
+}
+:root[data-theme=light]{
+ --bg:#e9e8e4;--side:#efeeea;--panel:#f5f4f0;--panel2:#e8e6e1;--line:#d4d2cc;
+ --text:#202429;--muted:#5d6064;--green:#85501a;--green-dark:#f3dfc6;--active-text:#202429;
+ --control:#efeeea;--hover:#e3e1dc;--input:#fbfaf7;--primary-hover:#f6c78f;--accent-border:#c99359;--accent-soft:#f4e3cd;--focus:#202429;--orange:#85501a;
+ --housing:#efeeea;--machined:#efeeea;--edge:#d4d2cc;--well:#e6e4df;--well-edge:#d4d2cc;--well-ink:#202429;--well-muted:#5d6064;--well-accent:#85501a;--led:#18754b;
+ --grid-bed:#e1dfda;--grid-cell:#f8f7f3;--grid-ink:#202429;--grid-line:#d5d3cd;--grid-rule:#6d7074;--grid-hover:#f4e9da;--grid-cursor:#f1b46c;--grid-cursor-ink:#202429;
+ --wave-play:#c27d31;--wave-rest:#a5a7a8;--wave-loop:#eedcc3;--wave-cursor:#202429;
+ --tile:#efeeea;--tile-on:#f4e3cd;--tile-text:#202429;--tile-muted:#5d6064;
+ --sf-hi:#ffffff;--sf-lo:#c2bfb7;--sf-fill:#f1b46c;
+}
+body{background:var(--bg)}
+body .appbar{border-bottom:0;box-shadow:0 6px 16px -10px var(--sf-lo)}
+body .sidebar{border-color:transparent}
+body .panel,body dialog,body .analysisStrip,body .instrumentReadout,body .manageBlock{border-radius:22px;border:1px solid color-mix(in srgb,var(--sf-hi) 75%,transparent);box-shadow:6px 8px 18px color-mix(in srgb,var(--sf-lo) 70%,transparent),-4px -4px 12px color-mix(in srgb,var(--sf-hi) 60%,transparent)}
+body .toolrow{border-radius:18px}
+
+body button:not(.cell):not(.soundNote):not(.soundPianoKey):not(.calcKey):not(.close),body select{
+ border-radius:14px!important;border:1px solid color-mix(in srgb,var(--sf-hi) 70%,transparent);
+ box-shadow:3px 4px 9px color-mix(in srgb,var(--sf-lo) 80%,transparent),-3px -3px 8px color-mix(in srgb,var(--sf-hi) 70%,transparent),inset 0 1px 0 #ffffff14;
+ transition:transform .18s cubic-bezier(.3,2,.5,1),box-shadow .18s,background-color .2s,filter .2s}
+body button:not(.cell):not(.soundNote):not(.soundPianoKey):not(.calcKey):not(.close):not(:disabled):hover{transform:translateY(-1px)}
+body button:not(.cell):not(.soundNote):not(.soundPianoKey):not(.calcKey):not(.close):not(:disabled):active{transform:scale(.95);box-shadow:inset 3px 3px 7px color-mix(in srgb,var(--sf-lo) 85%,transparent),inset -3px -3px 7px color-mix(in srgb,var(--sf-hi) 70%,transparent)}
+body button.primary:not(.cell),body .sidebar button.primary,body #play{background:var(--sf-fill)!important;color:var(--active-text)!important;border-color:transparent!important}
+body button:disabled{box-shadow:none;opacity:.55}
+body .navTabs button.navActive{background:var(--accent-soft);color:var(--green);box-shadow:inset 3px 3px 7px color-mix(in srgb,var(--sf-lo) 80%,transparent),inset -2px -2px 6px color-mix(in srgb,var(--sf-hi) 60%,transparent)!important}
+body input:not([type=range]):not([type=checkbox]):not([type=radio]){border-radius:14px;box-shadow:inset 3px 3px 7px color-mix(in srgb,var(--sf-lo) 75%,transparent),inset -3px -3px 7px color-mix(in srgb,var(--sf-hi) 60%,transparent)}
+body input[type=range],body input[type=checkbox],body input[type=radio]{accent-color:var(--green)}
+body .drop{border-radius:18px;border:1.5px dashed var(--accent-border);background:color-mix(in srgb,var(--green) 7%,transparent)}
+body .chordGrid .cell{border-radius:10px}
+body .score-example,body .videoStage,body .waveBox{border-radius:16px;overflow:hidden}
+body .versionTag{border-radius:10px}
+body .navTabs button svg,body .sfIcon{transition:transform .3s cubic-bezier(.3,1.8,.5,1)}
+body .navTabs button:hover svg{transform:scale(1.18)}
+.sfIcon{width:16px;height:16px;vertical-align:-3px;margin-right:5px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.drop .sfIcon{width:26px;height:26px;margin:0}
+@keyframes sfRise{from{opacity:.3;transform:translateY(12px)}}
+body #empty,body #workspace:not(.hidden),body #producerTools:not(.hidden),body dialog[open]{animation:sfRise .4s cubic-bezier(.2,1.2,.4,1)}
+@media(prefers-reduced-motion:reduce){body *{animation:none!important;transition:none!important}}
+/* player deck and live piano follow the soft theme */
+:root body #workspace .mediaDeck{background:var(--panel);color:var(--text);border-radius:22px;border:1px solid color-mix(in srgb,var(--sf-hi) 75%,transparent);box-shadow:6px 8px 18px color-mix(in srgb,var(--sf-lo) 70%,transparent),-4px -4px 12px color-mix(in srgb,var(--sf-hi) 60%,transparent);
+ --text:inherit;--muted:var(--well-muted);--line:var(--edge);--control:var(--well);--input:var(--well);--hover:var(--well);--green:var(--well-accent);--deck-ink:var(--well-ink);--deck-muted:var(--well-muted);--deck-line:var(--edge);--deck-accent:var(--well-accent);--machined:var(--housing);
+ --text:var(--well-ink);--wave-play:var(--well-accent);--wave-rest:var(--grid-rule);--wave-loop:var(--accent-soft);--wave-cursor:var(--focus)}
+:root body #workspace .mediaDeck .transport button,:root body #workspace .mediaDeck .playerHead button,:root body #workspace .mediaDeck .mediaActions button,:root body #workspace .mediaDeck .speed select{background:var(--control);color:var(--well-ink);border-radius:14px}
+:root body #workspace .mediaDeck .transport .play{background:var(--sf-fill);color:var(--active-text);border-radius:50%;width:42px;height:42px}
+:root body #workspace .mediaDeck #wave{background:var(--well);border:0;border-radius:12px;box-shadow:inset 3px 3px 7px color-mix(in srgb,var(--sf-lo) 70%,transparent)}
+:root body .liveChord #livePiano .white-key.pressed,:root body .liveChord #livePiano svg rect[fill="#a9e88b"],:root body .liveChord #livePiano svg rect[fill="#6cc46a"]{fill:#f1b46c}
+:root body .liveChord #livePiano .black-key.pressed{fill:#d5964d}
+:root body #workspace .mediaDeck .deckBody :is(div,span,dt,dd,b,strong,small,p){color:var(--well-ink);opacity:1}
+:root body #workspace .mediaDeck button:not(.play){border-color:var(--edge)}
+
+/* Keep beat boundaries straight. Paint the rounded cursor inside the cell. */
+@media screen {
+:root body #workspace #grid>.cell {
+ position:relative;isolation:isolate;border-radius:10px!important;background:var(--grid-cell)!important;
+ box-shadow:none!important;border:1px solid var(--grid-line)!important
+}
+:root body #workspace #grid>.cell::before {
+ content:"";position:absolute;inset:2px;pointer-events:none;z-index:-1;
+ border-radius:10px;background:var(--grid-cursor);opacity:0;scale:.94;
+ transition:opacity 145ms ease,scale 160ms ease
+}
+:root body #workspace #grid>.cell:hover::before {opacity:.19;scale:1}
+:root body #workspace #grid>.cell.active::before {opacity:1;scale:1;transition:none;animation:beatIn 185ms ease-out}
+:root body #workspace #grid>.cell:not(.active)::before {background:var(--grid-cursor);transition-duration:110ms}
+@keyframes beatIn {from{opacity:.83;scale:.91}65%{scale:1.015}}
+#workspace .toolrow .viewTabs,#workspace .toolrow .control:has(#capoValue,#transValue)>div {
+ background:var(--well);border-radius:18px;border:0;padding:3px;gap:2px;
+ box-shadow:var(--press-shadow)
+}
+#workspace .toolrow :is(.viewTabs,.control:has(#capoValue,#transValue)) button,
+#workspace .toolrow :is(#capoValue,#transValue){
+ background:transparent;border:0;box-shadow:none;color:var(--text);border-radius:14px;
+ transition:color .18s,background-color .18s,transform .16s
+}
+#workspace .toolrow :is(.viewTabs,.control) button:hover{background:var(--hover)}
+#workspace .toolrow .viewTabs :is(#gridTab,#diagramsTab)[aria-pressed=true]{background:var(--accent-soft);color:var(--green);box-shadow:inset 0 0 0 1px var(--accent-border);animation:tabIn .2s ease-out}
+@keyframes tabIn{from{scale:.94;opacity:.65}}
+#drop{transition:background-color .2s,border-color .2s,box-shadow .2s}
+#drop:is(:hover,.drag){background:var(--accent-soft);border-color:var(--green);box-shadow:inset 0 0 0 2px var(--accent-soft)}
+#drop:hover svg{transform:translateY(-3px)}
+#drop.drag svg{animation:floatIcon .7s ease-in-out infinite alternate}
+@keyframes floatIcon{to{translate:0 -5px}}
+body :is(input[type=search],#youtubeQuery,#filter,#catalogSearch){transition:box-shadow .2s,background-color .2s}
+body :is(#youtubeQuery,#filter,#catalogSearch):focus{outline:0;box-shadow:0 0 0 2px var(--accent-border),0 0 0 5px var(--accent-soft)}
+#youtubeDialog .youtubeResult{border-radius:16px;background:var(--panel2);padding:10px;margin-block:7px;border:1px solid transparent;transition:border-color .2s,background-color .2s}
+#youtubeDialog .youtubeResult:hover{border-color:var(--accent-border);background:var(--hover)}
+.youtubeResult img{border-radius:11px;transition:scale .22s}
+.youtubeResult:hover img{scale:1.035}
+#youtubeDialog .ytButtons a{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;min-height:32px;border-radius:16px;text-decoration:none;color:var(--text);font-weight:600;background:var(--well);border:1px solid var(--line);transition:background-color .18s,color .18s,scale .15s}
+.ytButtons a::before{content:"";width:9px;height:11px;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%);transition:translate .16s}
+#youtubeDialog .ytButtons a:hover{color:var(--green);background:var(--accent-soft)}
+.ytButtons a:hover::before{translate:2px 0}
+.ytButtons a:active{scale:.95}
+@keyframes resultIn{from{opacity:.18;translate:0 6px}}
+#youtubeResults>.youtubeResult,#localSearchResults>*,#library.filtered>.librarySongRow,#catalogGrid>button,#youtubeStatus:not(:empty){
+ animation:resultIn .22s ease-out backwards
+}
+:is(#youtubeResults,#localSearchResults,#library.filtered)>:nth-child(2){animation-delay:35ms}
+:is(#youtubeResults,#localSearchResults,#library.filtered)>:nth-child(3){animation-delay:70ms}
+:is(#youtubeResults,#localSearchResults,#library.filtered)>:nth-child(n+4){animation-delay:105ms}
+#youtubeStatus[aria-busy=true]::before,#progressText::before{
+ content:"";display:inline-block;vertical-align:-2px;margin-right:9px;width:12px;height:12px;
+ border:2px solid var(--accent-border);border-top-color:transparent;border-radius:50%;animation:waiting .72s linear infinite
+}
+@keyframes waiting{to{rotate:360deg}}
+#progressBar{position:relative;overflow:hidden;border-radius:12px}
+#progressBar::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent,#ffffff65,transparent);animation:sweep 1.4s ease-in-out infinite}
+@keyframes sweep{from{translate:-100%}to{translate:100%}}
+/* The native select remains keyboard accessible on older engines. */
+body select:hover{border-color:var(--accent-border)}
+@supports (appearance:base-select){
+ body select:not([multiple]):not([size]),body select:not([multiple]):not([size])::picker(select){appearance:base-select}
+ body select::picker-icon{color:var(--green);transition:rotate .22s}
+ body select:open::picker-icon{rotate:180deg}
+ body select::picker(select){background:var(--panel);color:var(--text);border:1px solid var(--edge);border-radius:16px;padding:5px;box-shadow:0 10px 24px #0003;max-height:45vh;opacity:0;translate:0 -5px;transition:opacity .16s,translate .16s,display .16s allow-discrete,overlay .16s allow-discrete}
+ body select:open::picker(select){opacity:1;translate:0}
+ @starting-style{body select:open::picker(select){opacity:0;translate:0 -6px}}
+ body select option{padding:8px 12px;border-radius:11px;transition:background-color .14s;color:var(--text);background:var(--panel)}
+ body select option:checked{background:var(--accent-soft);color:var(--green)}
+ body select option:disabled{opacity:.5}
+ body select option:enabled:hover{background:var(--hover)}
+}
+}
+@media(prefers-reduced-motion:reduce){
+ :root body #workspace #grid>.cell::before,:root body #workspace #grid>.cell.active::before,body select::picker-icon,body select::picker(select){animation:none!important;transition:none!important}
+}
+@media screen{
+ :root body #workspace :is(.panel,.toolrow,.analysisStrip,.instrumentReadout),
+ :root body .sidebar #drop,:root body #workspace .metric{border-radius:16px!important}
+ :root body #workspace #grid>.cell.downbeat::after{top:6px;bottom:6px;left:1px;border-radius:3px}
+ :root body #workspace #grid>.cell.downbeat.active::after{background:var(--accent-border)}
+ :root body #workspace .toolrow .control>small{letter-spacing:.035em}
+ :root body .sidebar .librarySongRow{border-radius:14px}
+ :root body #workspace #grid>.cell:not(.active):not(:hover)::before{transition-duration:90ms}
+}
+
+/* 2.6.2 — recessed surfaces. The app bar keeps its existing styling. */
+@media screen{
+ :root{
+  --press-shadow:inset 0 2px 5px color-mix(in srgb,var(--sf-lo) 65%,transparent);
+  --press-deep:inset 0 3px 6px color-mix(in srgb,var(--sf-lo) 80%,transparent);
+  --amber-well:inset 0 0 0 1px var(--accent-border),inset 0 2px 4px #44230726;
+ }
+ :root body :is(.sidebar,main,dialog,#workspace,#soundPage,#producerTools,#chordCatalog,.libraryActions)
+ :is(button,select):not(.appbar *,.cell,.soundPianoKey,.calcKey,.soundNote,.songItem,.libraryMore,.historyChip button,#coverTile,.viewTabs button,.control:has(#capoValue,#transValue) button){
+  box-shadow:var(--press-shadow)!important;border-color:transparent;
+  transition:box-shadow .16s,background-color .16s,color .16s,filter .16s,transform .16s;
+ }
+ :root body :is(.sidebar,main,dialog,#workspace,#soundPage,#producerTools,#chordCatalog,.libraryActions)
+ button:not(.appbar *,.cell,.soundPianoKey,.calcKey,.soundNote,.songItem,.libraryMore,.historyChip button,#coverTile,.viewTabs button,.control:has(#capoValue,#transValue) button):is(.primary,#play,[aria-pressed=true],.active){
+  box-shadow:var(--amber-well)!important
+ }
+ :root body :is(main,.sidebar,dialog) button:not(.appbar *,.cell,.calcKey,.soundNote,.soundPianoKey,#coverTile):enabled:active{transform:scale(.97);filter:brightness(.94)}
+ :root body #manageDialog .settingsNav button[aria-pressed=true],
+ :root body .sidebar #library .librarySongRow.active{
+   background:var(--accent-soft);color:var(--green);box-shadow:var(--amber-well)!important
+ }
+ :root body .sidebar #library .librarySongRow{border-radius:14px;transition:background-color .18s,box-shadow .18s}
+ :root body .sidebar #library .librarySongRow:not(.active):hover{background:var(--well);box-shadow:var(--press-shadow)}
+ :root body .sidebar #library :is(.songItem,.libraryMore){box-shadow:none;background:transparent}
+ :root body #workspace #grid>.cell{
+  background:var(--well)!important;
+  border:1px solid var(--beat-edge)!important;
+  border-radius:12px!important;box-shadow:var(--press-shadow)!important
+ }
+ :root body #workspace #grid>.cell::before{inset:1px;box-shadow:var(--amber-well)}
+ :root body #workspace #grid>.cell:hover:not(.active)::before{opacity:.28}
+ :root body #workspace #grid>.cell:active::before{scale:.94;box-shadow:var(--press-deep)}
+ :root body #workspace #grid>.cell.active::before{background:var(--grid-cursor)}
+ :root body .liveChord #livePiano .live-key{
+  transition:fill .16s ease,transform .2s cubic-bezier(.18,.75,.3,1.4),stroke .16s;
+  transform-box:fill-box;transform-origin:center top
+ }
+ :root body .liveChord #livePiano .live-key.pressed{
+  transform:translateY(2.6px) scaleY(.98);animation:keyStrike .24s ease-out;
+  stroke:#a26128
+ }
+ @keyframes keyStrike{from{transform:translateY(0);filter:brightness(1.35)}45%{transform:translateY(3.6px) scaleY(.97)}}
+ body>.sidebar.railMoving{display:flex!important;width:var(--rail-width);overflow:hidden;pointer-events:none}
+ @media(max-width:760px),(max-height:600px){body>.sidebar.railMoving{display:grid!important;width:100%}}
+ #csStorageOverview[aria-busy=true] #csStorageBar{position:relative}
+ #csStorageOverview[aria-busy=true] #csStorageBar::after{
+  content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 20%,#ffffff96,transparent 80%);animation:sweep 1.05s linear infinite
+ }
+ #csStorageOverview[aria-busy=true] #csStorageStatus::before{
+  content:"";display:inline-block;width:11px;height:11px;border:2px solid var(--green);
+  border-right-color:transparent;border-radius:50%;margin-right:8px;vertical-align:-2px;animation:waiting .7s linear infinite
+ }
+ #csStorageOverview #csStorageBar{border-radius:12px;box-shadow:var(--press-shadow)}
+ #csStorageOverview .csStorageSegment{animation:segmentIn .38s ease-out}
+ @keyframes segmentIn{from{opacity:.25;clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+ .csStorageModel,.csStorageLegendRow{animation:resultIn .24s ease-out}
+ #csTotalBytes{display:inline-block}
+ #youtubeDialog .ytHistory:not([hidden]){margin:14px 0 6px;animation:resultIn .2s ease-out}
+ .historyTop,.historyList,.historyChip{display:flex;align-items:center;gap:6px}
+ .historyTop{justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px}
+ .historyList{flex-wrap:wrap;max-height:108px;overflow:auto;padding:2px}
+ .historyChip{background:var(--well);border-radius:18px;box-shadow:var(--press-shadow);gap:0;max-width:100%}
+ #youtubeDialog .historyChip button,#youtubeDialog .historyClear{background:transparent;border:0;box-shadow:none!important;padding:6px 10px;min-height:28px;font-size:12px;color:var(--text)}
+ #youtubeDialog .historyChip button:hover,#youtubeDialog .historyClear:hover{background:var(--accent-soft);color:var(--green)}
+ #youtubeDialog .historyChip .historyQuery{max-width:min(230px,54vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ #youtubeDialog .historyChip .historyRemove{font-size:16px;color:var(--muted);padding:2px 10px}
+ #youtubeDialog .historyClear{color:var(--green)}
+ #youtubeDialog .ytUnavailable{cursor:not-allowed;display:inline-flex;border-radius:14px}
+ #youtubeDialog .ytUnavailable button{pointer-events:none}
+ #youtubeDialog .ytUnavailable:focus-visible{outline:2px solid var(--green)}
+ #youtubeDialog .youtubeResult .ytReason{color:var(--green);font-weight:500;white-space:normal}
+ #youtubeDialog #youtubeResults>.youtubeResult{animation:ytSlide .32s cubic-bezier(.2,.7,.25,1) var(--row-delay,0ms) backwards}
+ #youtubeDialog #youtubeResults>.youtubeResult.seen{animation:none}
+ @keyframes ytSlide{from{opacity:0;translate:0 12px;scale:.985}to{opacity:1;translate:0;scale:1}}
+ #youtubeDialog .ytButtons a{box-shadow:var(--press-shadow)}
+ .localCover,.songIcon img,#coverImage:not([hidden]){animation:resultIn .25s ease-out}
+ .localCover{width:30px;height:30px;object-fit:cover;border-radius:8px;flex:none}
+ #youtubeDialog .localSearchRow{align-items:center}
+ @supports (transition-behavior:allow-discrete){
+  body dialog,body dialog::backdrop{
+   transition:opacity .16s,translate .18s,display .18s allow-discrete,overlay .18s allow-discrete
+  }
+  body dialog:not([open]){opacity:0;translate:0 10px;pointer-events:none}
+  body dialog:not([open])::backdrop{opacity:0;pointer-events:none}
+  body dialog[open]{opacity:1;translate:0;animation:none}
+  body dialog[open]::backdrop{opacity:1;animation:none}
+  @starting-style{
+   body dialog[open]{opacity:0;translate:0 10px}
+   body dialog[open]::backdrop{opacity:0}
+  }
+  .libraryActions,#toast{transition:opacity .15s,translate .15s,display .15s allow-discrete,overlay .15s allow-discrete}
+  .libraryActions.hidden,#toast.hidden{opacity:0;translate:0 5px;pointer-events:none}
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ body dialog,body dialog::backdrop,body #youtubeDialog #youtubeResults>.youtubeResult,
+ :root body .liveChord #livePiano .live-key.pressed{transition:none!important;animation:none!important}
+}
+@media screen{
+ .libraryActions[inert]{pointer-events:none}
+ #csStorageOverview #csRefreshStorage:disabled{opacity:.8}
+ #youtubeDialog .ytUnavailable:is(:hover,:focus-visible) button{opacity:.78}
+ #youtubeDialog .youtubeResult:has(.ytUnavailable:is(:hover,:focus-visible)) .ytReason{text-decoration:underline;text-underline-offset:3px}
+}
+
+/* 2.6.4 — share the transpose/capo well, with no lower rim light. */
+@media screen {
+ :root body :is(main,dialog,.sidebar,.libraryActions,#workspace,#producerTools,#soundPage,#chordCatalog)
+ button:not(.primary,.cell,.soundPianoKey,.soundNote,.calcKey,.songItem,.libraryMore,.viewTabs button,.control:has(#capoValue,#transValue) button,.historyChip button,.selected,.active,[aria-pressed=true],#play,#coverTile,.videoTool,.diagram,.miniDiagram,.destructive){
+  background:var(--well);border-color:transparent;
+  box-shadow:var(--press-shadow)!important;
+ }
+ :root body :is(main,dialog,.sidebar,.libraryActions) button:enabled:not(.cell,.soundNote,.calcKey,.soundPianoKey,#coverTile,.videoTool):hover{
+  transform:none;filter:none;color:var(--green)
+ }
+ :root body :is(main,.sidebar,dialog) button.primary:enabled:hover{color:var(--active-text);filter:brightness(.97)}
+ :root body :is(main,.sidebar,dialog) button:enabled:not(.cell,.soundNote,.calcKey,.soundPianoKey,#coverTile,.videoTool):active{
+  transform:scale(.97);box-shadow:var(--press-deep)!important
+ }
+ :root body :is(#workspace,#manageDialog,dialog,main,.sidebar) select,
+ :root body :is(main,dialog,.sidebar) input:not([type=radio],[type=checkbox],[type=range],[type=file]){
+  background:var(--well)!important;border-color:transparent!important;
+  color:var(--text);border-radius:18px!important;box-shadow:var(--press-shadow)!important;
+ }
+ :root body #workspace .toolrow .control select{min-height:32px;padding-inline:10px;cursor:pointer}
+ :root body :is(main,dialog,.sidebar) :is(select,input:not([type=range])):focus-visible{
+  outline:2px solid var(--accent-border);outline-offset:1px
+ }
+ :root body :is(main,dialog,.sidebar) select:hover{color:var(--green)}
+ :root body :is(main,dialog,.sidebar) select:open{box-shadow:var(--amber-well)!important}
+ @supports (appearance:base-select){
+  body select:not(.appbar *)::picker(select){
+   padding:6px;background:var(--well);box-shadow:var(--press-shadow),0 9px 20px #0002;
+   border:1px solid var(--line);border-radius:18px
+  }
+  body select:not(.appbar *) option{background:transparent;border-radius:14px}
+  body select:not(.appbar *) option:enabled:hover{background:var(--control)}
+  body select:not(.appbar *) option:checked{background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent-border);color:var(--green)}
+ }
+ :root body :is(.sidebar,#soundPage) .drop{background:var(--well);border:1px dashed var(--line);box-shadow:var(--press-shadow);border-radius:18px}
+ :root body :is(.sidebar,#soundPage) .drop:is(:hover,.drag){border-color:var(--accent-border);background:var(--accent-soft)}
+ :root body :is(#producerTools,#chordCatalog,#soundPage) :is(.theoryPanel,.catalogPanel,.soundInput,.soundViewer){
+  border-radius:22px;box-shadow:none;border:1px solid var(--line)
+ }
+ :root body #producerTools :is(.pitchPicker,.pitchResult,.pitchPresets,.circleDetail),
+ :root body :is(#chordCatalog .catalogDetail,#soundPage .soundInspect){
+  background:var(--well);border:0;box-shadow:var(--press-shadow);border-radius:17px;padding:14px
+ }
+ :root body #producerTools .circleDetails{background:none;border:0;box-shadow:none}
+ #producerTools .pitchPresets>div{margin-top:8px}
+ #producerTools .pitchPresets button{background:var(--panel)!important}
+ #producerTools .calcPiano{border-radius:13px;padding:5px;background:var(--side)}
+ #producerTools .calcPiano .calcKey{border-radius:5px 5px 9px 9px!important}
+ #producerTools .calcPiano .calcKey.black{border-radius:4px 4px 7px 7px!important}
+ #producerTools .calcPiano .calcKey.selected,#producerTools .calcOct.selected{background:var(--sf-fill)!important;color:var(--active-text)!important;box-shadow:var(--amber-well)!important}
+ #producerTools .toolTag{border-radius:15px;padding:5px 10px}
+ #producerTools .calcOct:not(.selected){background:var(--panel)!important}
+ #producerTools .theoryHeading{border:0}
+ /* The track retains its existing fill percentage and media clock. */
+ :root body input[type=range]{border-radius:99px!important;box-shadow:inset 0 1px 2px #0003}
+ :root body input[type=range]::-webkit-slider-thumb{
+  appearance:none;width:15px!important;height:15px!important;border-radius:50%!important;
+  background:var(--sf-fill)!important;border:2px solid var(--panel)!important;
+  box-shadow:0 0 0 1px var(--accent-border)!important;cursor:grab;transition:scale .14s
+ }
+ :root body input[type=range]:hover::-webkit-slider-thumb{scale:1.12}
+ :root body input[type=range]:active::-webkit-slider-thumb{scale:1.18;cursor:grabbing}
+ :root body input[type=range]::-moz-range-thumb{
+  width:12px!important;height:12px!important;border-radius:50%!important;background:var(--sf-fill)!important;
+  border:2px solid var(--panel)!important;box-shadow:0 0 0 1px var(--accent-border)!important;cursor:grab
+ }
+ /* Non-auto scrollbar properties disable the WebKit pseudo-elements in Chromium. */
+ /* One-pixel outlines preserve the beat geometry and leave the downbeat stronger. */
+ :root,:root[data-theme=dark]{--beat-edge:#515963;--rail-ink:#cd995e;--rail-hover:#f1b46c}
+ :root[data-theme=light]{--beat-edge:#b9b6af;--rail-ink:#ad7437;--rail-hover:#85501a}
+ :root body #workspace #grid>.cell:is(:hover,.active){border-color:var(--accent-border)!important}
+ :root body dialog :is(.presetBox,.engineGuide,.rhythmGuide,.engineAvailability,.syncCalibration,
+    .guideItem,.importGuide,.qualityNote,.storageDetails,.taskProgressBox,.playlistWarning){
+  border-radius:17px;
+ }
+ :root body #settings .presetBox{padding:14px;gap:10px}
+ :root body #settings .presetButtons button{border-radius:15px!important}
+ :root body #settings .syncCalibration{background:var(--panel2);padding:13px}
+ :root body dialog :is(.dialogHead,.manageHeader){border-radius:17px 17px 0 0}
+ :root,:root body *:not(.appbar,.appbar *){scrollbar-width:thin!important;scrollbar-color:var(--rail-ink) transparent!important}
+ @supports selector(::-webkit-scrollbar){
+  :root,:root body *:not(.appbar,.appbar *){scrollbar-width:auto!important;scrollbar-color:auto!important}
+  :root::-webkit-scrollbar,:root body *::-webkit-scrollbar{width:11px;height:11px}
+  :root::-webkit-scrollbar-track,:root body *::-webkit-scrollbar-track,:root body *::-webkit-scrollbar-corner{background:transparent}
+  :root::-webkit-scrollbar-thumb,:root body *::-webkit-scrollbar-thumb{
+   border-radius:99px;border:3px solid transparent;background:var(--rail-ink);background-clip:padding-box;min-height:30px;min-width:30px
+  }
+  :root::-webkit-scrollbar-thumb:hover,:root body *::-webkit-scrollbar-thumb:hover{background:var(--rail-hover);background-clip:padding-box}
+  :root body *::-webkit-scrollbar-thumb:horizontal{background:color-mix(in srgb,var(--muted) 62%,transparent);background-clip:padding-box}
+  :root::-webkit-scrollbar-button,:root body *::-webkit-scrollbar-button{display:none;width:0;height:0}
+ }
+}
+@media screen{
+ #soundPage #soundDrop{border-radius:18px;box-shadow:var(--press-shadow);background:var(--well)}
+ #soundPage #soundDrop:is(:hover,.drag){background:var(--accent-soft);border-color:var(--accent-border)}
+}
+
+@media screen{
+ :root body #manageDialog .engineRow,:root body #manageDialog .manageBlock,
+ :root body #manageDialog .engineMenu,:root body #manageDialog .settingsNav button,
+ :root body dialog .close{border-radius:16px!important}
+ :root body #manageDialog .engineRowActions summary{border-radius:50%}
+ :root body #manageDialog .engineMenu .buttonLink{border-radius:14px;box-shadow:var(--press-shadow)}
+}

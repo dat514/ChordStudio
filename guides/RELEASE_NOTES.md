@@ -1,36 +1,18 @@
-# ChordStudio v2.5.2 — Studio, Pitch & Storage Update
+# ChordStudio v2.6.4 — Soft Contrast
 
-Cumulative update from v2.4.0, including the v2.5.0 beta and v2.5.1–2.5.2 hotfixes.
+27/12/2026 · Windows 10/11 x64 · Từ v2.6.3
 
-## New / Mới
-- Restored LV-Chordia alongside BTC (default) and ChordNet. Added Beat This! final0 with optional experimental CASM.
-- Added Basic Pitch ONNX for polyphonic notes and TorchCREPE full for monophonic pitch; DSP (YIN and harmonic dictionary) stays available.
-- Read-only Melodyne-inspired pitch view with note blobs, pitch contours, Hz/cents, zoom, pan and DAW-style Space playback.
-- Sound Analyzer now reports duration, note count, distinct pitches, peak/RMS dBFS and analysis sample rate even when no stable pitch is found. Short pitched one-shots receive duration-adaptive note filtering.
-- Bilingual startup selector (English / Tiếng Việt) with saved language, ChordStudio branding and three launch modes.
-- New Windows x64 Go launcher with private runtime bootstrap, consent, pinned SHA-256 verification and reuse of existing data/runtime. No system-wide Python installation intended; Internet is needed for first setup.
-- Engine model guides explain strengths, limitations, suitable material and device support. Estimated download and installed sizes are displayed before installation.
-- Settings → Storage shows total managed bytes, segmented usage bar, per-engine sizes, drive free space, runtime, application cache, song data, tools, profiles and logs. Refresh recalculates the inventory. Delete managed models or songs/video cache with confirmation; reused external folders are protected.
-- Updated bilingual README, GitHub Pages, SEO, favicon links, app icon resources, source structure and Windows build workflow.
+## Tiếng Việt
 
-## Fixed / Sửa lỗi
-- Fixed pip `option progress-bar: invalid choice: 'raw'` by selecting a progress mode supported by the installed pip; resume incomplete model environments.
-- Replaced the compatibility-repacked launcher that Windows could refuse with a freshly compiled Windows x64 launcher.
-- Passed application ICO to the native window and set ChordStudio AppUserModelID to address the Python icon issue; actual Windows taskbar icon still needs verification.
-- Fixed Sound Analyzer API `name 'external_engines' is not defined` (affected both AI and DSP).
-- Re-enable Sound Analyzer controls after failed requests; report actual AI/DSP method and visible fallback diagnostics.
-- Refresh capability state after model installation/verification; no intended app restart required for refreshed engine availability.
-- Improved short sample pitch detection and distinguish a genuine no-pitch result from a failed request. Do not invent major/minor keys for one note or silence.
-- Addressed local-audio chord seek drift with normalized PCM playback/analysis timeline, single seek owner and stable score labels. Re-analyze older affected local tracks if needed.
-- Improved bounded engine menus, state-aware install buttons, library search/export, playback controls and interface transitions.
+- Bo góc 17 px cho sáu khung trong Dò & căn nhịp, gồm chọn nhanh, hướng dẫn engine, hai phần gợi ý nhịp, trạng thái engine và căn chỉnh độ trễ. Áp dụng cùng kiểu cho các khung hướng dẫn, cảnh báo playlist, tiến trình và chi tiết lưu trữ.
+- Thanh cuộn dọc dùng màu hổ phách trên nền tối và nâu hổ phách trên nền sáng. Cập nhật màu thanh cuộn trên website.
+- Ô hợp âm có viền 1 px rõ hơn. Vạch đầu nhịp vẫn nổi bật và ô đang phát giữ màu vàng. Không đổi kích thước ô, thứ tự phách, đồng bộ phát nhạc hay model.
+- Cập nhật README, mô tả và ảnh minh họa trên web Việt/Anh.
 
-## Setup / Cài đặt
-- Windows 10/11 x64. Download `ChordStudio_v2.5.2.exe`, choose storage and approve private runtime setup if requested. Optional AI models are downloaded separately, not included in the EXE.
-- Keep existing Models, runtime and library. Basic Pitch may request a separate legacy Python 3.10 runtime; other supported engines use isolated environments. WebView2 is experimental; standalone Edge/Chrome is recommended.
-- Storage estimates are planning ranges including dependencies, not exact download sizes. The app does not scan the entire disk or delete arbitrary system files.
+## English
 
-## Validation before publishing / Kiểm thử trước khi đăng
-- 57 Python tests passed (including real local HTTP DSP requests, short pitched/silent samples, model install compatibility, and managed storage accounting).
-- Chromium UI tests through a real HTTP bridge passed: D# 80 ms WAV, silence, storage Refresh after a file change. Test screenshots use synthetic audio and test storage files, not an AI accuracy benchmark.
-- Windows x64 Go cross-build and embedded payload checks passed. This build is unsigned. No clean Windows installation, actual AI inference or WebView2 execution was available in the build environment. The user reported successful Basic Pitch package installation on the preceding hotfix, not a completed neural inference test.
-- Retest the exact sample that previously failed and first-run bootstrap on a clean Windows PC before marking the release stable. If either fails, publish as a draft/prerelease or withhold publication.
+Rounded analysis and guidance panels, theme-aware amber scrollbars and clearer one-pixel chord outlines. Beat positions, timing and analysis engines are unchanged.
+
+## Kiểm thử / Verification
+
+61 Python tests passed. Chromium checks covered six viewport sizes, both themes, computed panel radii and scrollbar colors. Screenshots were inspected with scrollbars visible. The Windows x64 executable was cross-built on Linux and is unsigned. It has not been run on Windows. YouTube checks use fixtures. GitHub and GitHub Pages have not been published.

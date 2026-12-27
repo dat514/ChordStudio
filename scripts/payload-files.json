@@ -51,6 +51,8 @@
   "web/score-desk.css",
   "web/sound.css",
   "web/sound.js",
+  "web/soft.css",
+  "web/soft-icons.js",
   "web/storage-overview.css",
   "web/storage-overview.js",
   "web/studio.css",
