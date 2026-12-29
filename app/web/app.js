@@ -97,7 +97,15 @@ function renderAll(){
     const meaning=l==='N'?restLabel+tr(' · Nghỉ phần đệm; audio có thể vẫn có tiếng',' · Rest for accompaniment; audio may still contain sound'):changed?l:l+tr(' · Giữ hợp âm',' · Hold chord');
     const endText=ending?tr(' · Kết thúc bài',' · End of track'):'';
     b.title=`${fmt(c.start)} · ${meaning} · ${c.bar>0?tr('Ô nhịp ','Bar ')+c.bar:tr('Mở đầu','Intro')} · ${tr('Gốc','Original')}: ${transform(raw(i),transpose,false)}${low?' · '+tr('Cần kiểm tra','Review confidence'):''}${endText}`;
-    b.setAttribute('aria-label',`${tr('Ô phách','Beat cell')} ${i+1}: ${meaning}${low?' · '+tr('Cần kiểm tra','Review confidence'):''}${endText}`);
+    const section=sectionStarts.get(i),sectionLabel=section?String(section.label||'Part'):'';
+    if(section){
+      const marker=el('small','section-start-marker',sectionLabel);
+      marker.dataset.kind=sectionNodes.get(i).dataset.kind;
+      marker.dataset.label=sectionLabel;marker.title=sectionLabel;
+      marker.setAttribute('aria-hidden','true');marker.hidden=true;b.append(marker);
+      b.title+=' · '+sectionLabel;
+    }
+    b.setAttribute('aria-label',`${tr('Ô phách','Beat cell')} ${i+1}: ${meaning}${low?' · '+tr('Cần kiểm tra','Review confidence'):''}${endText}${sectionLabel?' · '+sectionLabel:''}`);
     b.dataset.i=i;b.dataset.chord=l;b.dataset.printed=text;b.type='button';b.onclick=()=>{if(editing)openEdit(i);else{seekCell(i);if(!playbackRequested())play(false)}};
     if(b.classList.contains('end-bar'))b.append(el('span','endMark'));
     fragment.append(b);cellNodes.push(b);prev=l;
@@ -162,17 +170,32 @@ function layoutGrid(){
   grid.style.setProperty('--cols',plan.cols);grid.style.setProperty('--colsMobile',plan.cols);
   grid.style.setProperty('--cell-height',height+'px');
   grid.style.setProperty('--cell-font',Math.round(Math.max(11,Math.min(19,tile*.30)))+'px');
-  grid.style.gridTemplateRows=plan.rows.map(r=>r.gap?'7px':'var(--cell-height)').join(' ');
+  grid.style.gridTemplateRows=`repeat(${plan.rows.length},var(--cell-height))`;
   for(let i=0;i<cellNodes.length;i++){
     const p=plan.positions[i],cell=cellNodes[i];if(!p||!cell)continue;
     cell.style.gridRow=`${p.row+1} / span 1`;
-    cell.style.gridColumn=`${p.col+1+(gutter?1:0)} / span ${p.span}`;
+    cell.style.gridColumn=`${p.col+1+(gutter?1:0)} / span 1`;
     cell.classList.toggle('row-first',p.col===0);
+    const marker=cell.querySelector('.section-start-marker');
+    if(marker){
+      const mid=plan.midRowStarts.has(i);
+      marker.hidden=!mid;cell.classList.toggle('has-section-marker',mid);
+      const full=marker.dataset.label;
+      const short=full.replace(/^(Intro|Verse|Chorus|Bridge|Outro|Part)\s*/i,m=>m[0].toUpperCase());
+      marker.textContent=tile<64?short:full;
+    }
     // Shrink long chord spellings to fit the existing beat, without moving it.
     const longest=Math.max(3,String(cell.dataset.chord||'').length);
     cell.style.setProperty('--name-scale',String(Math.min(1,3.6/longest))); 
   }
-  for(const [i,h] of sectionNodes){const r=plan.headRows.get(i);if(!r)continue;h.style.gridColumn='1';h.style.gridRow=`${r.first+1} / ${r.last+2}`;h.classList.toggle('short-section',r.first===r.last);}
+  for(const [i,h] of sectionNodes){
+    const r=plan.headRows.get(i);
+    // Short mid-row sections may have no row-start ribbon. Their exact
+    // boundary is still visible on the corresponding source beat.
+    h.hidden=!r;h.style.display=r?'':'none';
+    if(!r){h.style.gridRow='';h.style.gridColumn='';continue;}
+    h.style.gridColumn='1';h.style.gridRow=`${r.first+1} / ${r.last+2}`;h.classList.toggle('short-section',r.first===r.last);
+  }
   if(oldCols>0&&oldCols!==plan.cols&&anchor>=0&&cellNodes[anchor])grid.scrollTop=cellNodes[anchor].offsetTop;
 }
 function updatePageInfo(){if(!data)return;const c=data.cells[active];if(c)$('gridPosition').textContent=`${active+1} / ${data.cells.length} ${tr('ô','cells')} · ${c.bar>0?tr('Ô nhịp ','Bar ')+c.bar:'Intro'}`;const g=$('grid');$('prevPage').disabled=g.scrollTop<=1;$('nextPage').disabled=g.scrollTop+g.clientHeight>=g.scrollHeight-1;}

@@ -35,42 +35,34 @@ function isScoreBarStart(cells,i){
 }
 if(typeof module!=='undefined')module.exports.isScoreBarStart=isScoreBarStart;
 
-// Pure layout: pack whole measures into rows, with no synthetic beat cells or
-// CSS auto-placement. An irregular long bar gets its own row if necessary.
+// A continuous score: every original cell occupies exactly one column.
+// Neither irregular downbeats nor section cuts consume columns or rows.
+// A ribbon describes the section active at each row's first beat; a new
+// section that begins within a row is marked on its exact original cell.
 function planScoreRows(cells,sections,perBar,bars){
   perBar=Math.max(1,Math.floor(perBar));bars=Math.max(1,Math.floor(bars));
+  const cols=perBar*bars;
   const starts=new Set(sections.map(s=>s.startCell).filter(i=>Number.isInteger(i)&&i>=0&&i<cells.length));
-  const boundaries=[0];
-  for(let i=1;i<cells.length;i++){
-    if(starts.has(i)||isScoreBarStart(cells,i))boundaries.push(i);
-  }
-  boundaries.push(cells.length);
-  const groups=[];
-  for(let j=0;j+1<boundaries.length;j++){
-    const first=boundaries[j],end=boundaries[j+1],n=end-first;if(!n)continue;
-    groups.push({first,end,slots:Math.ceil(n/perBar)*perBar});
-  }
-  const cols=Math.max(perBar*bars,...groups.map(g=>g.slots));
-  const positions=[],headRows=new Map(),rows=[];let row=-1,col=0,head=null;
-  function addRow(gap=false){row++;col=0;rows.push({gap,used:0});}
-  for(const g of groups){
-    const n=g.end-g.first,sectionStart=starts.has(g.first);
-    if(sectionStart){
-      if(head!==null)headRows.get(head).last=row;
-      head=g.first;if(row>=0)addRow(true);addRow();headRows.set(head,{first:row,last:row});
-    }else if(row<0||col+g.slots>cols){addRow();}
-    // Tracked downbeats need not be perBar beats apart. Divide the reserved
-    // columns among the actual source beats. Adjacent beats share a boundary.
-    // Never fabricate a seek target, or extend the final partial bar.
-    const extent=g.end===cells.length?n:g.slots;
-    for(let j=0;j<n;j++){
-      const left=Math.round(j*extent/n),right=Math.round((j+1)*extent/n);
-      positions[g.first+j]={row,col:col+left,span:right-left};
+  const positions=[],headRows=new Map(),rows=[],midRowStarts=new Set();
+  let head=null;
+  for(let i=0;i<cells.length;i++){
+    const row=Math.floor(i/cols),col=i%cols;
+    if(starts.has(i)){
+      head=i;
+      if(col!==0)midRowStarts.add(i);
     }
-    col+=extent;rows[row].used=col;
-    if(head!==null)headRows.get(head).last=row;
+    if(col===0){
+      rows.push({gap:false,used:0});
+      if(head!==null){
+        const existing=headRows.get(head);
+        if(existing)existing.last=row;
+        else headRows.set(head,{first:row,last:row});
+      }
+    }
+    positions.push({row,col,span:1});
+    rows[row].used++;
   }
-  return {cols,positions,headRows,rows};
+  return {cols,positions,headRows,rows,midRowStarts};
 }
 // Normalise legacy accidentals for display only; never alter stored edits.
 function accidentalText(s){return String(s??'').trim().replace(/♯/g,'#').replace(/♭/g,'b');}

@@ -3,15 +3,37 @@
   <h1>ChordStudio</h1>
   <p><strong>Listen. Analyze. Make music.</strong></p>
   <p>AI chord recognition · Beat tracking · Sample pitch analysis</p>
-  <p><a href="https://github.com/dat514/ChordStudio/releases/download/v2.6.6/ChordStudio_v2.6.6.exe"><strong>Download v2.6.6 for Windows</strong></a> &nbsp; | &nbsp; <a href="https://dat514.github.io/ChordStudio/">Website</a> &nbsp; | &nbsp; <a href="https://github.com/dat514/ChordStudio/releases">Releases</a></p>
+  <p><a href="https://github.com/dat514/ChordStudio/releases/download/v2.6.8/ChordStudio_v2.6.8.exe"><strong>Download v2.6.8 for Windows</strong></a> &nbsp; | &nbsp; <a href="https://dat514.github.io/ChordStudio/">Website</a> &nbsp; | &nbsp; <a href="https://github.com/dat514/ChordStudio/releases">Releases</a></p>
   <p>Windows 10/11 x64 · Local processing · Optional AI models</p>
 </div>
 
 [Tiếng Việt](guides/README.vi.md) · [English](guides/README.en.md) · [Model setup](guides/MODEL_SETUP.md) · [Changelog](CHANGELOG.md)
 
-![ChordStudio v2.6.6 workspace](docs/images/analysis-dark.png)
+![ChordStudio v2.6.8 workspace](docs/images/analysis-dark.png)
 
-## What's new in v2.6.6 / Có gì mới
+## What's new in v2.6.8 — Continuous Grid / Có gì mới
+
+- **Continuous grid** — Every real beat occupies exactly one equal-sized cell. Rows fill from left to right, including irregular bars, pickups and estimated section cuts. Only the final row may be incomplete.
+- **Section labels** — The left ribbon still shows the section active at the first beat of a row. A section that starts mid-row has a small colored label on its exact starting beat. Downbeat lines remain at the detected beat; no artificial beats, stretched cells or extra blank rows.
+- **Playback** — Saved analyses, chord edits, timestamps, MIDI, original library keys and playback indices are unchanged. No re-analysis is required for this display fix.
+
+- **Bảng hợp âm liên tục** — Mỗi phách thật chiếm đúng một ô đồng đều. Xếp kín từ trái sang phải, kể cả nhịp bất thường, phách lấy đà hoặc điểm chia đoạn. Chỉ hàng cuối bài có thể chưa đủ ô.
+- **Nhãn phân đoạn** — Giữ dải nhãn dọc bên trái theo phân đoạn tại phách đầu hàng. Nếu Intro/Verse/Chorus bắt đầu giữa hàng, nhãn màu nhỏ hiện tại đúng ô bắt đầu. Vạch đầu nhịp vẫn ở đúng phách, không thêm phách giả, kéo giãn ô hay tạo hàng trống.
+- **Phát nhạc** — Giữ nguyên dữ liệu đã lưu, chỉnh sửa hợp âm, thời điểm phát, MIDI, tông gốc và chỉ số đang phát. Không cần phân tích lại vì lỗi hiển thị.
+
+![Continuous grid / Bảng hợp âm liên tục](docs/images/grid-continuous-dark.png)
+
+## v2.6.7 — Grid Stability (historical / bản trước)
+
+- **Grid** — Every real beat occupies exactly one column, including irregular measures and section cuts. Long measures wrap without widening the entire grid. Unused space can remain at row ends.
+- **Playback** — Original timestamps, beat indices, section labels, edits and MIDI are unchanged. Held chords and N.C. keep their existing meaning. The original key remains visible in the library.
+
+- **Bảng hợp âm** — Mỗi phách thật chiếm đúng một cột, kể cả ô nhịp bất thường hoặc điểm chia đoạn. Ô nhịp quá dài tự xuống hàng, không làm rộng cả bảng. Cuối hàng có thể còn khoảng trống.
+- **Phát nhạc** — Giữ nguyên thời gian, chỉ số phách, nhãn phân đoạn, chỉnh sửa hợp âm và MIDI. Ô giữ hợp âm, N.C. và tông gốc trong thư viện vẫn hoạt động như trước.
+
+![Irregular beat grid — v2.6.7 demo](docs/images/grid-irregular-dark.png)
+
+## v2.6.6 — Chord Grid & Keys (historical / bản trước)
 
 - **Grid / Bảng hợp âm** — Real beat cells fill each irregular measure without adding playback steps. Các ô thật lấp kín từng ô nhịp, giữ nguyên thời điểm phát. Ô có viền nhưng không có chữ là phách giữ hợp âm trước. N.C. nghĩa là không nhận diện được hợp âm.
 - **Library / Thư viện** — The sidebar and local results show the original estimated key, independent of transpose. Tông gốc hiển thị theo dạng C, F#m. Dấu — cho biết chưa có tông đáng tin cậy.
@@ -69,7 +91,7 @@ ChordStudio giúp bạn nghe, dò hợp âm, theo dõi nhịp và kiểm tra cao
 
 ## Quick start / Bắt đầu
 
-1. Download `ChordStudio_v2.6.6.exe` for Windows 10/11 x64. Select a storage folder; if needed, approve automatic private Python 3.12 and audio-library setup. Internet is required for first setup; no system-wide Python installation or PATH edits are intended. Choose English or Vietnamese and a window mode.
+1. Download `ChordStudio_v2.6.8.exe` for Windows 10/11 x64. Select a storage folder; if needed, approve automatic private Python 3.12 and audio-library setup. Internet is required for first setup; no system-wide Python installation or PATH edits are intended. Choose English or Vietnamese and a window mode.
 2. In **Settings → Engine**, install or verify BTC and Beat This!; use a verified engine. Select **Apply** on the recommended configuration if appropriate.
 3. Open a song or authorized YouTube video. Review the chord grid and export MIDI when needed.
 4. For Sound Analyzer, install Basic Pitch and CREPE full under **Pitch / Sound Analyzer**, then choose AI-first. Use Mono for vocals or bass and Poly for chords. The app reports actual method and fallbacks.
@@ -99,7 +121,7 @@ See [installation details](guides/MODEL_SETUP.md). First setup and downloads may
 
 ![Short pitched sample — real DSP test](docs/images/sound-metrics-dark.png)
 
-## Screenshots / Ảnh minh họa · v2.6.6
+## Screenshots / Ảnh minh họa · v2.6.8
 
 Ảnh chụp dùng dữ liệu minh họa. Sound Analyzer chạy DSP trên tệp WAV thử nghiệm. / Demo data is shown. The pitch views use DSP measurements from test WAV files.
 
@@ -132,7 +154,7 @@ ChordStudio/
 └── README.md
 ```
 
-This ZIP contains the application source, new launcher, build workflow and documentation. It is not a verified clone of every historical upstream file. Preserve the repository history, license and any unrelated files. Follow [publishing instructions](guides/PUBLISH.md); use migration dry-run before removing old root modules.
+This source ZIP is based on the complete tracked v2.6.6 snapshot of the upstream repository, verified against its Git tree entries. It does not include Git history, model weights or local data. Preserve the repository history, license and any unrelated files. Follow [publishing instructions](guides/PUBLISH.md); use migration dry-run before removing old root modules.
 
 ## Development
 

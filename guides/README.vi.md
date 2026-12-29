@@ -53,7 +53,22 @@ Các nút và danh sách chọn dùng bóng lõm như cụm Capo. Hình thức m
 
 Trong Dò & căn nhịp, các khung gợi ý và trạng thái engine được bo góc. Màu thanh cuộn dọc và viền ô hợp âm đổi theo giao diện sáng hoặc tối.
 
-## v2.6.6 — Chord Grid & Keys
+## v2.6.8 — Continuous Grid
+
+- **Bảng hợp âm liên tục** — Mỗi phách thật chiếm đúng một ô đồng đều. Xếp kín từ trái sang phải, kể cả nhịp bất thường, phách lấy đà hoặc điểm chia đoạn. Chỉ hàng cuối bài có thể chưa đủ ô.
+- **Nhãn phân đoạn** — Giữ dải nhãn dọc bên trái theo phân đoạn tại phách đầu hàng. Nếu Intro/Verse/Chorus bắt đầu giữa hàng, nhãn màu nhỏ hiện tại đúng ô bắt đầu. Vạch đầu nhịp vẫn ở đúng phách, không thêm phách giả, kéo giãn ô hay tạo hàng trống.
+- **Phát nhạc** — Giữ nguyên dữ liệu đã lưu, chỉnh sửa hợp âm, thời điểm phát, MIDI, tông gốc và chỉ số đang phát. Không cần phân tích lại vì lỗi hiển thị.
+
+![Continuous grid / Bảng hợp âm liên tục](../docs/images/grid-continuous-dark.png)
+
+## v2.6.7 — Grid Stability (historical / bản trước)
+
+- **Bảng hợp âm** — Mỗi phách thật chiếm đúng một cột, kể cả ô nhịp bất thường hoặc điểm chia đoạn. Ô nhịp quá dài tự xuống hàng, không làm rộng cả bảng. Cuối hàng có thể còn khoảng trống.
+- **Phát nhạc** — Giữ nguyên thời gian, chỉ số phách, nhãn phân đoạn, chỉnh sửa hợp âm và MIDI. Ô giữ hợp âm, N.C. và tông gốc trong thư viện vẫn hoạt động như trước.
+
+![Uniform beat cells / Ô phách đồng đều](../docs/images/grid-irregular-dark.png)
+
+## v2.6.6 — Chord Grid & Keys (historical / bản trước)
 
 
 - Sửa khoảng hở trong hàng khi số phách giữa các vạch đầu nhịp khác với nhịp đã chọn hoặc khi ranh giới đoạn cắt ngang ô nhịp. Các ô thật được giãn theo số cột cần dùng. Không thêm phách giả, không sửa hợp âm, thời gian phát, dữ liệu chỉnh sửa hoặc MIDI.
@@ -62,7 +77,7 @@ Trong Dò & căn nhịp, các khung gợi ý và trạng thái engine được b
 - Bài cũ thiếu tông trong thông tin tóm tắt sẽ đọc lại kết quả phân tích trên máy. Nếu không có tông xác định, hiển thị dấu —.
 
 
-## Ảnh minh họa · v2.6.6
+## Ảnh minh họa · v2.6.8
 
 ### Thư viện và tông gốc
 

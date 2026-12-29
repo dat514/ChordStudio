@@ -33,7 +33,7 @@ with sync_playwright() as p:
  mockjs=html.new_tag('script');mockjs.string='window.fetch=async (u)=>new Response(JSON.stringify(('+json.dumps(fake)+')[String(u).split("/api/").pop()]||{}),{status:200,headers:{"Content-Type":"application/json"}});';html.head.insert(0,mockjs)
  page.set_content(str(html));page.wait_for_timeout(700)
 
- page.evaluate("""()=>{song={id:'test',filename:'Test.wav',name:'Grid test',ready:true};let sizes=[4,4,4,4,5,4,3,4,2,2,2,2,4,3,4,4,4,4,4,4,4,4,4,4];let cells=[],i=0;for(let [bar,n] of sizes.entries()){for(let j=0;j<n;j++){cells.push({start:i*.5,end:(i+1)*.5,bar:bar+1,beat:i,beatInBar:j+1,subbeat:0,downbeat:j===0,chord:['F#','G#','A#m','C#'][bar%4],confidence:null,alternatives:[]});i++}}data={duration:i*.5,bpm:120,offset:0,meter:4,subdivision:1,downbeat:0,beatConfidence:.9,tempoCandidates:[120],key:{name:'F# major',relative:'Bb minor'},engine:'BTC (CPU)',waveform:Array(1000).fill(.2),sections:[{startCell:0,endCell:17,label:'Intro'},{startCell:17,endCell:24,label:'Verse 1'},{startCell:24,endCell:40,label:'Chorus 1'},{startCell:40,endCell:56,label:'Verse 2'},{startCell:56,endCell:i,label:'Chorus 2'}],detectedDownbeats:cells.filter(c=>c.downbeat).map(c=>c.beat),cells};show('empty',false);show('workspace');setView('grid');renderAll()}""")
+ page.evaluate("""()=>{song={id:'test',filename:'Test.wav',name:'Grid test',ready:true};let sizes=[4,4,4,4,5,4,3,4,2,2,2,2,4,3,4,4,4,4,4,4,4,4,4,4,33,1,4];let cells=[],i=0;for(let [bar,n] of sizes.entries()){for(let j=0;j<n;j++){cells.push({start:i*.5,end:(i+1)*.5,bar:bar+1,beat:i,beatInBar:j+1,subbeat:0,downbeat:j===0,chord:['F#','G#','A#m','C#'][bar%4],confidence:null,alternatives:[]});i++}}data={duration:i*.5,bpm:120,offset:0,meter:4,subdivision:1,downbeat:0,beatConfidence:.9,tempoCandidates:[120],key:{name:'F# major',relative:'Bb minor'},engine:'BTC (CPU)',waveform:Array(1000).fill(.2),sections:[{startCell:0,endCell:17,label:'Intro'},{startCell:17,endCell:24,label:'Verse 1'},{startCell:24,endCell:40,label:'Chorus 1'},{startCell:40,endCell:56,label:'Verse 2'},{startCell:56,endCell:i,label:'Chorus 2'}],detectedDownbeats:cells.filter(c=>c.downbeat).map(c=>c.beat),cells};show('empty',false);show('workspace');setView('grid');renderAll()}""")
  page.wait_for_timeout(400)
  result=page.evaluate("""()=>{const g=$('grid'),nodes=[...g.querySelectorAll('.cell')],rows={};const overlaps=[];for(let n of nodes){const r=n.getBoundingClientRect();let k=n.style.gridRow+'|'+n.style.gridColumnStart;rows[k]=(rows[k]||0)+1;}for(let i=0;i<nodes.length;i++){let a=nodes[i].getBoundingClientRect();for(let j=i+1;j<nodes.length;j++){let b=nodes[j].getBoundingClientRect();if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1)overlaps.push([i,j]);}}return {cols:getComputedStyle(g).gridTemplateColumns,rows:getComputedStyle(g).gridTemplateRows,overlaps,duplicateCoords:Object.entries(rows).filter(([k,v])=>v>1),key:$('key').textContent,first:nodes[0].textContent,active:nodes.filter(n=>n.classList.contains('active')).map(n=>n.dataset.i),rowData:nodes.map(n=>[n.dataset.i,n.style.gridRow,n.style.gridColumnStart,n.offsetTop,n.offsetHeight]).slice(0,45)}}""")
  assert not result['overlaps'] and not result['duplicateCoords'],result
@@ -44,9 +44,10 @@ with sync_playwright() as p:
   check=page.evaluate('''()=> {
    layoutGrid();
    const cells=Array.from(document.querySelectorAll('#grid>.cell'));
-   const holes=[],wrong=[],gap=parseFloat(getComputedStyle($('grid')).columnGap)||0;
+   const holes=[],wrong=[],sizes=[],spans=[],gap=parseFloat(getComputedStyle($('grid')).columnGap)||0;
    cells.forEach((cell,i)=>{
     const prev=cells[i-1],box=cell.getBoundingClientRect();
+    sizes.push([box.width,box.height]);spans.push(cell.style.gridColumnEnd);
     if(prev&&prev.style.gridRow===cell.style.gridRow){
      const distance=box.left-prev.getBoundingClientRect().right;
      if(Math.abs(distance-gap)>1)holes.push([i,distance]);
@@ -54,9 +55,10 @@ with sync_playwright() as p:
     updateActive(true,data.cells[i].start);
     if(!cell.classList.contains('active')||Number(cell.dataset.i)!==i)wrong.push(i);
    });
-   return {holes,wrong,count:cells.length,expected:data.cells.length};
+   const widths=sizes.map(s=>s[0]),heights=sizes.map(s=>s[1]);
+   return {holes,wrong,count:cells.length,expected:data.cells.length,widthSpread:Math.max(...widths)-Math.min(...widths),heightSpread:Math.max(...heights)-Math.min(...heights),badSpans:spans.filter(s=>s!=='span 1')};
   }''')
-  assert check['count']==check['expected'] and not check['holes'] and not check['wrong'],check
+  assert check['count']==check['expected'] and not check['holes'] and not check['wrong'] and not check['badSpans'] and check['widthSpread']<1 and check['heightSpread']<1,check
   print('Irregular grid passed',width,check)
  browser.close()
 srv.shutdown()

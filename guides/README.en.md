@@ -48,14 +48,29 @@ Buttons and selectors share the Capo inset style. Dropdown list styling depends 
 
 Analysis guidance and engine status panels now have rounded corners. Vertical scrollbars and chord cell outlines adapt to the light and dark themes.
 
-## v2.6.6 — Chord Grid & Keys
+## v2.6.8 — Continuous Grid
+
+- **Continuous grid** — Every real beat occupies exactly one equal-sized cell. Rows fill from left to right, including irregular bars, pickups and estimated section cuts. Only the final row may be incomplete.
+- **Section labels** — The left ribbon still shows the section active at the first beat of a row. A section that starts mid-row has a small colored label on its exact starting beat. Downbeat lines remain at the detected beat; no artificial beats, stretched cells or extra blank rows.
+- **Playback** — Saved analyses, chord edits, timestamps, MIDI, original library keys and playback indices are unchanged. No re-analysis is required for this display fix.
+
+![Continuous grid / Bảng hợp âm liên tục](../docs/images/grid-continuous-dark.png)
+
+## v2.6.7 — Grid Stability (historical / bản trước)
+
+- **Grid** — Every real beat occupies exactly one column, including irregular measures and section cuts. Long measures wrap without widening the entire grid. Unused space can remain at row ends.
+- **Playback** — Original timestamps, beat indices, section labels, edits and MIDI are unchanged. Held chords and N.C. keep their existing meaning. The original key remains visible in the library.
+
+![Uniform beat cells / Ô phách đồng đều](../docs/images/grid-irregular-dark.png)
+
+## v2.6.6 — Chord Grid & Keys (historical / bản trước)
 
 
 - Irregular measures now distribute their columns across real beat cells. No artificial beats or timing changes. Blank bordered cells still indicate held chords.
 - The sidebar and analyzed-song results show searchable original keys. Missing metadata falls back to the saved analysis without modifying the recording or running inference again.
 
 
-## Screenshots · v2.6.6
+## Screenshots · v2.6.8
 
 ### Library and original keys
 

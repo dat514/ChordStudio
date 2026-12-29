@@ -8,7 +8,7 @@ set GOOS=windows
 set GOARCH=amd64
 set CGO_ENABLED=0
 pushd launcher
-go build -trimpath -ldflags="-s -w -H=windowsgui" -o ..\dist\ChordStudio_v2.6.6.exe .
+go build -trimpath -ldflags="-s -w -H=windowsgui" -o ..\dist\ChordStudio_v2.6.8.exe .
 set ERR=%ERRORLEVEL%
 popd
 exit /b %ERR%

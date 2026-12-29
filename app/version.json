@@ -1,6 +1,6 @@
 {
-  "version": "2.6.6",
+  "version": "2.6.8",
   "name": "ChordStudio Desktop",
   "channel": "stable",
-  "notes": "Chord Grid & Keys — fill gaps in irregular measures and show original keys in the library."
+  "notes": "Continuous Grid — pack every source beat continuously; mark section starts without row gaps."
 }

@@ -1,3 +1,69 @@
+# ChordStudio v2.6.8 — Continuous Grid
+
+29/12/2026 · Windows 10/11 x64 · Changes since v2.6.7
+
+## Tiếng Việt
+
+- Sửa tận gốc lỗi khoảng trống lớn ở giữa bài: trước đây v2.6.7 buộc cả ô nhịp hoặc phân đoạn mới xuống hàng, làm bỏ phí các cột còn lại. Bây giờ phách được xếp liên tục theo thứ tự, chỉ xuống hàng khi đã đủ số cột. Chỉ hàng cuối bài có thể chưa đủ ô.
+- Giữ mỗi phách thật đúng một ô, chiều rộng và chiều cao đồng đều. Không kéo giãn ô, chèn phách giả hoặc tạo hàng đệm ở ranh giới phân đoạn.
+- Vạch đầu nhịp giữ nguyên phách được nhận diện. Dải Intro/Verse/Chorus bên trái thể hiện phân đoạn tại đầu hàng; nếu đoạn mới bắt đầu giữa hàng, nhãn màu nhỏ nằm ở đúng ô bắt đầu, bên dưới tên hợp âm. Trên màn hình hẹp, nhãn được rút gọn để không che chữ.
+- Không thay đổi dữ liệu phân tích, thời gian phát, hợp âm gốc, chỉnh sửa, MIDI, N.C., ô giữ hợp âm hay tông gốc trong thư viện. Bài đã phân tích dùng ngay bố cục mới, không cần phân tích lại.
+- Cập nhật README chính từ v2.6.7, giữ toàn bộ lịch sử cũ; đồng bộ hướng dẫn Việt/Anh, GitHub Pages, metadata, link tải, ảnh demo, phiên bản launcher và workflow Windows. Giữ nguyên favicon, Google Search Console, BingSiteAuth.xml, robots.txt và sitemap.
+
+## English
+
+- Fix the remaining row-end gaps inside a song. Every real beat is placed in a continuous row-major grid, independent of irregular bar lengths or section boundaries. Only the final row can be incomplete.
+- Retain uniform cell dimensions, original downbeat positions, section ribbons and exact mid-row section markers. Do not invent beats or change timing, analysis results, edits, MIDI or library keys.
+- Update existing bilingual documentation, website, screenshots, release metadata and Windows build workflow; preserve site verification files and historical changelog.
+
+## Validation / Kiểm thử
+
+- 2,440 continuous-layout cases checked 499,951 source cells, plus 240 prior grid cases. No interior empty slots, stretched cells or displaced beat/section indices.
+- Reproduced the screenshot's 266-cell count and 65.22 BPM in a synthetic irregular timeline: v2.6.7 left 38 unused positions before the final row and 5 spacer rows; v2.6.8 left none.
+- Five distinct audio inputs (two full-length files and three excerpts/previews) were decoded and analyzed using the offline DSP feature/beat routines, then tested with their original and irregular-downbeat stress timelines. These are not BTC/Beat This inference tests. Audio files are not bundled.
+- Chromium: 80 layouts across 10 synthetic timelines and 5 audio-derived timelines plus irregular variants; 15,824 rendered cells; 2,512 active-cursor probes; maximum width/height spread 0.016/0.000 px; no interior holes, overlaps of section markers with chords/rests or JS errors.
+- 63 Python tests passed. Existing workspace suite passed at six viewport sizes, with WAV/WebM playback controls, navigation, library and dialogs. Both website languages, nine preview tabs, theme switching and mobile layout passed.
+- Windows x64 EXE cross-compiled from the updated Go launcher with verified app payload. Windows execution, actual affected audio, optional AI models and first-run setup are still unverified. Test on your Windows machine before publishing. No remote commit, release or Pages deployment was performed.
+
+---
+
+# ChordStudio v2.6.7 — Grid Stability
+
+29/12/2026 · Windows 10/11 x64 · Changes since v2.6.6
+
+## Tiếng Việt
+
+### Sửa lỗi bảng hợp âm
+- Sửa lỗi một số ô phách bị rộng gấp đôi hoặc hơn khi số phách thực tế trong ô nhịp khác nhịp đã chọn. Bản 2.6.6 chia các cột dự phòng cho số phách thật; bản 2.6.7 bỏ cơ chế kéo giãn đó, mỗi phách chiếm đúng một cột.
+- Giữ số cột theo mật độ hiển thị và kích thước cửa sổ. Ô nhịp bất thường dài hơn hàng tự xuống hàng, không làm thay đổi chiều rộng cả bảng.
+- Các phách trong cùng hàng nằm liên tiếp, không thêm ô phách giả hoặc ô có thể tua tới sai thời điểm. Phần dư cuối hàng hoặc cuối phân đoạn có thể để trống để giữ các ô nhịp và nhãn phân đoạn.
+- Giữ nguyên thứ tự phách, mốc phát, vạch đầu nhịp, Intro/Verse/Chorus, ô đang phát, chỉnh sửa hợp âm, N.C., ô giữ hợp âm và dữ liệu MIDI. Không thay thuật toán AI nhận diện hợp âm; không cần phân tích lại chỉ vì lỗi hiển thị. Tông gốc trong thư viện của v2.6.6 vẫn giữ nguyên.
+
+### Website, mã nguồn và phát hành
+- Cập nhật README chính từ README v2.6.6; giữ nội dung cũ và lịch sử changelog, thêm mục Grid Stability. Đồng bộ hướng dẫn tiếng Việt/English, release notes và phiên bản hiển thị.
+- Đồng bộ GitHub Pages tiếng Việt/English, mô tả SEO, dữ liệu có cấu trúc, cache assets và link tải EXE; chụp lại 12 ảnh demo có sẵn và thêm ảnh demo nhịp bất thường. Giữ nguyên favicon, sitemap, robots.txt, Google Search Console và BingSiteAuth.xml.
+- Cập nhật metadata app, launcher Go, tên EXE và workflow Windows cho v2.6.7. Thêm bài test hồi quy kích thước ô; sửa kiểm tra website cũ dùng phiên bản và đường dẫn ảnh lỗi thời.
+
+## English
+
+- Fixed oversized beat cells in irregular measures and at section boundaries. Every source beat occupies exactly one grid column. Overlong measures wrap within the existing responsive column count; unused row-end space is not a seek target.
+- Original beat timestamps, chord edits, cursor, barlines, estimated sections, rests, held chords, MIDI and original library keys are preserved. No AI model changes or re-analysis required for this display fix.
+- Updated existing bilingual README, website metadata and release links, refreshed demo screenshots and added an irregular-beat preview. Preserved site verification files and existing assets.
+- Synchronized version metadata, Windows launcher and build workflow; added regression tests for uniform cells.
+
+## Verification / Kiểm thử
+
+- 63 Python unit tests passed.
+- 240 JavaScript layout cases plus regular 4/4 regression passed (3/4, 4/4, 6/4 grid settings; subdivisions and row capacities; short/long/empty measures and section cuts).
+- Chromium: 125 real cells in an irregular fixture, including a 33-beat measure, passed at 1440, 1024 and 390 px. No overlaps, duplicate positions, internal gaps or wrong active indices; measured width and height spreads were 0 px in the fixture.
+- Workspace browser suite passed at six viewport sizes, including real WAV/WebM playback controls, library, themes, storage controls and dialog bounds.
+- Sound Analyzer and storage tests passed with real DSP WAV samples and local inventory. Both website languages, all nine preview tabs, theme switching and mobile layout passed.
+- Windows x64 PE executable successfully cross-compiled from updated Go source. Not signed or executed on Windows; actual user recording, optional neural inference and clean-machine bootstrap are not verified here.
+
+The full source ZIP is based on the tracked GitHub `main` snapshot at `1babec6d6bc2606c240ddf97f9b16ae450e5a221` (v2.6.6), verified against all root Git tree entries including subtree hashes. No models, runtime, user library, Git history or EXE are included in the source ZIP. GitHub connection is read-only; no remote commit, release or Pages deployment was performed. Exact v2.6.7 download links become valid after publishing the matching Release asset.
+
+---
+
 # ChordStudio v2.6.6 — Chord Grid & Keys
 
 27/12/2026 · Windows 10/11 x64

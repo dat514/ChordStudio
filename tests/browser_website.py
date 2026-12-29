@@ -14,12 +14,12 @@ with sync_playwright() as p:
   for script in h.find_all('script',src=True):
    script.string=(root/script['src'].split('?')[0]).read_text();del script['src'];del script['defer'];h.body.append(script.extract())
   for img in h.find_all('img',src=True):img['src']=data(root/img['src'].split('?')[0])
-  for tab in h.select('[data-preview]'):tab['data-preview']=data(root/tab['data-preview'])
-  pg.set_content(str(h));pg.wait_for_function('document.querySelector("#previewImage").complete && document.querySelector("#previewImage").naturalWidth>0');assert pg.locator('h1').inner_text()=='ChordStudio.';assert '2.5.0' in pg.locator('.release').inner_text();assert pg.locator('a[href$="download/v2.5.0/ChordStudio_v2.5.0.exe"]').count()==2
+  for tab in h.select('[data-preview]'):tab['data-preview']=data(root/tab['data-preview'].split('?')[0])
+  pg.set_content(str(h));pg.wait_for_function('document.querySelector("#previewImage").complete && document.querySelector("#previewImage").naturalWidth>0');assert pg.locator('h1').inner_text()=='ChordStudio.';assert '2.6.8' in pg.locator('.release').inner_text();assert pg.locator('a[href$="download/v2.6.8/ChordStudio_v2.6.8.exe"]').count()==2
   for i,tab in enumerate(pg.locator('[data-preview]').all()):
    tab.click();pg.wait_for_function('document.querySelector("#previewImage").complete && document.querySelector("#previewImage").naturalWidth>0');assert tab.get_attribute('aria-selected')=='true',(lang,i,errors)
   pg.locator('[data-preview]').first.click();pg.locator('#theme').click();assert pg.locator('html').get_attribute('data-theme')=='dark',(lang,'dark',errors);pg.locator('#theme').click();assert pg.locator('html').get_attribute('data-theme')=='light',(lang,'light',errors);pg.evaluate('window.scrollTo({top:0,behavior:"instant"})')
   if lang=='vi.html':pg.screenshot(path=str(root.parent/'tests/website-preview.png'))
   pg.set_viewport_size({'width':390,'height':844});assert pg.evaluate('document.documentElement.scrollWidth <= innerWidth'),pg.evaluate('document.documentElement.scrollWidth');assert not errors,errors;pg.close();print(lang,'OK')
  b.close()
-print('Website checks passed (inline local assets): English + Vietnamese, 5 preview tabs, theme switch, download target, 390px mobile layout.')
+print('Website checks passed (inline local assets): English + Vietnamese, 9 preview tabs, theme switch, download target, 390px mobile layout.')

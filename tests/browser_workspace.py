@@ -12,7 +12,7 @@ with sync_playwright() as p:
  browser=p.chromium.launch(executable_path=__import__('os').environ.get('CHROMIUM_PATH'),headless=True,args=['--no-sandbox']);page=browser.new_page(viewport={'width':1440,'height':900});page.set_default_timeout(7000);page.on('pageerror',lambda e:errors.append(str(e)))
  def mock(r):
   path=r.request.url.split('/api/',1)[-1]
-  v={'library':[],'capabilities':cap,'desktop/model-usage':usage,'desktop/status':{'version':'2.6.6','channel':'stable','prefs':{}},'desktop/task':{'state':'idle','log':'','id':''},'desktop/preferences':{},'desktop/release':{'state':'ok','current':'2.6.6','latest':'2.4.0','channel':'stable','relation':'older','available':False},'cover/find':{'state':'done','cover':False},'storage/media':{'total':0}}.get(path,{})
+  v={'library':[],'capabilities':cap,'desktop/model-usage':usage,'desktop/status':{'version':'2.6.8','channel':'stable','prefs':{}},'desktop/task':{'state':'idle','log':'','id':''},'desktop/preferences':{},'desktop/release':{'state':'ok','current':'2.6.8','latest':'2.4.0','channel':'stable','relation':'older','available':False},'cover/find':{'state':'done','cover':False},'storage/media':{'total':0}}.get(path,{})
   r.fulfill(json=v)
  def route(r):
   from urllib.parse import urlparse
@@ -31,7 +31,7 @@ with sync_playwright() as p:
    f=root/script['src'].split('?')[0];script.string=f.read_text().replace('</script','<\\/script');del script['src']
  for link in html.find_all('link',rel='stylesheet'):
   css=html.new_tag('style');css.string=(root/link['href'].split('?')[0]).read_text();link.replace_with(css)
- fake={'library':[],'capabilities':cap,'desktop/model-usage':usage,'desktop/status':{'version':'2.6.6','channel':'stable','prefs':{}},'desktop/task':{'state':'idle','log':'','id':''},'desktop/preferences':{},'desktop/release':{'state':'ok','current':'2.6.6','latest':'2.4.0','channel':'stable','relation':'older','available':False},'cover/find':{'state':'done','cover':False},'storage/media':{'total':0}}
+ fake={'library':[],'capabilities':cap,'desktop/model-usage':usage,'desktop/status':{'version':'2.6.8','channel':'stable','prefs':{}},'desktop/task':{'state':'idle','log':'','id':''},'desktop/preferences':{},'desktop/release':{'state':'ok','current':'2.6.8','latest':'2.4.0','channel':'stable','relation':'older','available':False},'cover/find':{'state':'done','cover':False},'storage/media':{'total':0}}
  mockjs=html.new_tag('script');mockjs.string='window.fetch=async (u)=>new Response(JSON.stringify(('+json.dumps(fake)+')[String(u).split("/api/").pop()]||{}),{status:200,headers:{"Content-Type":"application/json"}});';html.head.insert(0,mockjs)
  page.set_content(str(html));page.wait_for_timeout(700)
  page.evaluate('''()=>{song={id:'test',filename:'Test.wav',name:'Grid test',ready:true};data={duration:64,bpm:120,offset:0,meter:4,subdivision:1,downbeat:0,beatConfidence:0.9,tempoCandidates:[120],key:{name:'C major',relative:'A minor'},engine:'BTC (CPU)',waveform:Array(1000).fill(.2),sections:[{startCell:0,endCell:32,label:'Intro'},{startCell:32,endCell:64,label:'Verse 1'},{startCell:64,endCell:96,label:'Chorus 1'},{startCell:96,endCell:128,label:'Verse 2'}],cells:Array.from({length:128},(_,i)=>({start:i/2,end:(i+1)/2,bar:Math.floor(i/4)+1,beat:i,subbeat:0,downbeat:i%4===0,chord:['C','Am','F','G'][Math.floor(i/4)%4],confidence:null,alternatives:[]}))};data.cells[2].chord='G';show('empty',false);show('workspace');setView('grid');renderAll();}''')
@@ -137,6 +137,13 @@ with sync_playwright() as p:
  page.locator('.rightRail').evaluate("n=>n.scrollTop=0")
  page.evaluate("()=>applyTheme('light')");page.wait_for_timeout(200);page.screenshot(path=str(root.parent.parent/'docs/images/analysis-light.png'))
  page.evaluate("()=>applyTheme('dark')");page.wait_for_timeout(350);page.screenshot(path=str(root.parent.parent/'docs/images/analysis-dark.png'));page.evaluate("()=>applyTheme('light')");page.wait_for_timeout(350)
+ # Capture the exact v2.6.6 regression using a separate synthetic score.
+ page.evaluate("""()=>{window.demoBefore={song,data};const counts=[4,5,3,4,2,2,4,5,3,4,4,4,4,3,5,4,4,4,4,4,4,4,4,4];let cells=[],i=0;counts.forEach((n,b)=>{for(let j=0;j<n;j++,i++)cells.push({start:i*.5,end:(i+1)*.5,bar:b+1,beat:i,beatInBar:j+1,subbeat:0,downbeat:j===0,chord:['F#','D#m','B','C#'][b%4],confidence:null,alternatives:[]})});data={...data,duration:i*.5,cells,sections:[{startCell:0,label:'Intro'},{startCell:24,label:'Verse 1'},{startCell:47,label:'Chorus 1'},{startCell:69,label:'Verse 2'}]};song={...song,name:'Irregular beat demo',filename:'irregular-demo.wav',duration:data.duration};$('songTitle').textContent=song.name;$('total').textContent=fmt(data.duration);renderAll();fillDetail();applyTheme('dark');$('grid').scrollTop=0;updateActive(true,0)}""")
+ page.wait_for_timeout(350)
+ page.screenshot(path=str(root.parent.parent/'docs/images/grid-irregular-dark.png'))
+ page.locator('#settingsBtn').click();page.wait_for_timeout(350)
+ page.screenshot(path=str(root.parent.parent/'docs/images/calibration-dark.png'))
+ page.evaluate("()=>{$('settings').close();song=demoBefore.song;data=demoBefore.data;$('songTitle').textContent=song.name;$('total').textContent=fmt(data.duration);renderAll();fillDetail();applyTheme('light');delete window.demoBefore}")
  page.evaluate('()=>{engineButtons('+json.dumps(cap)+')}');page.locator('#manageDialog').evaluate('(e)=>e.showModal()')
  assert page.locator('[data-maint="install:btc"]').count()==0
  assert page.locator('[data-maint="fix:btc"]').count()==1
@@ -169,7 +176,7 @@ with sync_playwright() as p:
  assert page.locator('#taskProgressPct').inner_text()=='' and page.locator('#taskProgressMeter').evaluate('(e)=>e.hidden')
  assert page.locator('.readyState').count()>=1
  assert page.locator('.readyState').first.evaluate(r"e=>{const rgb=getComputedStyle(e,'::before').backgroundColor.match(/\d+/g).map(Number);return rgb[1]>rgb[0]&&rgb[1]>rgb[2]&&parseFloat(getComputedStyle(e,'::before').width)>0}")
- page.evaluate('()=>checkRelease(false)');page.wait_for_timeout(100);assert 'v2.4.0' in page.locator('#updateInfo').inner_text() and 'v2.6.6' in page.locator('#updateInfo').inner_text() and 'TEST' not in page.locator('#updateInfo').inner_text()
+ page.evaluate('()=>checkRelease(false)');page.wait_for_timeout(100);assert 'v2.4.0' in page.locator('#updateInfo').inner_text() and 'v2.6.8' in page.locator('#updateInfo').inner_text() and 'TEST' not in page.locator('#updateInfo').inner_text()
  assert page.locator('#quickChord option').count()==3
  assert page.locator('#engineSelect option').count()==3
  assert page.locator('#importChord option').count()==3

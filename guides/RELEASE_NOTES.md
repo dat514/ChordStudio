@@ -1,21 +1,26 @@
-# ChordStudio v2.6.6 — Chord Grid & Keys
+# ChordStudio v2.6.8 — Continuous Grid
 
-27/12/2026 · Windows 10/11 x64
+29/12/2026 · Windows 10/11 x64 · Changes since v2.6.7
 
 ## Tiếng Việt
 
-- Sửa khoảng hở trong hàng khi số phách giữa các vạch đầu nhịp khác với nhịp đã chọn hoặc khi ranh giới đoạn cắt ngang ô nhịp. Các ô thật được giãn theo số cột cần dùng. Không thêm phách giả, không sửa hợp âm, thời gian phát, dữ liệu chỉnh sửa hoặc MIDI.
-- Ô có viền nhưng không có chữ vẫn là phách giữ hợp âm trước. N.C. nghĩa là chưa nhận diện được hợp âm. Phần dư ở cuối hàng hoặc cuối đoạn có thể trống để đoạn tiếp theo bắt đầu ở hàng mới.
-- Thư viện và kết quả tìm bài đã phân tích hiển thị tông gốc ước lượng. C là Đô trưởng, F#m là Fa thăng thứ. Có thể nhập tên tông để tìm bài. Dịch tông và capo không đổi tông đã lưu.
-- Bài cũ thiếu tông trong thông tin tóm tắt sẽ đọc lại kết quả phân tích trên máy. Nếu không có tông xác định, hiển thị dấu —.
+- Sửa tận gốc lỗi khoảng trống lớn ở giữa bài: trước đây v2.6.7 buộc cả ô nhịp hoặc phân đoạn mới xuống hàng, làm bỏ phí các cột còn lại. Bây giờ phách được xếp liên tục theo thứ tự, chỉ xuống hàng khi đã đủ số cột. Chỉ hàng cuối bài có thể chưa đủ ô.
+- Giữ mỗi phách thật đúng một ô, chiều rộng và chiều cao đồng đều. Không kéo giãn ô, chèn phách giả hoặc tạo hàng đệm ở ranh giới phân đoạn.
+- Vạch đầu nhịp giữ nguyên phách được nhận diện. Dải Intro/Verse/Chorus bên trái thể hiện phân đoạn tại đầu hàng; nếu đoạn mới bắt đầu giữa hàng, nhãn màu nhỏ nằm ở đúng ô bắt đầu, bên dưới tên hợp âm. Trên màn hình hẹp, nhãn được rút gọn để không che chữ.
+- Không thay đổi dữ liệu phân tích, thời gian phát, hợp âm gốc, chỉnh sửa, MIDI, N.C., ô giữ hợp âm hay tông gốc trong thư viện. Bài đã phân tích dùng ngay bố cục mới, không cần phân tích lại.
+- Cập nhật README chính từ v2.6.7, giữ toàn bộ lịch sử cũ; đồng bộ hướng dẫn Việt/Anh, GitHub Pages, metadata, link tải, ảnh demo, phiên bản launcher và workflow Windows. Giữ nguyên favicon, Google Search Console, BingSiteAuth.xml, robots.txt và sitemap.
 
 ## English
 
-- Irregular measures now distribute their columns across real beat cells. No artificial beats or timing changes. Blank bordered cells still indicate held chords.
-- The sidebar and analyzed-song results show searchable original keys. Missing metadata falls back to the saved analysis without modifying the recording or running inference again.
+- Fix the remaining row-end gaps inside a song. Every real beat is placed in a continuous row-major grid, independent of irregular bar lengths or section boundaries. Only the final row can be incomplete.
+- Retain uniform cell dimensions, original downbeat positions, section ribbons and exact mid-row section markers. Do not invent beats or change timing, analysis results, edits, MIDI or library keys.
+- Update existing bilingual documentation, website, screenshots, release metadata and Windows build workflow; preserve site verification files and historical changelog.
 
-## Verification / Kiểm thử
+## Validation / Kiểm thử
 
-63 Python tests passed. Chromium verified 87 source cells at 1440, 1024 and 390 px, including active-cell mapping and gaps within rows. The workspace suite passed at six viewport sizes. Tests used fixtures rather than the recording shown in the screenshot.
-
-EXE x64 build chéo từ Linux, chưa ký số và chưa chạy trên Windows. Chưa đăng lên GitHub hoặc GitHub Pages.
+- 2,440 continuous-layout cases checked 499,951 source cells, plus 240 prior grid cases. No interior empty slots, stretched cells or displaced beat/section indices.
+- Reproduced the screenshot's 266-cell count and 65.22 BPM in a synthetic irregular timeline: v2.6.7 left 38 unused positions before the final row and 5 spacer rows; v2.6.8 left none.
+- Five distinct audio inputs (two full-length files and three excerpts/previews) were decoded and analyzed using the offline DSP feature/beat routines, then tested with their original and irregular-downbeat stress timelines. These are not BTC/Beat This inference tests. Audio files are not bundled.
+- Chromium: 80 layouts across 10 synthetic timelines and 5 audio-derived timelines plus irregular variants; 15,824 rendered cells; 2,512 active-cursor probes; maximum width/height spread 0.016/0.000 px; no interior holes, overlaps of section markers with chords/rests or JS errors.
+- 63 Python tests passed. Existing workspace suite passed at six viewport sizes, with WAV/WebM playback controls, navigation, library and dialogs. Both website languages, nine preview tabs, theme switching and mobile layout passed.
+- Windows x64 EXE cross-compiled from the updated Go launcher with verified app payload. Windows execution, actual affected audio, optional AI models and first-run setup are still unverified. Test on your Windows machine before publishing. No remote commit, release or Pages deployment was performed.

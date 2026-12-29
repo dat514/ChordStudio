@@ -368,3 +368,22 @@ body select:hover{border-color:var(--accent-border)}
  #youtubeDialog #localSearchResults .localSearchRow{flex-wrap:wrap}
  #youtubeDialog #localSearchResults .localSearchRow small{white-space:normal}
 }
+
+/* Continuous score: a section can start mid-row without consuming a beat. */
+#grid>.cell>.section-start-marker[hidden]{display:none!important}
+#grid>.cell.has-section-marker{padding-bottom:17px!important}
+#grid>.cell>.section-start-marker{
+ position:absolute;top:auto;left:6px;right:5px;bottom:3px;height:12px;line-height:12px;
+ display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+ text-align:center;font-size:9px;font-weight:700;letter-spacing:0;
+ color:#202b30;background:var(--ribbon,var(--ribbon-default,#c1c9ce));
+ border-radius:3px;pointer-events:none;z-index:1;
+}
+#grid>.cell>.section-start-marker[data-kind=intro]{--ribbon:var(--ribbon-intro)}
+#grid>.cell>.section-start-marker[data-kind=verse]{--ribbon:var(--ribbon-verse)}
+#grid>.cell>.section-start-marker[data-kind=chorus]{--ribbon:var(--ribbon-chorus)}
+#grid>.cell>.section-start-marker[data-kind=bridge]{--ribbon:var(--ribbon-bridge)}
+#grid>.cell>.section-start-marker[data-kind=outro]{--ribbon:var(--ribbon-outro)}
+#grid>.section-heading[hidden]{display:none!important}
+
+#grid>.cell.has-section-marker>.rest-symbol{flex-shrink:1;max-height:100%}
