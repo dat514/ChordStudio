@@ -3,15 +3,33 @@
   <h1>ChordStudio</h1>
   <p><strong>Listen. Analyze. Make music.</strong></p>
   <p>AI chord recognition · Beat tracking · Sample pitch analysis</p>
-  <p><a href="https://github.com/dat514/ChordStudio/releases/download/v2.6.8/ChordStudio_v2.6.8.exe"><strong>Download v2.6.8 for Windows</strong></a> &nbsp; | &nbsp; <a href="https://dat514.github.io/ChordStudio/">Website</a> &nbsp; | &nbsp; <a href="https://github.com/dat514/ChordStudio/releases">Releases</a></p>
+  <p><a href="https://github.com/dat514/ChordStudio/releases/download/v2.6.9/ChordStudio_v2.6.9.exe"><strong>Download v2.6.9 for Windows</strong></a> &nbsp; | &nbsp; <a href="https://dat514.github.io/ChordStudio/">Website</a> &nbsp; | &nbsp; <a href="https://github.com/dat514/ChordStudio/releases">Releases</a></p>
   <p>Windows 10/11 x64 · Local processing · Optional AI models</p>
 </div>
 
 [Tiếng Việt](guides/README.vi.md) · [English](guides/README.en.md) · [Model setup](guides/MODEL_SETUP.md) · [Changelog](CHANGELOG.md)
 
-![ChordStudio v2.6.8 workspace](docs/images/analysis-dark.png)
+![ChordStudio workspace](docs/images/analysis-dark.png)
 
-## What's new in v2.6.8 — Continuous Grid / Có gì mới
+## What's new in v2.6.9 — Export & File Dialogs / Có gì mới
+
+- **Verified MP3 export** — Select a destination, export a real decodable MP3, and see its exact full path and size. Existing valid MP3 streams are remuxed without lossy re-encoding; invalid caches fall back to original playable audio. Files are never overwritten.
+- **Save receipt** — Open the saved MP3 in Explorer (select the file), open its folder, or copy its path. Keep the dialog open after saving; creating an additional copy within the same dialog requires confirmation. Default to the Windows Music known folder when no export location was saved.
+- **In-app file browser** — The Duyệt/Browse controls for MP3 export and model location, local song import and Sound Analyzer share a modal inside ChordStudio. Navigate local drives and common folders, filter, enter a path and create a folder. Escape cancels the topmost dialog. The optional native file picker and startup/storage-location chooser remain OS dialogs.
+- **Grid** — The continuous grid from v2.6.8 and all analysis engines remain unchanged.
+
+- **Lưu MP3 đã xác minh** — Chọn thư mục đích, xuất MP3 thật có thể giải mã và hiện đường dẫn đầy đủ cùng dung lượng. Giữ luồng MP3 hợp lệ nếu có; cache lỗi dùng lại audio gốc có thể phát. Không ghi đè file cũ.
+- **Xác nhận lưu** — Hiện đúng file trong Explorer, mở thư mục hoặc sao chép đường dẫn. Hộp thoại giữ nguyên sau khi lưu; hỏi trước khi tạo bản sao tiếp theo trong cùng hộp thoại. Nếu chưa chọn nơi lưu, ưu tiên thư mục Music thực tế của Windows.
+- **Hộp thoại Duyệt tùy chỉnh** — Dùng chung modal trong ChordStudio cho lưu MP3, chọn thư mục model, nhập bài local và Sound Analyzer. Có ổ đĩa, thư mục nhanh, tìm kiếm, nhập đường dẫn và tạo thư mục. Escape đóng hộp thoại trên cùng. Trình chọn native tùy chọn và chọn nơi cài/dữ liệu lúc khởi động vẫn dùng hệ điều hành.
+- **Bảng hợp âm** — Giữ nguyên lưới liên tục 2.6.8 và các bộ phân tích.
+
+| Verified export / Lưu MP3 | In-app file browser / Duyệt file |
+| --- | --- |
+| ![MP3 receipt](docs/images/export-mp3-dark.png) | ![Custom picker](docs/images/file-picker-dark.png) |
+
+<sub>UI demonstrations with anonymized Windows example paths. / Ảnh minh họa với đường dẫn Windows ví dụ.</sub>
+
+## v2.6.8 — Continuous Grid (historical / bản trước)
 
 - **Continuous grid** — Every real beat occupies exactly one equal-sized cell. Rows fill from left to right, including irregular bars, pickups and estimated section cuts. Only the final row may be incomplete.
 - **Section labels** — The left ribbon still shows the section active at the first beat of a row. A section that starts mid-row has a small colored label on its exact starting beat. Downbeat lines remain at the detected beat; no artificial beats, stretched cells or extra blank rows.
@@ -91,7 +109,7 @@ ChordStudio giúp bạn nghe, dò hợp âm, theo dõi nhịp và kiểm tra cao
 
 ## Quick start / Bắt đầu
 
-1. Download `ChordStudio_v2.6.8.exe` for Windows 10/11 x64. Select a storage folder; if needed, approve automatic private Python 3.12 and audio-library setup. Internet is required for first setup; no system-wide Python installation or PATH edits are intended. Choose English or Vietnamese and a window mode.
+1. Download `ChordStudio_v2.6.9.exe` for Windows 10/11 x64. Select a storage folder; if needed, approve automatic private Python 3.12 and audio-library setup. Internet is required for first setup; no system-wide Python installation or PATH edits are intended. Choose English or Vietnamese and a window mode.
 2. In **Settings → Engine**, install or verify BTC and Beat This!; use a verified engine. Select **Apply** on the recommended configuration if appropriate.
 3. Open a song or authorized YouTube video. Review the chord grid and export MIDI when needed.
 4. For Sound Analyzer, install Basic Pitch and CREPE full under **Pitch / Sound Analyzer**, then choose AI-first. Use Mono for vocals or bass and Poly for chords. The app reports actual method and fallbacks.
@@ -121,7 +139,7 @@ See [installation details](guides/MODEL_SETUP.md). First setup and downloads may
 
 ![Short pitched sample — real DSP test](docs/images/sound-metrics-dark.png)
 
-## Screenshots / Ảnh minh họa · v2.6.8
+## Screenshots / Ảnh minh họa · v2.6.9
 
 Ảnh chụp dùng dữ liệu minh họa. Sound Analyzer chạy DSP trên tệp WAV thử nghiệm. / Demo data is shown. The pitch views use DSP measurements from test WAV files.
 

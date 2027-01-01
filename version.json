@@ -1,6 +1,6 @@
 {
-  "version": "2.6.8",
+  "version": "2.6.9",
   "name": "ChordStudio Desktop",
   "channel": "stable",
-  "notes": "Continuous Grid — pack every source beat continuously; mark section starts without row gaps."
+  "notes": "Export & File Dialogs — verified MP3, exact saved path and in-app browsing."
 }

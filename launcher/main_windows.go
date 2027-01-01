@@ -32,7 +32,7 @@ var kernel32 = syscall.NewLazyDLL("kernel32.dll")
 
 func message(s string, flags uintptr) uintptr {
 	text, _ := syscall.UTF16PtrFromString(s)
-	title, _ := syscall.UTF16PtrFromString("ChordStudio 2.6.8")
+	title, _ := syscall.UTF16PtrFromString("ChordStudio 2.6.9")
 	r, _, _ := user32.NewProc("MessageBoxW").Call(0, uintptr(unsafe.Pointer(text)), uintptr(unsafe.Pointer(title)), flags)
 	return r
 }
@@ -82,7 +82,7 @@ func hiddenCommand(ctx context.Context, p string, args ...string) *exec.Cmd {
 }
 func chooseFolder(start, desc string) (string, error) {
 	ps := filepath.Join(os.Getenv("SystemRoot"), "System32", "WindowsPowerShell", "v1.0", "powershell.exe")
-	script := `$ErrorActionPreference='Stop'; [Console]::OutputEncoding=[System.Text.UTF8Encoding]::new($false); Add-Type -AssemblyName System.Windows.Forms; $d=New-Object System.Windows.Forms.FolderBrowserDialog; $d.Description=$env:CS_PICK_DESC; $d.ShowNewFolderButton=$true; if(Test-Path -LiteralPath $env:CS_PICK_START -PathType Container){$d.SelectedPath=$env:CS_PICK_START}; if($d.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK){[Console]::WriteLine($d.SelectedPath)}; $d.Dispose()`
+	script := `$ErrorActionPreference='Stop'; [Console]::OutputEncoding=[System.Text.UTF8Encoding]::new($false); Add-Type -AssemblyName System.Windows.Forms; $d=New-Object System.Windows.Forms.FolderBrowserDialog; $d.Description=$env:CS_PICK_DESC; $d.ShowNewFolderButton=$true; if(Test-Path -LiteralPath $env:CS_PICK_START -PathType Container){$d.SelectedPath=$env:CS_PICK_START}; $owner=New-Object System.Windows.Forms.Form; $owner.ShowInTaskbar=$false; $owner.TopMost=$true; $owner.Opacity=0; $owner.Size=New-Object System.Drawing.Size(1,1); $owner.StartPosition=[System.Windows.Forms.FormStartPosition]::CenterScreen; $owner.Show(); $owner.Activate(); try{if($d.ShowDialog($owner) -eq [System.Windows.Forms.DialogResult]::OK){[Console]::WriteLine($d.SelectedPath)}}finally{$d.Dispose();$owner.Close();$owner.Dispose()}`
 	u := utf16.Encode([]rune(script))
 	data := make([]byte, len(u)*2)
 	for i, v := range u {
@@ -187,7 +187,7 @@ func findPython(home string) (string, error) {
 func unpack(home string) (string, error) {
 	hash := fmt.Sprintf("%x", sha256.Sum256(payload))[:12]
 	parent := filepath.Join(home, "apps")
-	dst := filepath.Join(parent, "2.6.8-"+hash)
+	dst := filepath.Join(parent, "2.6.9-"+hash)
 	if err := os.MkdirAll(parent, 0700); err != nil {
 		return "", err
 	}
@@ -343,7 +343,7 @@ func run() error {
 		return e
 	}
 	defer log.Close()
-	fmt.Fprintln(log, time.Now(), "ChordStudio 2.6.8; home:", h)
+	fmt.Fprintln(log, time.Now(), "ChordStudio 2.6.9; home:", h)
 	py, e := findPython(h)
 	if e != nil {
 		if message("ChordStudio needs its private Python runtime and audio libraries. Download and install now? Internet is required; no system Python or administrator rights needed.\n\nCan tai runtime rieng va thu vien am thanh. Tiep tuc?", 0x24) != 6 {

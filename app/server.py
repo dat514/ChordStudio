@@ -13,6 +13,7 @@ import desktop_services as ds
 import media_tools as mt
 import artwork
 import storage_overview as so
+import file_picker as fp
 ROOT=Path(__file__).resolve().parent
 DATA=Path(os.environ.get('CHORDSTUDIO_DATA',Path(os.environ.get('CHORDSTUDIO_HOME',ROOT))/'data')).resolve(); DATA.mkdir(parents=True,exist_ok=True)
 LIBRARY=DATA/'library'; LIBRARY.mkdir(exist_ok=True)
@@ -43,7 +44,7 @@ def meta(d):
     m['coverPending']=not m['cover'] and artwork.cover_candidate(d,m)
     # Report the model that produced the stored analysis, not the current default.
     # Old libraries may not contain this field in meta.json; read their actual result.
-    m['audio']=(d/'audio.mp3').is_file() and not mt.is_link(d/'audio.mp3')
+    m['audio']=any(p.is_file() and not mt.is_link(p) for p in [d/'audio.mp3',*d.glob('source.*'),d/'video.mp4',d/'playback.wav'])
     if m.get('ready') and (not m.get('analysisEngine') or not m.get('key')):
         try:
             result=load(d/'analysis.json');value=result.get('engine')
@@ -323,9 +324,20 @@ class Handler(BaseHTTPRequestHandler):
                     for sid in ids:mt.owned_folder(roots[sid],sid)
                     for sid in ids:mt.remove_song(roots[sid],sid,mode)
                 return self.send_json({'ok':True})
+            if p=='/api/desktop/files/list':return self.send_json(fp.list_folder(obj.get('path',''),obj.get('mode','folder')))
+            if p=='/api/desktop/files/new-folder':
+                if obj.get('confirmed') is not True:raise ValueError('Confirmation required')
+                return self.send_json({'path':fp.new_folder(obj.get('parent'),obj.get('name'))})
+            if p=='/api/desktop/files/media':
+                if obj.get('confirmed') is not True:raise ValueError('Confirmation required')
+                path=fp.media_path(obj.get('path'));return self.serve_media(path,mimetypes.guess_type(path.name)[0] or 'application/octet-stream')
+            if p=='/api/storage/export-default':return self.send_json({'path':str(fp.default_folder()),'openAvailable':os.name=='nt'})
+            if p=='/api/storage/reveal-mp3':
+                if obj.get('confirmed') is not True:raise ValueError('Confirmation required')
+                return self.send_json(fp.reveal_export(obj.get('path'),obj.get('select') is not False))
             if p=='/api/storage/export-mp3':
                 if obj.get('confirmed') is not True:raise ValueError('Confirmation required')
-                sid=obj.get('songId','');d=mt.owned_folder(folder(sid).parent,sid);return self.send_json({'path':mt.export_audio(d,obj.get('path',''),meta(d)['name'],DATA)})
+                sid=obj.get('songId','');d=mt.owned_folder(folder(sid).parent,sid);path=Path(mt.export_audio(d,obj.get('path',''),meta(d)['name'],DATA,ffmpeg()));return self.send_json({'path':str(path),'folder':str(path.parent),'filename':path.name,'bytes':path.stat().st_size,'format':'MP3','verified':True,'openAvailable':os.name=='nt'})
             if p=='/api/desktop/preferences':return self.send_json(ds.configure(obj))
             if p=='/api/desktop/storage':
                 if obj.get('action')=='choose' and (ds.active() or any(v['state'] in ('queued','running') for v in list(JOBS.values()))):raise ValueError('Wait for current tasks to finish')

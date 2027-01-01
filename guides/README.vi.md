@@ -53,6 +53,17 @@ Các nút và danh sách chọn dùng bóng lõm như cụm Capo. Hình thức m
 
 Trong Dò & căn nhịp, các khung gợi ý và trạng thái engine được bo góc. Màu thanh cuộn dọc và viền ô hợp âm đổi theo giao diện sáng hoặc tối.
 
+## v2.6.9 — Export & File Dialogs
+
+- **Lưu MP3 đã xác minh** — Chọn thư mục đích, xuất MP3 thật có thể giải mã và hiện đường dẫn đầy đủ cùng dung lượng. Giữ luồng MP3 hợp lệ nếu có; cache lỗi dùng lại audio gốc có thể phát. Không ghi đè file cũ.
+- **Xác nhận lưu** — Hiện đúng file trong Explorer, mở thư mục hoặc sao chép đường dẫn. Hộp thoại giữ nguyên sau khi lưu; hỏi trước khi tạo bản sao tiếp theo trong cùng hộp thoại. Nếu chưa chọn nơi lưu, ưu tiên thư mục Music thực tế của Windows.
+- **Hộp thoại Duyệt tùy chỉnh** — Dùng chung modal trong ChordStudio cho lưu MP3, chọn thư mục model, nhập bài local và Sound Analyzer. Có ổ đĩa, thư mục nhanh, tìm kiếm, nhập đường dẫn và tạo thư mục. Escape đóng hộp thoại trên cùng. Trình chọn native tùy chọn và chọn nơi cài/dữ liệu lúc khởi động vẫn dùng hệ điều hành.
+- **Bảng hợp âm** — Giữ nguyên lưới liên tục 2.6.8 và các bộ phân tích.
+
+![MP3 receipt](../docs/images/export-mp3-dark.png)
+
+![In-app browser](../docs/images/file-picker-dark.png)
+
 ## v2.6.8 — Continuous Grid
 
 - **Bảng hợp âm liên tục** — Mỗi phách thật chiếm đúng một ô đồng đều. Xếp kín từ trái sang phải, kể cả nhịp bất thường, phách lấy đà hoặc điểm chia đoạn. Chỉ hàng cuối bài có thể chưa đủ ô.
@@ -77,7 +88,7 @@ Trong Dò & căn nhịp, các khung gợi ý và trạng thái engine được b
 - Bài cũ thiếu tông trong thông tin tóm tắt sẽ đọc lại kết quả phân tích trên máy. Nếu không có tông xác định, hiển thị dấu —.
 
 
-## Ảnh minh họa · v2.6.8
+## Ảnh minh họa · v2.6.9
 
 ### Thư viện và tông gốc
 

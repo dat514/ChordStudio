@@ -1,0 +1,130 @@
+"""Local, in-app file and folder chooser. No shell commands from user input."""
+import os
+import re
+import stat
+import subprocess
+from pathlib import Path
+
+MEDIA_EXT={'.mp3','.wav','.flac','.ogg','.m4a','.aac','.mp4','.webm','.opus','.aiff','.wma','.mov','.mkv'}
+MAX_MEDIA=300*1024*1024
+
+
+def local_path(value, *, resolve=True):
+    if not isinstance(value,str) or not value.strip() or '\0' in value or len(value)>4096:
+        raise ValueError('Enter an absolute local path.')
+    raw=os.path.expanduser(os.path.expandvars(value.strip().strip('"')))
+    p=Path(raw)
+    if not p.is_absolute():raise ValueError('Enter an absolute local path.')
+    if os.name=='nt' and (str(p).startswith('\\\\') or not re.fullmatch(r'[A-Za-z]:',p.drive) or ':' in str(p)[2:]):
+        raise ValueError('Choose a local drive, not a network or device path.')
+    if resolve:
+        p=p.resolve()
+        if os.name=='nt' and (str(p).startswith('\\\\') or not re.fullmatch(r'[A-Za-z]:',p.drive)):
+            raise ValueError('Choose a local drive, not a network or device path.')
+    return p
+
+
+def known_folder(key):
+    # Windows Known Folders respect redirected/OneDrive Music/Desktop/Downloads.
+    if os.name=='nt':
+        import ctypes,uuid
+        ids={'music':'4BD8D571-6D19-48D3-BE97-422220080E43','downloads':'374DE290-123F-4565-9164-39C4925E467B','desktop':'B4BFCC3A-DB2C-424C-B029-7FE99A87C641','documents':'FDD39AD0-238F-46AF-ADB4-6C85480369C7'}
+        if key in ids:
+            ptr=ctypes.c_wchar_p()
+            guid=(ctypes.c_ubyte*16).from_buffer_copy(uuid.UUID(ids[key]).bytes_le)
+            try:
+                if ctypes.windll.shell32.SHGetKnownFolderPath(ctypes.byref(guid),0,None,ctypes.byref(ptr))==0 and ptr.value:
+                    return local_path(ptr.value)
+            except (OSError,ValueError):pass
+            finally:
+                if ptr:ctypes.windll.ole32.CoTaskMemFree(ptr)
+    return Path.home()/key.capitalize()
+
+
+def places():
+    items=[]
+    for key in ('music','downloads','desktop','documents','home'):
+        p=Path.home() if key=='home' else known_folder(key)
+        try:
+            p=local_path(str(p))
+            if p.is_dir():items.append({'key':key,'path':str(p)})
+        except (OSError,ValueError):pass
+    if os.name=='nt':
+        import ctypes
+        mask=ctypes.windll.kernel32.GetLogicalDrives()
+        for i in range(26):
+            if mask&(1<<i):
+                p=chr(65+i)+':\\'
+                if ctypes.windll.kernel32.GetDriveTypeW(ctypes.c_wchar_p(p)) in (2,3,5,6):items.append({'key':'drive','path':p})
+    else:items.append({'key':'drive','path':'/'})
+    return items
+
+
+def default_folder():
+    for p in (known_folder('music'),known_folder('downloads'),Path.home()):
+        try:
+            p=local_path(str(p))
+            if p.is_dir():return p
+        except (OSError,ValueError):pass
+    return local_path(str(Path.cwd()))
+
+
+def list_folder(value='',mode='folder'):
+    if mode not in ('folder','media'):raise ValueError('Unsupported selection mode.')
+    p=local_path(value) if value else default_folder()
+    if not p.is_dir():raise ValueError('Folder does not exist: '+str(p))
+    rows=[];truncated=False
+    with os.scandir(p) as entries:
+        for entry in entries:
+            try:
+                # No symlink files. For a linked folder, navigation resolves and
+                # revalidates the target before listing it.
+                if entry.is_dir():typ='folder';size=None
+                elif mode=='media' and entry.is_file(follow_symlinks=False) and Path(entry.name).suffix.lower() in MEDIA_EXT:
+                    typ='media';size=entry.stat(follow_symlinks=False).st_size
+                else:continue
+                if len(rows)>=5000:truncated=True;break
+                rows.append({'name':entry.name,'path':str(p/entry.name),'kind':typ,'bytes':size})
+            except OSError:continue
+    rows.sort(key=lambda x:(x['kind']!='folder',x['name'].casefold()))
+    return {'path':str(p),'parent':str(p.parent) if p.parent!=p else None,'places':places(),'entries':rows,'truncated':truncated}
+
+
+def new_folder(parent,name):
+    p=local_path(parent)
+    if not p.is_dir():raise ValueError('Select an existing parent folder.')
+    if not isinstance(name,str) or not name.strip() or name!=name.strip() or len(name)>120 or name in ('.','..') or name.endswith('.') or re.search(r'[<>:"/\\|?*\x00-\x1f]',name) or re.match(r'(?i)^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)',name):
+        raise ValueError('Enter a valid folder name.')
+    target=p/name;target.mkdir();return str(target)
+
+
+def media_path(value):
+    raw=local_path(value,resolve=False)
+    if raw.is_symlink() or getattr(raw,'is_junction',lambda:False)():raise ValueError('Select the original media file, not a link.')
+    p=local_path(value)
+    if p.suffix.lower() not in MEDIA_EXT or not p.is_file() or not 0<p.stat().st_size<=MAX_MEDIA:
+        raise ValueError('Select a supported audio/video file (maximum 300 MB).')
+    return p
+
+
+def reveal_export(value,select=True):
+    raw=local_path(value,resolve=False);p=local_path(value)
+    if raw.is_symlink() or p.suffix.lower()!='.mp3' or not p.is_file():raise ValueError('The exported MP3 was moved or removed: '+str(p))
+    if os.name!='nt':raise ValueError('Explorer is available on Windows only. Copy the full path instead.')
+    if select:
+        explorer=str(Path(os.environ.get('SystemRoot',r'C:\Windows'))/'explorer.exe')
+        # Only the fixed Explorer executable and its /select switch are used.
+        subprocess.Popen(subprocess.list2cmdline([explorer])+' /select,'+subprocess.list2cmdline([str(p)]),executable=explorer)
+    else:os.startfile(str(p.parent))
+    return {'ok':True,'path':str(p)}
+
+
+def ensure_visible(path):
+    if os.name!='nt':return
+    import ctypes
+    attrs=getattr(path.stat(),'st_file_attributes',0)
+    mask=stat.FILE_ATTRIBUTE_HIDDEN|stat.FILE_ATTRIBUTE_SYSTEM
+    if attrs&mask:
+        flags=attrs&~mask or stat.FILE_ATTRIBUTE_NORMAL
+        if not ctypes.windll.kernel32.SetFileAttributesW(ctypes.c_wchar_p(str(path)),flags):raise OSError('Cannot make exported MP3 visible.')
+        if getattr(path.stat(),'st_file_attributes',0)&mask:raise OSError('Exported MP3 is still hidden.')

@@ -30,3 +30,5 @@ Object.assign(MESSAGES,{"Khuyến nghị chất lượng cao": "Quality-first re
 if(typeof MESSAGES!=="undefined")Object.assign(MESSAGES,{"Lưu log tua nhạc":"Save seek diagnostic"});
 
 Object.assign(MESSAGES,{"Bấm nốt để tua · Space + kéo để di chuyển · Ctrl + cuộn để zoom":"Click notes to seek · Space + drag to pan · Ctrl + scroll to zoom","Di chuyển":"Pan","Vừa khung":"Fit","Theo con trỏ":"Follow"});
+
+Object.assign(MESSAGES,{"Thư mục đích": "Destination folder", "MP3 · Kiểm tra định dạng trước khi lưu · Không ghi đè file cũ": "MP3 · Verified before saving · Never overwrites existing files", "MP3 đã lưu thành công": "MP3 saved successfully", "Hiện file trong Explorer": "Show file in Explorer", "Mở thư mục": "Open folder", "Sao chép đường dẫn": "Copy path", "Duyệt file trực tiếp trong ChordStudio": "Browse directly in ChordStudio", "Vị trí nhanh": "Quick locations", "Thư mục cha": "Parent folder", "Đi đến": "Go", "Tìm trong thư mục…": "Search this folder…", "Tên thư mục mới": "New folder name", "Tạo": "Create", "+ Thư mục mới": "+ New folder", "Duyệt Windows": "Windows picker", "Hủy": "Cancel"});

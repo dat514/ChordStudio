@@ -48,6 +48,17 @@ Buttons and selectors share the Capo inset style. Dropdown list styling depends 
 
 Analysis guidance and engine status panels now have rounded corners. Vertical scrollbars and chord cell outlines adapt to the light and dark themes.
 
+## v2.6.9 — Export & File Dialogs
+
+- **Verified MP3 export** — Select a destination, export a real decodable MP3, and see its exact full path and size. Existing valid MP3 streams are remuxed without lossy re-encoding; invalid caches fall back to original playable audio. Files are never overwritten.
+- **Save receipt** — Open the saved MP3 in Explorer (select the file), open its folder, or copy its path. Keep the dialog open after saving; creating an additional copy within the same dialog requires confirmation. Default to the Windows Music known folder when no export location was saved.
+- **In-app file browser** — The Duyệt/Browse controls for MP3 export and model location, local song import and Sound Analyzer share a modal inside ChordStudio. Navigate local drives and common folders, filter, enter a path and create a folder. Escape cancels the topmost dialog. The optional native file picker and startup/storage-location chooser remain OS dialogs.
+- **Grid** — The continuous grid from v2.6.8 and all analysis engines remain unchanged.
+
+![MP3 receipt](../docs/images/export-mp3-dark.png)
+
+![In-app browser](../docs/images/file-picker-dark.png)
+
 ## v2.6.8 — Continuous Grid
 
 - **Continuous grid** — Every real beat occupies exactly one equal-sized cell. Rows fill from left to right, including irregular bars, pickups and estimated section cuts. Only the final row may be incomplete.
@@ -70,7 +81,7 @@ Analysis guidance and engine status panels now have rounded corners. Vertical sc
 - The sidebar and analyzed-song results show searchable original keys. Missing metadata falls back to the saved analysis without modifying the recording or running inference again.
 
 
-## Screenshots · v2.6.8
+## Screenshots · v2.6.9
 
 ### Library and original keys
 

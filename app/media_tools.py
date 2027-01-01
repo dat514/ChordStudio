@@ -183,23 +183,58 @@ def sizes(d):
         result[key]+=p.stat().st_size
     result['total']=sum(result.values());return result
 
-def export_audio(d,dest,name,managed_root):
-    source=d/'audio.mp3'
-    if not source.is_file() or is_link(source):raise ValueError('No prepared MP3. Analyze the song first.')
-    out=Path(os.path.expandvars(os.path.expanduser(str(dest).strip().strip('"'))))
-    if not out.is_absolute() or not out.is_dir():raise ValueError('Choose an existing absolute destination folder.')
-    out=out.resolve();root=managed_root.resolve()
+def export_audio(d,dest,name,managed_root,ffmpeg_exe=None):
+    """Produce a verified MP3, preserving valid MP3 packets without re-encoding.
+    The library cache is read-only; an invalid cache can fall back to original media.
+    No success is returned until the destination exists and has been verified.
+    """
+    from file_picker import local_path, ensure_visible
+    if ffmpeg_exe is None:
+        from analysis_engine import ffmpeg
+        ffmpeg_exe=ffmpeg()
+    out=local_path(dest)
+    if not out.is_dir():raise ValueError('Choose an existing absolute destination folder.')
+    root=managed_root.resolve()
     if out==root or root in out.parents:raise ValueError('Choose a folder outside managed song data so your exported file remains protected.')
-    stem=re.sub(r'[<>:"/\\|?*\x00-\x1f]','_',str(name)).strip(' .')[:120] or 'Song'
-    if re.fullmatch(r'(?i)(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])',stem):stem='Song_'+stem
-    for i in range(10000):
-        target=out/(stem+('' if i==0 else f' ({i})')+'.mp3')
-        try:
-            with target.open('xb') as f,source.open('rb') as inp:shutil.copyfileobj(inp,f)
-            return str(target)
-        except FileExistsError:continue
-        except Exception:
-            target.unlink(missing_ok=True);raise
+    stem=re.sub(r'[<>:"/\\|?*\x00-\x1f]','_',str(name)).strip(' .')
+    # Strip accidental source extensions, not arbitrary dots in a song title.
+    while Path(stem).suffix.lower() in ('.mp3','.gif','.mp4','.wav','.m4a','.flac','.webm','.ogg','.aac'):
+        stem=Path(stem).stem.strip(' .')
+    stem=stem[:120].rstrip(' .') or 'Song'
+    if re.match(r'(?i)^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)',stem):stem='Song_'+stem
+    sources=[d/'audio.mp3',*sorted(d.glob('source.*')),d/'video.mp4',d/'playback.wav']
+    sources=[p for p in sources if p.is_file() and not is_link(p)]
+    if not sources:raise ValueError('No playable audio. Analyze the song first.')
+    flags=getattr(subprocess,'CREATE_NO_WINDOW',0)
+    def run(args):
+        return subprocess.run([ffmpeg_exe,'-nostdin','-v','error','-xerror',*args],capture_output=True,timeout=300,creationflags=flags)
+    # Work in a separate temporary directory, then reserve a unique target.
+    with tempfile.TemporaryDirectory(prefix='chordstudio-mp3-') as td:
+        tmp=Path(td)/'verified.mp3';valid=False
+        for source in sources:
+            for codec in (['-c:a','copy'],['-c:a','libmp3lame','-b:a','192k','-ar','44100','-ac','2']):
+                tmp.unlink(missing_ok=True)
+                r=run(['-y','-i',str(source),'-map','0:a:0','-vn','-sn','-dn','-map_metadata','-1',*codec,'-f','mp3',str(tmp)])
+                if r.returncode or not tmp.is_file() or tmp.stat().st_size<100:continue
+                # Force the MP3 demuxer and decode all frames, catching corrupt or
+                # mislabeled images/audio before exporting.
+                check=run(['-f','mp3','-i',str(tmp),'-map','0:a:0','-f','null','-'])
+                if check.returncode==0:valid=True;break
+            if valid:break
+        if not valid:raise ValueError('Cannot create a playable MP3 from this song. Re-import the original audio/video.')
+        size=tmp.stat().st_size
+        for i in range(10000):
+            target=out/(stem+('' if i==0 else f' ({i})')+'.mp3')
+            try:f=target.open('xb')
+            except FileExistsError:continue
+            try:
+                with f,tmp.open('rb') as inp:
+                    shutil.copyfileobj(inp,f);f.flush();os.fsync(f.fileno())
+                ensure_visible(target)
+                if not target.is_file() or target.stat().st_size!=size:raise OSError('Saved MP3 could not be verified.')
+                return str(target)
+            except BaseException:
+                target.unlink(missing_ok=True);raise
     raise ValueError('Too many files with the same name')
 
 def remove_song(root,sid,mode):
