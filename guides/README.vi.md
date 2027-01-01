@@ -110,3 +110,7 @@ Trong Dò & căn nhịp, các khung gợi ý và trạng thái engine được b
 
 ![Lưu trữ](../docs/images/storage-dark.png)
 
+
+## v2.6.10 — Explorer File Browser
+
+Hộp thoại Duyệt đọc các thư mục cục bộ từ Quick Access của Explorer (mục ghim và thường dùng), theo thứ tự Explorer. Nhấn ↻ để cập nhật khi đổi mục ghim. Các vị trí chuẩn và ổ đĩa vẫn dùng được nếu không đọc được Explorer. Khi chọn nơi lưu MP3, các MP3 hiện có được hiển thị mặc định cùng định dạng và dung lượng, chỉ xem không ghi đè. Đổi bộ lọc khi chọn audio/video hoặc xem tất cả file khi chọn thư mục. Quay lại, Tiến tới, Thư mục cha và Làm mới đều nằm ngay trong app.

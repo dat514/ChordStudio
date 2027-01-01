@@ -324,7 +324,8 @@ class Handler(BaseHTTPRequestHandler):
                     for sid in ids:mt.owned_folder(roots[sid],sid)
                     for sid in ids:mt.remove_song(roots[sid],sid,mode)
                 return self.send_json({'ok':True})
-            if p=='/api/desktop/files/list':return self.send_json(fp.list_folder(obj.get('path',''),obj.get('mode','folder')))
+            if p=='/api/desktop/files/list':return self.send_json(fp.list_folder(obj.get('path',''),obj.get('mode','folder'),obj.get('fileType')))
+            if p=='/api/desktop/files/quick-access':return self.send_json(fp.quick_access())
             if p=='/api/desktop/files/new-folder':
                 if obj.get('confirmed') is not True:raise ValueError('Confirmation required')
                 return self.send_json({'path':fp.new_folder(obj.get('parent'),obj.get('name'))})

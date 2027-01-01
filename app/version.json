@@ -1,6 +1,6 @@
 {
-  "version": "2.6.9",
+  "version": "2.6.10",
   "name": "ChordStudio Desktop",
   "channel": "stable",
-  "notes": "Export & File Dialogs — verified MP3, exact saved path and in-app browsing."
+  "notes": "Explorer File Browser — Quick Access folders, file type filters and navigation history."
 }

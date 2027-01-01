@@ -103,3 +103,7 @@ Analysis guidance and engine status panels now have rounded corners. Vertical sc
 
 ![Storage](../docs/images/storage-dark.png)
 
+
+## v2.6.10 — Explorer File Browser
+
+The in-app browser loads local filesystem folders from Windows Quick Access (pinned and frequent), in Explorer order. Use the reload button if you change pins. Common locations and drives remain available if Explorer cannot be queried. When browsing for an MP3 destination, existing MP3s are visible by default, with type and size; they are preview-only. Change the file type dropdown to filter media imports, or show all files in folder mode. Back, Forward, Up and Refresh navigate without leaving the app.

@@ -3,13 +3,26 @@
   <h1>ChordStudio</h1>
   <p><strong>Listen. Analyze. Make music.</strong></p>
   <p>AI chord recognition · Beat tracking · Sample pitch analysis</p>
-  <p><a href="https://github.com/dat514/ChordStudio/releases/download/v2.6.9/ChordStudio_v2.6.9.exe"><strong>Download v2.6.9 for Windows</strong></a> &nbsp; | &nbsp; <a href="https://dat514.github.io/ChordStudio/">Website</a> &nbsp; | &nbsp; <a href="https://github.com/dat514/ChordStudio/releases">Releases</a></p>
+  <p><a href="https://github.com/dat514/ChordStudio/releases/download/v2.6.10/ChordStudio_v2.6.10.exe"><strong>Download v2.6.10 for Windows</strong></a> &nbsp; | &nbsp; <a href="https://dat514.github.io/ChordStudio/">Website</a> &nbsp; | &nbsp; <a href="https://github.com/dat514/ChordStudio/releases">Releases</a></p>
   <p>Windows 10/11 x64 · Local processing · Optional AI models</p>
 </div>
 
 [Tiếng Việt](guides/README.vi.md) · [English](guides/README.en.md) · [Model setup](guides/MODEL_SETUP.md) · [Changelog](CHANGELOG.md)
 
 ![ChordStudio workspace](docs/images/analysis-dark.png)
+
+## What's new in v2.6.10 — Explorer File Browser / Có gì mới
+
+- **Explorer Quick Access** — Reads local filesystem folders from the current user's Windows Explorer Quick Access (including pinned and frequent folders), in Explorer order. Refresh on opening or with the dedicated reload button; no pin/unpin changes and no cloud upload. If unavailable, common folders and drives remain usable.
+- **Format-aware file list** — MP3 destination browsing shows existing MP3s by default, with their names, types and sizes. Choose other filters to preview files. The media picker supports all supported audio/video, audio-only, video-only and individual extensions. Folder mode never selects or overwrites an existing file.
+- **Navigation** — Back, Forward, Up, Refresh, an editable path, search, and independently scrolling Quick Access / folder pane. Light and dark themes, in-app modal behavior and verified MP3 export are retained.
+- **Quick Access từ Explorer** — Hiện thư mục cục bộ đã ghim và thư mục thường dùng mà Windows Explorer trả về; giữ thứ tự, tự làm mới khi mở hoặc nhấn ↻. Không sửa các mục ghim hay gửi đường dẫn lên mạng. Nếu Windows không trả dữ liệu, vẫn dùng được các thư mục chuẩn và ổ đĩa.
+- **Lọc theo định dạng** — Khi duyệt nơi lưu MP3, hiện các MP3 đang có, loại file và dung lượng; hỗ trợ đổi bộ lọc. Khi mở nhạc, có thể lọc riêng WAV/FLAC/MP3/MP4 và các định dạng hỗ trợ. Chọn thư mục không chọn hoặc ghi đè file cũ.
+- **Điều hướng** — Quay lại, Tiến tới, Thư mục cha, Làm mới, tìm kiếm và thanh đường dẫn. Giữ nguyên modal, xuất MP3 đã xác minh và bảng hợp âm liên tục.
+
+![Explorer File Browser](docs/images/file-picker-dark.png)
+
+<sub>UI test with example Quick Access folders; the actual Windows Shell enumeration requires target-PC validation. / Ảnh demo dùng thư mục mẫu, cần kiểm tra danh sách ghim thực tế trên Windows.</sub>
 
 ## What's new in v2.6.9 — Export & File Dialogs / Có gì mới
 
@@ -109,7 +122,7 @@ ChordStudio giúp bạn nghe, dò hợp âm, theo dõi nhịp và kiểm tra cao
 
 ## Quick start / Bắt đầu
 
-1. Download `ChordStudio_v2.6.9.exe` for Windows 10/11 x64. Select a storage folder; if needed, approve automatic private Python 3.12 and audio-library setup. Internet is required for first setup; no system-wide Python installation or PATH edits are intended. Choose English or Vietnamese and a window mode.
+1. Download `ChordStudio_v2.6.10.exe` for Windows 10/11 x64. Select a storage folder; if needed, approve automatic private Python 3.12 and audio-library setup. Internet is required for first setup; no system-wide Python installation or PATH edits are intended. Choose English or Vietnamese and a window mode.
 2. In **Settings → Engine**, install or verify BTC and Beat This!; use a verified engine. Select **Apply** on the recommended configuration if appropriate.
 3. Open a song or authorized YouTube video. Review the chord grid and export MIDI when needed.
 4. For Sound Analyzer, install Basic Pitch and CREPE full under **Pitch / Sound Analyzer**, then choose AI-first. Use Mono for vocals or bass and Poly for chords. The app reports actual method and fallbacks.
@@ -139,7 +152,7 @@ See [installation details](guides/MODEL_SETUP.md). First setup and downloads may
 
 ![Short pitched sample — real DSP test](docs/images/sound-metrics-dark.png)
 
-## Screenshots / Ảnh minh họa · v2.6.9
+## Screenshots / Ảnh minh họa · v2.6.10
 
 Ảnh chụp dùng dữ liệu minh họa. Sound Analyzer chạy DSP trên tệp WAV thử nghiệm. / Demo data is shown. The pitch views use DSP measurements from test WAV files.
 
